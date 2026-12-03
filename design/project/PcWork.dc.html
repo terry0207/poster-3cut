@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>PC 만들기</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; background: #F5F4F1; color: #16181D; font-family: 'IBM Plex Sans KR', sans-serif; display: flex; overflow: hidden">
+  <aside style="width: 232px; flex: none; background: #FFFFFF; border-right: 1px solid #E3E1DC; display: flex; flex-direction: column; padding: 24px 16px; box-sizing: border-box; gap: 20px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 6px">
+      <span style="width: 34px; height: 34px; border-radius: 9px; background: #CE0037; color: #FFFFFF; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center">DSU</span>
+      <span style="display: flex; flex-direction: column"><b style="font-size: 15px">홍보물 메이커</b><span style="font-size: 11px; color: #5E6470">동서대학교</span></span>
+    </div>
+    <a href="PcWork.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 6px; height: 44px; border-radius: 12px; background: #CE0037; color: #FFFFFF; font-weight: 700; font-size: 14px">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>새 홍보물
+    </a>
+    <nav aria-label="메인 메뉴" style="display: flex; flex-direction: column; gap: 2px">
+      <a href="PcWork.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: #F5F4F1; font-size: 14px; font-weight: 700">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16181D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>만들기
+      </a>
+      <a href="PcLibrary.dc.html" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 500; color: #5E6470">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5E6470" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>보관함<span style="margin-left: auto; font-size: 11px; font-weight: 700; color: #5E6470">4</span>
+      </a>
+    </nav>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+      <div style="background: #F5F4F1; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 11px; color: #5E6470; font-weight: 600">이번 제작 시간</span>
+        <b style="font-size: 22px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em">04:12</b>
+      </div>
+      <span style="font-size: 12px; color: #5E6470; padding: 0 6px">교수학습지원센터</span>
+    </div>
+  </aside>
+
+  <section style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+    <header style="height: 68px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 28px; border-bottom: 1px solid #E3E1DC; background: #FFFFFF">
+      <ol style="list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 6px">
+        <sc-for list="{{steps}}" as="s" hint-placeholder-count="4">
+          <li style="display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; background: {{s.bg}}; font-size: 13px; font-weight: {{s.weight}}; color: {{s.fg}}">
+            <span style="width: 20px; height: 20px; border-radius: 10px; background: {{s.dot}}; color: {{s.dotFg}}; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{s.n}}</span>{{s.name}}
+          </li>
+        </sc-for>
+      </ol>
+      <div style="margin-left: auto; display: flex; gap: 8px">
+        <button style="font: inherit; height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid #E3E1DC; background: #FFFFFF; font-size: 13px; font-weight: 700; color: #16181D">이미지 내려받기</button>
+        <a href="PcLibrary.dc.html" style="height: 40px; padding: 0 16px; border-radius: 10px; background: #16181D; color: #FFFFFF; font-size: 13px; font-weight: 700; display: flex; align-items: center">보관함에 저장</a>
+      </div>
+    </header>
+
+    <div style="flex: 1; min-height: 0; display: flex">
+      <div style="width: 560px; flex: none; overflow-y: auto; padding: 20px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; border-right: 1px solid #E3E1DC; background: #FFFFFF">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="pt" style="font-size: 12px; font-weight: 600; color: #5E6470">프로그램명</label>
+          <input id="pt" value="생성형 AI 업무 활용 특강" style="font: inherit; font-size: 15px; font-weight: 600; height: 42px; padding: 0 12px; border: 1px solid #E3E1DC; border-radius: 10px; background: #FAFAF8; color: #16181D">
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 6px"><label for="pc" style="font-size: 12px; font-weight: 600; color: #5E6470">분류</label><select id="pc" style="font: inherit; font-size: 14px; height: 42px; padding: 0 10px; border: 1px solid #E3E1DC; border-radius: 10px; background: #FAFAF8; color: #16181D"><option>특강</option></select></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><label for="ph" style="font-size: 12px; font-weight: 600; color: #5E6470">주관 부서</label><input id="ph" value="교수학습지원센터" style="font: inherit; font-size: 14px; height: 42px; padding: 0 12px; border: 1px solid #E3E1DC; border-radius: 10px; background: #FAFAF8; color: #16181D"></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 12px; font-weight: 600; color: #5E6470">운영 방식</span>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap">
+            <sc-for list="{{modes}}" as="c" hint-placeholder-count="3"><button style="font: inherit; font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 999px; border: 1px solid {{c.border}}; background: {{c.bg}}; color: {{c.fg}}">{{c.name}}</button></sc-for>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+          <sc-for list="{{dates}}" as="d" hint-placeholder-count="2">
+            <fieldset style="margin: 0; border: 1px solid #E3E1DC; border-radius: 12px; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px">
+              <legend style="font-size: 12px; font-weight: 700; padding: 0 4px">{{d.title}}</legend>
+              <span style="font-size: 13px; font-variant-numeric: tabular-nums"><span style="color: #5E6470; display: inline-block; width: 34px">{{d.a}}</span>{{d.av}}</span>
+              <span style="font-size: 13px; font-variant-numeric: tabular-nums"><span style="color: #5E6470; display: inline-block; width: 34px">{{d.b}}</span>{{d.bv}}</span>
+            </fieldset>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 12px; font-weight: 600; color: #5E6470">대상 · 여러 개 선택</span>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap">
+            <sc-for list="{{targets}}" as="c" hint-placeholder-count="5"><button style="font: inherit; font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 999px; border: 1px solid {{c.border}}; background: {{c.bg}}; color: {{c.fg}}">{{c.name}}</button></sc-for>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 12px; font-weight: 600; color: #5E6470">혜택은 포스터에 배지로 표시됩니다</span>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center">
+            <span style="font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 999px; background: #16181D; color: #FFFFFF">학습포인트 2점</span>
+            <span style="font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 999px; border: 1px solid #16181D">수료증 발급 ×</span>
+            <span style="font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 999px; border: 1px dashed #8A8F99; color: #5E6470">+ 직접 입력</span>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 12px; font-weight: 600; color: #5E6470">로고</span>
+          <div style="display: flex; gap: 8px">
+            <span style="display: flex; align-items: center; gap: 8px; border: 1px solid #E3E1DC; border-radius: 10px; padding: 6px 10px; font-size: 12px"><b style="color: #CE0037">DSU</b>동서대학교 대표 기본형</span>
+            <span style="display: flex; align-items: center; border: 1px dashed #8A8F99; border-radius: 10px; padding: 6px 10px; font-size: 12px; color: #5E6470">+ 사업단 로고 추가</span>
+          </div>
+        </div>
+        <button style="font: inherit; margin-top: 4px; height: 48px; border-radius: 12px; border: 0; background: #CE0037; color: #FFFFFF; font-size: 15px; font-weight: 700">AI 디자인 추천받기</button>
+      </div>
+
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #E8E6E1">
+        <div style="width: 468px; height: 662px; background: #10294D; border-radius: 4px; padding: 34px 30px 26px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 18px 40px rgba(16,24,40,.25)">
+          <span style="display: flex; gap: 6px"><span style="font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: #F2B134; color: #10294D">특강</span><span style="font-size: 13px; font-weight: 700; padding: 3px 11px; border-radius: 999px; border: 1.5px solid #F2B134; color: #F2B134">대면</span></span>
+          <span style="font-size: 50px; font-weight: 700; line-height: 1.12; color: #FFFFFF; letter-spacing: -0.03em">생성형 AI<br>업무 활용 특강</span>
+          <span style="font-size: 16px; color: #C8D5EA">재학생, 교직원 누구나 참여 가능한 특강 프로그램</span>
+          <span style="display: flex; gap: 6px"><span style="font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 999px; background: #F2B134; color: #10294D">★ 학습포인트 2점</span><span style="font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 999px; background: #F2B134; color: #10294D">★ 수료증 발급</span></span>
+          <div style="flex: 1; display: flex; align-items: center; gap: 16px">
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: #FFFFFF"><span>■ ChatGPT·Claude 등 생성형 AI 기초 이해</span><span>■ 보고서·발표자료 작성 실습</span><span>■ 선착순 80명 모집</span></div>
+            <div style="width: 120px; height: 120px; border-radius: 60px; background: rgba(255,255,255,.08); display: flex; align-items: center; justify-content: center"><span style="width: 52px; height: 52px; border-radius: 12px; background: #F2B134; color: #10294D; font-weight: 700; font-size: 18px; display: flex; align-items: center; justify-content: center">AI</span></div>
+          </div>
+          <div style="display: flex; gap: 14px; background: rgba(255,255,255,.09); border-radius: 12px; padding: 14px 16px">
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #FFFFFF"><span><b style="color: #F2B134">신청</b>&#160; 12. 1.(화) 09:00 ~ 12. 8.(화) 18:00까지</span><span><b style="color: #F2B134">운영</b>&#160; 12. 10.(목) 14:00 ~ 16:00</span><span><b style="color: #F2B134">장소</b>&#160; 본관 3층 국제회의실</span><span><b style="color: #F2B134">대상</b>&#160; 재학생, 교직원</span></div>
+            <span style="width: 74px; height: 74px; border-radius: 6px; background: #FFFFFF; align-self: center"></span>
+          </div>
+          <span style="border-top: 1px solid rgba(255,255,255,.2); padding-top: 12px; display: flex; align-items: center; gap: 12px; color: #FFFFFF; font-size: 13px"><b style="font-size: 22px; letter-spacing: -0.02em">DSU</b><span style="font-size: 11px; line-height: 1.3">Dongseo University<br>동서대학교</span><span style="opacity: .4">|</span><span style="display: flex; flex-direction: column; line-height: 1.35"><b>교수학습지원센터</b><span style="font-size: 11px; opacity: .85">문의 051-000-0000</span></span></span>
+        </div>
+        <span style="font-size: 12px; color: #5E6470">아카데믹 네이비 · 상단 타이틀형 · 포스터 A4 · 배경 그림 AI·데이터</span>
+      </div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const chip = (name, on) => ({ name, bg: on ? '#16181D' : '#FFFFFF', fg: on ? '#FFFFFF' : '#16181D', border: on ? '#16181D' : '#E3E1DC' });
+    const names = ['정보 입력','디자인 추천','배치 시안','수정·저장'];
+    return {
+      steps: names.map((name, i) => ({ name, n: i + 1, bg: i === 0 ? '#FBE6EC' : 'transparent', fg: i === 0 ? '#16181D' : '#5E6470', weight: i === 0 ? 700 : 500, dot: i === 0 ? '#CE0037' : '#E3E1DC', dotFg: i === 0 ? '#FFFFFF' : '#16181D' })),
+      modes: ['대면','온라인(ZOOM)','온라인(콘텐츠 시청)'].map(n => chip(n, n === '대면')),
+      targets: ['재학생','휴학생','졸업생','교직원','기타'].map(n => chip(n, n === '재학생' || n === '교직원')),
+      dates: [
+        { title: '신청 기간', a: '시작', av: '2026. 12. 1.(화) 09:00', b: '마감', bv: '2026. 12. 8.(화) 18:00' },
+        { title: '운영 일시', a: '시작', av: '2026. 12. 10.(목) 14:00', b: '종료', bv: '16:00' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

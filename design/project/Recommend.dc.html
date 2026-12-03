@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>디자인 추천</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F4F1; color: #16181D; font-family: 'IBM Plex Sans KR', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <header style="padding: 44px 12px 12px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 4px">
+      <a href="Input.dc.html" aria-label="뒤로" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16181D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      </a>
+      <span style="flex: 1; font-size: 17px; font-weight: 700">디자인 추천</span>
+      <span style="font-size: 13px; color: #5E6470; font-weight: 600; padding-right: 12px">2 / 4</span>
+    </div>
+    <div style="height: 4px; background: #E3E1DC; border-radius: 2px; margin: 0 12px"><div style="width: 50%; height: 4px; background: #CE0037; border-radius: 2px"></div></div>
+  </header>
+
+  <main style="flex: 1; overflow-y: auto; padding: 4px 20px 20px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; gap: 12px; align-items: flex-start; background: #FFFFFF; border-radius: 16px; padding: 14px">
+      <span style="width: 32px; height: 32px; border-radius: 10px; background: #FBE6EC; display: flex; align-items: center; justify-content: center; flex: none">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#CE0037" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3z"/></svg>
+      </span>
+      <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+        <span style="font-size: 14px; font-weight: 700">주제를 분석해 4가지를 골랐어요</span>
+        <span style="font-size: 12px; color: #5E6470; line-height: 1.5">배경 그림 AI·데이터 · 메인 문구 “생성형 AI 업무 활용 특강”</span>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+      <sc-for list="{{themes}}" as="t" hint-placeholder-count="4">
+        <a href="Layout.dc.html" style="display: flex; flex-direction: column; gap: 8px; background: #FFFFFF; border-radius: 16px; padding: 8px; border: 2px solid {{t.ring}}">
+          <div style="height: 206px; border-radius: 10px; background: {{t.bg}}; padding: 12px 10px 10px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; position: relative; overflow: hidden">
+            <span style="align-self: flex-start; font-size: 8px; font-weight: 700; padding: 2px 6px; border-radius: 999px; background: {{t.accent}}; color: {{t.accentFg}}">특강</span>
+            <span style="font-size: 16px; font-weight: 700; line-height: 1.2; color: {{t.fg}}; letter-spacing: -0.02em">생성형 AI<br>업무 활용 특강</span>
+            <span style="width: 60%; height: 4px; border-radius: 2px; background: {{t.fg}}; opacity: 0.35"></span>
+            <span style="position: absolute; right: 10px; top: 92px; width: 52px; height: 52px; border-radius: 26px; background: {{t.accent}}; opacity: 0.9"></span>
+            <span style="position: absolute; right: 24px; top: 106px; width: 24px; height: 24px; border-radius: 5px; border: 2px solid {{t.accentFg}}"></span>
+            <span style="margin-top: auto; height: 34px; border-radius: 6px; background: {{t.fg}}; opacity: 0.12"></span>
+            <span style="display: flex; align-items: center; gap: 4px"><span style="font-size: 9px; font-weight: 700; color: {{t.fg}}">DSU</span><span style="height: 3px; width: 34px; border-radius: 2px; background: {{t.fg}}; opacity: 0.4"></span></span>
+          </div>
+          <div style="padding: 0 4px 4px; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px">{{t.name}}<sc-if value="{{t.top}}" hint-placeholder-val="{{ false }}"><span style="font-size: 10px; font-weight: 700; color: #FFFFFF; background: #CE0037; padding: 1px 6px; border-radius: 999px">1순위</span></sc-if></span>
+            <span style="font-size: 11px; color: #5E6470; line-height: 1.4">{{t.reason}}</span>
+          </div>
+        </a>
+      </sc-for>
+    </div>
+    <button style="font: inherit; align-self: center; border: 0; background: transparent; color: #5E6470; font-size: 13px; font-weight: 600; min-height: 44px; padding: 0 12px; text-decoration: underline">템플릿 전체 보기 (8종)</button>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      themes: [
+        { name: '아카데믹 네이비', reason: '신뢰감 있는 공식 특강에 어울려요', bg: '#10294D', fg: '#FFFFFF', accent: '#F2B134', accentFg: '#10294D', ring: '#CE0037', top: true },
+        { name: '테크 나이트', reason: 'AI·미래기술 주제를 강조해요', bg: '#0C1023', fg: '#EEF0FF', accent: '#55DFFF', accentFg: '#0C1023', ring: 'transparent', top: false },
+        { name: '미니멀 화이트', reason: '정보가 많은 안내에 깔끔해요', bg: '#FAFAF7', fg: '#141414', accent: '#DE3F2C', accentFg: '#FFFFFF', ring: 'transparent', top: false },
+        { name: '프레시 스카이', reason: '학생 대상으로 밝고 산뜻해요', bg: '#EAF4FF', fg: '#0B2545', accent: '#1F6FE0', accentFg: '#FFFFFF', ring: 'transparent', top: false }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Edit.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "mobile",
+      "radius": 36,
+      "title": "5 수정·저장",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "Input.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "mobile",
+      "radius": 36,
+      "title": "2 정보 입력",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Layout.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "mobile",
+      "radius": 36,
+      "title": "4 배치 시안",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Library.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "mobile",
+      "radius": 36,
+      "title": "6 보관함",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "mobile",
+      "radius": 36,
+      "title": "1 홈",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "PcLibrary.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "pc",
+      "title": "PC 2 보관함",
+      "w": 1440,
+      "x": 1644,
+      "y": -593
+    },
+    "PcWork.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "page": "pc",
+      "title": "PC 1 만들기 (정보 입력)",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "Recommend.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "mobile",
+      "radius": 36,
+      "title": "3 디자인 추천",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-29T02:13:44Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "page": "pc",
+    "view": "canvas"
+  },
+  "notes": {
+    "flow": {
+      "kind": "title1",
+      "maxW": 2740,
+      "page": "mobile",
+      "text": "DSU 홍보물 메이커 · 앱 화면 흐름",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "pcflow": {
+      "kind": "title1",
+      "maxW": 2960,
+      "page": "pc",
+      "text": "DSU 홍보물 메이커 · PC 앱",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Input.dc.html",
+    "Recommend.dc.html",
+    "Layout.dc.html",
+    "Edit.dc.html",
+    "Library.dc.html",
+    "PcWork.dc.html",
+    "PcLibrary.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "mobile",
+      "name": "모바일"
+    },
+    {
+      "id": "pc",
+      "name": "PC 앱"
+    }
+  ],
+  "title": "DSU 홍보물 메이커 앱 디자인"
+}

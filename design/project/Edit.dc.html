@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>수정·저장</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #E8E6E1; color: #16181D; font-family: 'IBM Plex Sans KR', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <header style="padding: 44px 12px 8px; display: flex; align-items: center; gap: 4px">
+    <a href="Layout.dc.html" aria-label="뒤로" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16181D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </a>
+    <span style="flex: 1; font-size: 17px; font-weight: 700">다듬기 <span style="font-size: 13px; color: #5E6470; font-weight: 600">4 / 4</span></span>
+    <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; background: #FFFFFF; padding: 6px 10px; border-radius: 999px; font-variant-numeric: tabular-nums; margin-right: 8px">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#CE0037" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 3h6"/></svg>제작 04:12
+    </span>
+  </header>
+
+  <div style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 4px 0 16px; min-height: 0">
+    <div style="width: 214px; height: 302px; border-radius: 6px; background: #10294D; padding: 16px 13px 11px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 14px 30px rgba(16,24,40,.28)">
+      <span style="display: flex; gap: 4px"><span style="font-size: 7px; font-weight: 700; padding: 2px 6px; border-radius: 999px; background: #F2B134; color: #10294D">특강</span><span style="font-size: 7px; font-weight: 700; padding: 1px 6px; border-radius: 999px; border: 1px solid #F2B134; color: #F2B134">대면</span></span>
+      <span style="font-size: 22px; font-weight: 700; line-height: 1.15; color: #FFFFFF; letter-spacing: -0.03em">생성형 AI<br>업무 활용 특강</span>
+      <span style="font-size: 8px; color: #C8D5EA">재학생, 교직원 누구나 참여 가능한 특강 프로그램</span>
+      <span style="display: flex; gap: 3px"><span style="font-size: 7px; font-weight: 700; padding: 2px 6px; border-radius: 999px; background: #F2B134; color: #10294D">★ 학습포인트 2점</span><span style="font-size: 7px; font-weight: 700; padding: 2px 6px; border-radius: 999px; background: #F2B134; color: #10294D">★ 수료증 발급</span></span>
+      <div style="flex: 1; display: flex; align-items: center; justify-content: flex-end"><div style="width: 58px; height: 58px; border-radius: 29px; background: rgba(255,255,255,.08); display: flex; align-items: center; justify-content: center"><span style="width: 24px; height: 24px; border-radius: 6px; background: #F2B134; font-size: 9px; font-weight: 700; color: #10294D; display: flex; align-items: center; justify-content: center">AI</span></div></div>
+      <div style="display: flex; gap: 6px; background: rgba(255,255,255,.09); border-radius: 6px; padding: 6px"><div style="flex: 1; display: flex; flex-direction: column; gap: 3px; font-size: 7px; color: #FFFFFF"><span><b style="color: #F2B134">신청</b> 12. 1.(화) ~ 12. 8.(화)</span><span><b style="color: #F2B134">운영</b> 12. 10.(목) 14:00 ~ 16:00</span><span><b style="color: #F2B134">장소</b> 본관 3층 국제회의실</span></div><span style="width: 32px; height: 32px; border-radius: 3px; background: #FFFFFF"></span></div>
+      <span style="border-top: 1px solid rgba(255,255,255,.2); padding-top: 5px; font-size: 7px; color: #FFFFFF"><b style="font-size: 10px">DSU</b> 동서대학교 | 교수학습지원센터</span>
+    </div>
+  </div>
+
+  <section style="background: #FFFFFF; border-radius: 24px 24px 0 0; padding: 10px 20px 28px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 -6px 20px rgba(16,24,40,.08)">
+    <span style="align-self: center; width: 36px; height: 4px; border-radius: 2px; background: #D6D3CD" aria-hidden="true"></span>
+    <div role="tablist" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: #F1EFEB; border-radius: 12px; padding: 4px">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+        <button role="tab" aria-selected="{{t.sel}}" onClick="{{t.pick}}" style="font: inherit; font-size: 13px; font-weight: 700; border: 0; border-radius: 9px; height: 36px; background: {{t.bg}}; color: {{t.fg}}">{{t.name}}</button>
+      </sc-for>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="headline" style="font-size: 12px; font-weight: 600; color: #5E6470">메인 문구</label>
+      <input id="headline" value="생성형 AI 업무 활용 특강" style="font: inherit; font-size: 15px; font-weight: 600; border: 1px solid #E3E1DC; border-radius: 12px; padding: 11px 12px; color: #16181D; background: #FAFAF8">
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="sub" style="font-size: 12px; font-weight: 600; color: #5E6470">보조 문구</label>
+      <input id="sub" value="재학생, 교직원 누구나 참여 가능한 특강 프로그램" style="font: inherit; font-size: 14px; border: 1px solid #E3E1DC; border-radius: 12px; padding: 11px 12px; color: #16181D; background: #FAFAF8">
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px">
+      <label for="scale" style="font-size: 12px; font-weight: 600; color: #5E6470; white-space: nowrap">글자 크기</label>
+      <input id="scale" type="range" min="80" max="120" value="100" style="flex: 1; accent-color: #CE0037">
+      <span style="font-size: 12px; font-weight: 700; width: 36px; text-align: right">100%</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <button style="font: inherit; height: 52px; border-radius: 14px; border: 1.5px solid #16181D; background: #FFFFFF; color: #16181D; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16181D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>이미지 저장
+      </button>
+      <a href="Library.dc.html" style="height: 52px; border-radius: 14px; background: #CE0037; color: #FFFFFF; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center">보관함에 저장</a>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: '문구' }; }
+  renderVals() {
+    return {
+      tabs: ['문구','템플릿','배치','그림'].map(name => {
+        const on = this.state.tab === name;
+        return { name, pick: () => this.setState({ tab: name }), sel: on ? 'true' : 'false', bg: on ? '#FFFFFF' : 'transparent', fg: on ? '#16181D' : '#5E6470' };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

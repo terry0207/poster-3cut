@@ -737,7 +737,7 @@ function renderData(){
   const st=schedOf(i);
   const rows = [['신청',fmtApply(i)],[lb.date,st==='single'?fmtDate(i):''],[lb.place,i.place],['대상',targetText(i)]].filter(r=>r[1]);
   const go = (FEATURE_GO && state.goBtn!==false && (state.linkUrl||i.url||'').trim()) ? (String(state.goText||'').trim() || '신청 바로가기') : '';
-  return {art:artKind(), go, mode:modeText(i), benefits:benefitList(i), headline:c.headline, pre:(i.kicker||'').trim(), post:(i.subtitle||'').trim(), sub:c.sub, bullets:(c.bullets||[]).filter(Boolean), cta:go||c.cta||'', category:i.category, host:i.host, contact:(i.contact||'').trim(), url:(i.url||'').trim(), rows, when:whenOf(i), sched:st, sessions:st==='sessions'?sessData(i):[], steps:st==='steps'?(i.steps||[]).filter(x=>(x.label||'').trim()).map(x=>({label:x.label.trim(),when:normTime(x.when)})):[]};
+  return {art:artKind(), go, mode:modeText(i), benefits:benefitList(i), headline:c.headline, pre:(i.kicker||'').trim(), post:(i.subtitle||'').trim(), sub:c.sub, bullets:(c.bullets||[]).filter(Boolean), cta:go||c.cta||'', category:i.category, host:i.host, contact:(i.contact||'').trim(), url:(i.url||'').trim(), rows, when:whenOf(i), sched:st, sessions:st==='sessions'?sessData(i):[], steps:st==='steps'?(i.steps||[]).filter(x=>(x.label||'').trim()).map(x=>({label:x.label.trim(),when:fmtLead(x.when,schedYear(i))})):[]};
 }
 /* 기간과 시간: 예전처럼 시간 칸 앞에 기간이 붙어 있으면 떼어 낸다 */
 function splitPeriod(x){ let period=normTime(x.period), time=normTime(x.time);
@@ -747,10 +747,11 @@ function splitPeriod(x){ let period=normTime(x.period), time=normTime(x.time);
 function sessKind(x){ return x.kind==='list'||x.kind==='cal' ? x.kind : (x.date ? 'cal' : (splitPeriod(x).period ? 'list' : 'cal')); }
 /* 회차 일정: 날짜순으로 정렬하고 'M월 D일(요일)' 글자를 만든다 */
 function sessData(i){
-  const W='일월화수목금토';
+  const W='일월화수목금토', yr=schedYear(i);
   return (i.sessions||[]).filter(x=>x && (x.date||x.period||(x.title||'').trim())).map(x=>{
     const kd=sessKind(x), dt=(kd==='cal'&&x.date)?new Date(x.date+'T00:00:00'):null, ok=dt&&!isNaN(dt), pt=splitPeriod(x);
-    return {dt:ok?dt:null, dateText:ok?`${dt.getMonth()+1}월 ${dt.getDate()}일(${W[dt.getDay()]})`:'', period:kd==='list'?pt.period:'', time:pt.time, title:(x.title||'').trim(), who:(x.who||'').trim(), note:(x.note||'').trim(), group:(x.group||'').trim()};
+    const per=kd!=='list'?'':(x.pStart?rangeText(new Date(x.pStart+'T00:00:00'),x.pEnd?new Date(x.pEnd+'T00:00:00'):null):fmtLead(pt.period,yr));
+    return {dt:ok?dt:null, dateText:ok?mdw(dt):'', period:per, time:pt.time, title:(x.title||'').trim(), who:(x.who||'').trim(), note:(x.note||'').trim(), group:(x.group||'').trim()};
   }).sort((a,b)=>(a.dt?a.dt.getTime():9e15)-(b.dt?b.dt.getTime():9e15));
 }
 /* 날짜 강조형용: 시작일을 크게 쓸 숫자·요일·시간으로 */
@@ -2815,23 +2816,24 @@ const LAYOUT_FN = {
     const m=infoM(L,cw,isP?180:130,isP?28:23), rowY=bottom-m.rowH;
     /* 세로형: 달력 + 회차표를 함께. 안 들어가면 제목 영역을 한 단계씩 줄여 보고, 그래도 안 되면 달력 + 회차 목록 */
     const cwid=cw*0.54, sx=P+cwid+34, sw=cw-cwid-34, minSz=17*L.fs;
-    const tryPick=(y0,av)=>{ for(const f of [0.52,0.46,0.4,0.35,0.3]){
-        const ch=cal(L,P,y0,cwid,av*f,{draw:false,minCell:26}); if(!ch) continue;
-        const tH=sessTable(L,P,0,cw,av-ch-26,{draw:false,minSz,compact:true}); if(tH) return {f,ch,tH}; } return null; };
-    let hr=isP?0.34:0.42, pick=null;
-    if(isP && d.sessions.length){ for(const r of [0.34,0.28,0.22]){ const y0=schedHead(L,P,P,cw,(rowY-P)*r,{noBen:true,dry:true})+30; pick=tryPick(y0,rowY-36-y0); if(pick){ hr=r; break; } } }
-    let y=schedHead(L,P,P,cw,(rowY-P)*hr,{noBen:isP&&d.sessions.length>0})+(isP?30:22);
+    const tryPick=(y0,av,ms)=>{ for(const f of [0.52,0.46,0.4,0.35,0.3,0.26]){
+        const ch=cal(L,P,y0,cwid,av*f,{draw:false,minCell:21}); if(!ch) continue;
+        const tH=sessTable(L,P,0,cw,av-ch-26,{draw:false,minSz:ms,compact:true}); if(tH) return {f,ch,tH,ms}; } return null; };
+    let hr=isP?0.4:0.42, pick=null;
+    if(isP && d.sessions.length){ for(const r of [0.4,0.34,0.28,0.22,0.18]){ const y0=schedHead(L,P,P,cw,(rowY-P)*r,{dry:true})+30; pick=tryPick(y0,rowY-36-y0,minSz); if(pick){ hr=r; break; } }
+      if(!pick){ const r=0.22, y0=schedHead(L,P,P,cw,(rowY-P)*r,{dry:true})+30; pick=tryPick(y0,rowY-36-y0,15*L.fs); if(pick) hr=r; } }
+    let y=schedHead(L,P,P,cw,(rowY-P)*hr)+(isP?30:22);
     const avail=rowY-(isP?36:26)-y;
     if(!d.sessions.length){ schedEmpty(L,P,y,cw,avail,'1단계에서 회차 일정을 입력하세요'); infoD(L,P,cw,rowY,m); return; }
     if(isP){
-      const side=(x0,y0,w0,h0)=>{ let yy=y0; const bh=benefits(L,x0,0,w0,'left',{draw:false,size:25});
-        if(bh){ benefits(L,x0,yy,w0,'left',{fill:t.accent,color:t.accentFg,draw:true,size:25}); yy+=bh+22; } return yy; };
+      /* 혜택은 제목 아래(위쪽)에 두고, 달력 옆에는 핵심 항목만 */
+      const side=(x0,y0)=>y0;
       if(pick){
-        cal(L,P,y,cwid,avail*pick.f,{draw:true,minCell:26});
+        cal(L,P,y,cwid,avail*pick.f,{draw:true,minCell:21});
         const yy=side(sx,y,sw,pick.ch);
         if(d.bullets.length && y+pick.ch-yy>=60){ const bh=bullets(L,sx,0,sw,y+pick.ch-yy,{size:25,draw:false}); bullets(L,sx,yy,sw,y+pick.ch-yy,{size:25,color:t.fg,mark:t.accent,draw:true}); }
         else if((L.photo||d.art) && y+pick.ch-yy>=120){ const sa=Math.min(sw,y+pick.ch-yy); if(L.photo) photoBlock(L,sx+(sw-sa)/2,yy,sa,sa); else drawArt(ctx,d.art,sx+(sw-sa)/2,yy,sa,artPal(t,false)); }
-        sessTable(L,P,y+pick.ch+26,cw,avail-pick.ch-26,{draw:true,minSz,compact:true});
+        sessTable(L,P,y+pick.ch+26,cw,avail-pick.ch-26,{draw:true,minSz:pick.ms,compact:true});
       } else {
         const ch=cal(L,P,y,cwid,avail,{draw:false});
         if(!ch){ const tH=sessTable(L,P,0,cw,avail,{draw:false}); if(tH) sessTable(L,P,y,cw,avail,{draw:true}); }
@@ -3050,16 +3052,16 @@ function sessGroups(ss){ const m=new Map(); ss.forEach(x=>{ const k=x.group||'';
 function sessTableRaw(L,x,y,w,h,o){
   const {ctx,d,t,isP}=L, ss=d.sessions; if(!ss.length) return 0;
   const groups=sessGroups(ss), named=groups.some(g=>g.name);
-  const colsOf=rows=>{ const cols=[{k:'n',name:'회차',r:0.1},{k:'when',name:'일시',r:o.compact?0.27:0.24},{k:'title',name:'주제',r:0}];
-    if(rows.some(s=>s.who)) cols.push({k:'who',name:'강사',r:0.2});
-    if(rows.some(s=>s.note)) cols.push({k:'note',name:'비고',r:0.15});
+  const colsOf=rows=>{ const cp=o.compact, cols=[{k:'n',name:'회차',r:cp?0.08:0.1},{k:'when',name:'일시',r:cp?0.25:0.24},{k:'title',name:'주제',r:0}];
+    if(rows.some(s=>s.who)) cols.push({k:'who',name:'강사',r:cp?0.17:0.2});
+    if(rows.some(s=>s.note)) cols.push({k:'note',name:'비고',r:cp?0.13:0.15});
     const fixedR=cols.reduce((a,c)=>a+c.r,0); cols.find(c=>c.k==='title').r=Math.max(0.28,1-fixedR);
     const sumR=cols.reduce((a,c)=>a+c.r,0); cols.forEach(c=>c.w=w*c.r/sumR); return cols; };
   const WD='일월화수목금토', shortD=s=>s.dt?`${s.dt.getMonth()+1}/${s.dt.getDate()}(${WD[s.dt.getDay()]})`:'';
   const val=(s,i,k)=>k==='n'?`${i+1}회`:k==='when'?(o.compact?[shortD(s)||s.period,s.time].filter(Boolean).join(' '):[s.dateText||s.period,s.time].filter(Boolean).join('\n')):s[k]||'';
   const lay=sz=>{ const pd=sz*(o.compact?0.45:0.55), hh=sz*1.3+pd*1.4, gh=named?sz*1.25+sz*0.5:0, bgap=sz*1.1; let tot=0;
     const blocks=groups.map((g,gi)=>{ const cols=colsOf(g.rows); let bt=hh;
-      const rows=g.rows.map((s,i)=>{ let mh=0; const cells=cols.map(c=>{ setFont(ctx,sz,BODY,c.k==='title'?700:500); const ls=[]; String(val(s,i,c.k)).split('\n').forEach(q=>ls.push(...wrap(ctx,q,c.w-pd*2))); mh=Math.max(mh,ls.length); return ls; }); const rh=mh*sz*1.32+pd*2; bt+=rh; return {cells,rh}; });
+      const rows=g.rows.map((s,i)=>{ let mh=0; const cells=cols.map(c=>{ setFont(ctx,sz,BODY,c.k==='title'?700:500); const ls=[]; String(val(s,i,c.k)).split('\n').forEach(q=>{ const parts=ctx.measureText(q).width>c.w-pd*2 ? q.split(/(?<=\)-)/) : [q]; parts.forEach(pq=>ls.push(...wrap(ctx,pq.trim(),c.w-pd*2))); }); mh=Math.max(mh,ls.length); return ls; }); const rh=mh*sz*1.32+pd*2; bt+=rh; return {cells,rh}; });
       tot+=(gi?bgap:0)+(g.name||named?gh:0)+bt; return {name:g.name,cols,rows,bt}; });
     return {blocks,tot,pd,hh,gh,bgap}; };
   const minSz=o.minSz||14;
@@ -3492,10 +3494,19 @@ function schedChanged(){ fixLayoutForSched(); if(state.step===3) buildLayoutCard
 function mkIn(v,ph,label,type,on){ const e=document.createElement('input'); if(type) e.type=type; e.value=v||''; e.placeholder=ph||''; e.setAttribute('aria-label',label); if(!type) e.maxLength=60; e.addEventListener('input',()=>on(e.value)); return e; }
 function mkDel(label,on){ const b=document.createElement('button'); b.type='button'; b.className='del'; b.innerHTML=DEL_SVG; b.setAttribute('aria-label',label); b.title=label; b.addEventListener('click',on); return b; }
 /* 시간 입력 정리: '~'는 '-'로, '1300 1500'·'13001500'·'13-15'는 '13:00-15:00'으로. 앞의 날짜(10/19-11/22)는 그대로 둔다 */
-var LEAD_DATE=/^\s*(\d{1,2}\/\d{1,2}(?:\s*[-~]\s*\d{1,2}\/\d{1,2})?)\s*/;
+var LEAD_DATE=/^\s*(\d{1,2}\/\d{1,2}(?:\([^)]*\))?(?:\s*[-~]\s*\d{1,2}\/\d{1,2}(?:\([^)]*\))?)?)\s*/;
+/* 날짜 표기 통일: 어디서나 'M/D(요일)', 기간은 'M/D(요일)-M/D(요일)' */
+function mdw(d){ return `${d.getMonth()+1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]})`; }
+function rangeText(a,b){ return b && b.getTime()!==a.getTime() ? `${mdw(a)}-${mdw(b)}` : mdw(a); }
+/* 연도 없는 'M/D'에 요일을 붙일 때 쓸 해: 캘린더용 회차 날짜 → 행사 날짜 → 올해 */
+function schedYear(i){ i=i||state.info; const c=(i.sessions||[]).find(x=>x&&x.date); return c?+c.date.slice(0,4):(i.date?+String(i.date).slice(0,4):new Date().getFullYear()); }
+function parseRange(txt,yr){ const m=String(txt||'').match(/^\s*(\d{1,2})\/(\d{1,2})(?:\([^)]*\))?(?:\s*[-~]\s*(\d{1,2})\/(\d{1,2})(?:\([^)]*\))?)?\s*$/); if(!m) return null;
+  const a=new Date(yr,+m[1]-1,+m[2]); if(isNaN(a)||a.getMonth()!==+m[1]-1) return null; let b=m[3]?new Date(yr,+m[3]-1,+m[4]):null; if(b&&b<a) b.setFullYear(yr+1); return {a,b}; }
+/* 글 앞쪽 날짜를 'M/D(요일)' 꼴로 바꾸고 뒤(시간 등)는 그대로 */
+function fmtLead(txt,yr){ const t=normTime(txt), m=t.match(LEAD_DATE); if(!m) return t; const r=parseRange(m[1],yr); if(!r) return t; return [rangeText(r.a,r.b),t.slice(m[0].length).trim()].filter(Boolean).join(' '); }
 function normTime(v){
   let t=String(v||'').replace(/\s*~\s*/g,'-').replace(/\s+/g,' ').trim(); if(!t) return '';
-  let dp=''; const m=t.match(LEAD_DATE); if(m){ dp=m[1].replace(/\s*-\s*/,'-'); t=t.slice(m[0].length); }
+  let dp=''; const m=t.match(LEAD_DATE); if(m){ dp=m[1].replace(/\s*[-~]\s*/,'-'); t=t.slice(m[0].length); }
   const hm=x=>{ x=x.replace(':',''); if(!/^\d{1,4}$/.test(x)) return null; const h=x.length<=2?+x:+x.slice(0,-2), mi=x.length<=2?0:+x.slice(-2); return (h>24||mi>59)?null:`${String(h).padStart(2,'0')}:${String(mi).padStart(2,'0')}`; };
   let pair=t.match(/^(\d{1,2}:?\d{0,2})\s*[- ]\s*(\d{1,2}:?\d{0,2})$/); if(!pair && /^\d{8}$/.test(t)) pair=[0,t.slice(0,4),t.slice(4)];
   if(pair){ const a=hm(pair[1]), b=hm(pair[2]); if(a&&b) t=`${a}-${b}`; }
@@ -3557,11 +3568,11 @@ function openPicker(anchor,o){
 function timeField(obj,key,label,ph,showCal){
   const wrap=document.createElement('div'); wrap.className='tmwrap';
   const inp=mkIn(obj[key],ph,label,'',v=>{ obj[key]=v; schedule(); });
-  inp.addEventListener('change',()=>{ const v=normTime(inp.value); if(v!==inp.value){ inp.value=v; obj[key]=v; schedule(); } });
+  inp.addEventListener('change',()=>{ const v=fmtLead(inp.value,schedYear()); if(v!==inp.value){ inp.value=v; obj[key]=v; schedule(); } });
   const cb=document.createElement('button'); cb.type='button'; cb.className='calbtn'; cb.innerHTML=CAL_SVG; cb.setAttribute('aria-label',label+' 달력에서 기간 고르기'); cb.title='달력에서 기간 고르기';
   const fmt=d=>`${d.getMonth()+1}/${d.getDate()}`;
   cb.addEventListener('click',()=>openPicker(cb,{range:true,
-    onPick:(a,b)=>{ const rest=String(obj[key]||'').replace(LEAD_DATE,'').trim(); obj[key]=[same0(a,b)?fmt(a):`${fmt(a)}-${fmt(b)}`,rest].filter(Boolean).join(' '); inp.value=obj[key]; schedule(); },
+    onPick:(a,b)=>{ const rest=String(obj[key]||'').replace(LEAD_DATE,'').trim(); obj[key]=[rangeText(a,b),rest].filter(Boolean).join(' '); inp.value=obj[key]; schedule(); },
     onClear:()=>{ obj[key]=String(obj[key]||'').replace(LEAD_DATE,'').trim(); inp.value=obj[key]; schedule(); }}));
   wrap.append(inp,cb); cb.hidden=!showCal;
   return {wrap,inp,cb};
@@ -3583,7 +3594,7 @@ function renderSessRows(){
     const seg=document.createElement('div'); seg.className='span2 kindseg'; seg.setAttribute('role','group'); seg.setAttribute('aria-label',`${i+1}회차 종류`);
     [['cal','캘린더용'],['list','회차용']].forEach(([k,lb])=>{ const b=document.createElement('button'); b.type='button'; b.textContent=lb; b.setAttribute('aria-pressed',String(s.kind===k));
       b.addEventListener('click',()=>{ if(s.kind===k) return;
-        if(k==='list' && s.date && !s.period){ const d0=new Date(s.date+'T00:00:00'); s.period=`${d0.getMonth()+1}/${d0.getDate()}`; }
+        if(k==='list' && s.date && !s.period){ const d0=new Date(s.date+'T00:00:00'); s.pStart=s.pEnd=s.date; s.period=mdw(d0); }
         s.kind=k; renderSessRows(); schedule(); const nr=$('#sessRows').children[i]; if(nr){ const f=nr.querySelector('.kindseg [aria-pressed="true"]'); if(f) f.focus(); } });
       seg.appendChild(b); });
     const hint=document.createElement('div'); hint.className='span2 khint';
@@ -3593,19 +3604,21 @@ function renderSessRows(){
       hint.textContent=s.date?'달력에 표시되고 회차표에도 나와요.':'날짜를 고르면 달력에 표시돼요.';
       const d0=s.date?new Date(s.date+'T00:00:00'):null;
       dc=document.createElement('button'); dc.type='button'; dc.className='datebtn'+(d0?'':' empty'); dc.setAttribute('aria-haspopup','dialog');
-      const sp=document.createElement('span'); sp.textContent=d0?`${s.date} (${WD[d0.getDay()]})`:'날짜 선택'; dc.append(sp); dc.insertAdjacentHTML('beforeend',CAL_SVG);
+      const sp=document.createElement('span'); sp.textContent=d0?mdw(d0):'날짜 선택'; dc.append(sp); dc.insertAdjacentHTML('beforeend',CAL_SVG);
       dc.setAttribute('aria-label',`${i+1}회차 날짜: ${d0?sp.textContent:'선택 안 함'}`);
       dc.addEventListener('click',()=>openPicker(dc,{start:d0,onPick:d=>{ s.date=isoDate(d); renderSessRows(); schedule(); },
         onClear:()=>{ s.date=''; renderSessRows(); schedule(); }}));
     } else {
       hint.textContent='달력에는 표시되지 않고 회차표에만 나와요. 달력 아이콘으로 기간이나 날짜를 고르세요.';
       const wrap=document.createElement('div'); wrap.className='tmwrap';
-      const pin=mkIn(s.period,'기간 예: 10/19-11/22',`${i+1}회차 기간`,'',v=>{ s.period=v; schedule(); });
-      pin.addEventListener('change',()=>{ const v=normTime(pin.value); if(v!==pin.value){ pin.value=v; s.period=v; schedule(); } });
+      if(s.period && !s.pStart) s.period=fmtLead(s.period,schedYear());
+      const pin=mkIn(s.period,'기간 예: 10/19-11/22',`${i+1}회차 기간`,'',v=>{ s.period=v; s.pStart=s.pEnd=''; schedule(); });
+      pin.addEventListener('change',()=>{ const yr=schedYear(), r=parseRange(normTime(pin.value),yr), v=fmtLead(pin.value,yr);
+        if(r){ s.pStart=isoDate(r.a); s.pEnd=r.b?isoDate(r.b):isoDate(r.a); } pin.value=v; s.period=v; schedule(); });
       const cb=document.createElement('button'); cb.type='button'; cb.className='calbtn'; cb.innerHTML=CAL_SVG; cb.title='달력에서 기간 고르기'; cb.setAttribute('aria-label',`${i+1}회차 달력에서 기간 고르기`);
-      cb.addEventListener('click',()=>openPicker(cb,{range:true,
-        onPick:(a,b)=>{ s.period=same0(a,b)?fmt(a):`${fmt(a)}-${fmt(b)}`; pin.value=s.period; schedule(); },
-        onClear:()=>{ s.period=''; pin.value=''; schedule(); }}));
+      cb.addEventListener('click',()=>openPicker(cb,{range:true,start:s.pStart?new Date(s.pStart+'T00:00:00'):null,end:s.pEnd?new Date(s.pEnd+'T00:00:00'):null,
+        onPick:(a,b)=>{ s.pStart=isoDate(a); s.pEnd=isoDate(b); s.period=rangeText(a,b); pin.value=s.period; schedule(); },
+        onClear:()=>{ s.period=''; s.pStart=s.pEnd=''; pin.value=''; schedule(); }}));
       wrap.append(pin,cb); dc=wrap;
     }
     r.append(n,group,

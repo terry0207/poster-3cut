@@ -318,7 +318,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <!-- 2. 디자인 추천 -->
         <div class="view" id="v2">
           <div class="vhead"><h2>어울리는 디자인을 고르세요</h2><button type="button" class="btn sm backbtn" data-back="1" aria-label="이전 단계(정보 입력)로 돌아가기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg> 이전 단계</button></div>
-          <p class="lead" id="recLead">프로그램 주제를 분석해 템플릿 4종을 추천했습니다.</p>
+          <p class="lead" id="recLead">프로그램 주제를 분석해 템플릿 20종 중 4종을 추천했습니다. 누르면 오른쪽에서 크게 볼 수 있고, 두 번 누르면 바로 다음 단계로 넘어갑니다.</p>
           <div id="recNote" class="note" hidden></div>
           <div class="cards" id="recCards"></div>
           <button class="btn sm" id="btnAllThemes" style="align-self:flex-start">템플릿 전체 보기</button>
@@ -3219,7 +3219,7 @@ async function computeRec(){
   }
 }
 function applyRec(res){
-  if(res.ai){ state.copy=res.copy; state.recs=res.recs; state.aiArt=res.art; state.copyAuto=false; state.copyEdit={}; $('#recLead').textContent='AI가 프로그램 주제를 분석해 고른 템플릿입니다.'; }
+  if(res.ai){ state.copy=res.copy; state.recs=res.recs; state.aiArt=res.art; state.copyAuto=false; state.copyEdit={}; $('#recLead').textContent='AI가 프로그램 주제를 분석해 템플릿 20종 중 4종을 추천했습니다. 누르면 오른쪽에서 크게 볼 수 있고, 두 번 누르면 바로 다음 단계로 넘어갑니다.'; }
   else { useRules(); state.aiArt=null; }
   /* 추천 1순위 템플릿 + 주제에 맞는 배치를 바로 적용 */
   let layout=res.layout||null;
@@ -3253,7 +3253,7 @@ function onTitleChanged(){
     renderAll(); toast('프로그램명이 바뀌어 디자인 추천을 다시 적용했습니다.',3200);
   },1200);
 }
-function useRules(){ state.copy=ruleCopy(state.info); state.recs=ruleRecs(state.info); state.copyAuto=true; state.copyEdit={}; $('#recLead').textContent='프로그램 분류에 맞는 템플릿 4종입니다.'; }
+function useRules(){ state.copy=ruleCopy(state.info); state.recs=ruleRecs(state.info); state.copyAuto=true; state.copyEdit={}; $('#recLead').textContent='프로그램 분류에 맞춰 템플릿 20종 중 4종을 추천했습니다. 누르면 오른쪽에서 크게 볼 수 있고, 두 번 누르면 바로 다음 단계로 넘어갑니다.'; }
 /* 1단계 입력을 포스터 문구에 실시간 반영. 4단계에서 직접 고친 항목(메인 문구·핵심 항목)만 그대로 둔다 */
 function syncCopy(){
   if(state.copyAuto){ state.copy=ruleCopy(state.info); return; }

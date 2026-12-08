@@ -144,6 +144,11 @@ h2{font-size:19px;margin:0;letter-spacing:-.01em;text-wrap:balance}
 .dp-grid .day.inr{background:var(--accent-soft);border-radius:6px}
 .dp-grid .day.sel{background:var(--ink);color:var(--surface);border-radius:50%}
 .dp-hint{font-size:12px;color:var(--muted);margin:6px 2px 0}
+.kindseg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
+.kindseg button{flex:1;border:0;background:none;padding:6px 0;font:inherit;font-size:13px;color:var(--muted);cursor:pointer}
+.kindseg button+button{border-left:1px solid var(--line)}
+.kindseg button[aria-pressed="true"]{background:var(--ink);color:var(--surface);font-weight:700}
+.sess-row .khint{font-size:12px;color:var(--muted);line-height:1.4}
 .sess-row .dhint{font-size:12px;color:var(--warn);font-weight:600;line-height:1.4}
 #schedHint{display:flex;flex-direction:column;gap:2px}
 #schedHint b{color:var(--ink)}
@@ -738,12 +743,14 @@ function renderData(){
 function splitPeriod(x){ let period=normTime(x.period), time=normTime(x.time);
   if(!period){ const m=time.match(LEAD_DATE); if(m){ period=m[1].replace(/\s*-\s*/,'-'); time=time.slice(m[0].length).trim(); } }
   return {period,time}; }
+/* 회차 종류: cal = 캘린더용(날짜를 달력에 표시), list = 회차용(기간·날짜 글자만, 표에만) */
+function sessKind(x){ return x.kind==='list'||x.kind==='cal' ? x.kind : (x.date ? 'cal' : (splitPeriod(x).period ? 'list' : 'cal')); }
 /* 회차 일정: 날짜순으로 정렬하고 'M월 D일(요일)' 글자를 만든다 */
 function sessData(i){
   const W='일월화수목금토';
-  return (i.sessions||[]).filter(x=>x && (x.date||(x.title||'').trim())).map(x=>{
-    const dt=x.date?new Date(x.date+'T00:00:00'):null, ok=dt&&!isNaN(dt);
-    return {dt:ok?dt:null, dateText:ok?`${dt.getMonth()+1}월 ${dt.getDate()}일(${W[dt.getDay()]})`:'', ...splitPeriod(x), title:(x.title||'').trim(), who:(x.who||'').trim(), note:(x.note||'').trim(), group:(x.group||'').trim()};
+  return (i.sessions||[]).filter(x=>x && (x.date||x.period||(x.title||'').trim())).map(x=>{
+    const kd=sessKind(x), dt=(kd==='cal'&&x.date)?new Date(x.date+'T00:00:00'):null, ok=dt&&!isNaN(dt), pt=splitPeriod(x);
+    return {dt:ok?dt:null, dateText:ok?`${dt.getMonth()+1}월 ${dt.getDate()}일(${W[dt.getDay()]})`:'', period:kd==='list'?pt.period:'', time:pt.time, title:(x.title||'').trim(), who:(x.who||'').trim(), note:(x.note||'').trim(), group:(x.group||'').trim()};
   }).sort((a,b)=>(a.dt?a.dt.getTime():9e15)-(b.dt?b.dt.getTime():9e15));
 }
 /* 날짜 강조형용: 시작일을 크게 쓸 숫자·요일·시간으로 */
@@ -3568,35 +3575,43 @@ function renderSessRows(){
     const gap=()=>document.createElement('span');
     const group=mkIn(s.group,'구분 (선택) 예: 대면 특강 · 온라인 콘텐츠',`${i+1}회차 구분`,'',up('group')); group.className='span2'; group.setAttribute('list','sessGroupList');
     const title=mkIn(s.title,'주제',`${i+1}회차 주제`,'',up('title')); title.className='span2';
-    /* 날짜와 시간은 따로. 날짜를 지우면 날짜 칸이 기간 칸(달력으로 시작일→종료일)으로 바뀐다. 같은 날을 두 번 고르면 다시 하루 날짜 */
-    { const sp0=splitPeriod(s); if(!s.date && !s.period && sp0.period){ s.period=sp0.period; s.time=sp0.time; } }
+    /* 캘린더용: 날짜 하나를 골라 달력에 표시. 회차용: 기간(또는 날짜 글자)을 적고 달력에는 표시하지 않음. 시간은 늘 따로 */
+    { const sp0=splitPeriod(s); if(!s.period && sp0.period && !s.date){ s.period=sp0.period; s.time=sp0.time; } }
+    s.kind=sessKind(s);
     const time=mkIn(s.time,'시간 예: 1300 1500',`${i+1}회차 시간`,'',v=>{ s.time=v; schedule(); });
     time.addEventListener('change',()=>{ const v=normTime(time.value); if(v!==time.value){ time.value=v; s.time=v; schedule(); } });
-    const hint=document.createElement('div'); hint.className='span2 dhint'; hint.setAttribute('aria-live','polite');
-    const WD='일월화수목금토';
+    const seg=document.createElement('div'); seg.className='span2 kindseg'; seg.setAttribute('role','group'); seg.setAttribute('aria-label',`${i+1}회차 종류`);
+    [['cal','캘린더용'],['list','회차용']].forEach(([k,lb])=>{ const b=document.createElement('button'); b.type='button'; b.textContent=lb; b.setAttribute('aria-pressed',String(s.kind===k));
+      b.addEventListener('click',()=>{ if(s.kind===k) return;
+        if(k==='list' && s.date && !s.period){ const d0=new Date(s.date+'T00:00:00'); s.period=`${d0.getMonth()+1}/${d0.getDate()}`; }
+        s.kind=k; renderSessRows(); schedule(); const nr=$('#sessRows').children[i]; if(nr){ const f=nr.querySelector('.kindseg [aria-pressed="true"]'); if(f) f.focus(); } });
+      seg.appendChild(b); });
+    const hint=document.createElement('div'); hint.className='span2 khint';
+    const WD='일월화수목금토', fmt=d=>`${d.getMonth()+1}/${d.getDate()}`;
     let dc;
-    if(s.date){
-      const d0=new Date(s.date+'T00:00:00');
-      dc=document.createElement('button'); dc.type='button'; dc.className='datebtn'; dc.setAttribute('aria-haspopup','dialog');
-      const sp=document.createElement('span'); sp.textContent=`${s.date} (${WD[d0.getDay()]})`; dc.append(sp); dc.insertAdjacentHTML('beforeend',CAL_SVG);
-      dc.setAttribute('aria-label',`${i+1}회차 날짜: ${sp.textContent}`);
+    if(s.kind==='cal'){
+      hint.textContent=s.date?'달력에 표시되고 회차표에도 나와요.':'날짜를 고르면 달력에 표시돼요.';
+      const d0=s.date?new Date(s.date+'T00:00:00'):null;
+      dc=document.createElement('button'); dc.type='button'; dc.className='datebtn'+(d0?'':' empty'); dc.setAttribute('aria-haspopup','dialog');
+      const sp=document.createElement('span'); sp.textContent=d0?`${s.date} (${WD[d0.getDay()]})`:'날짜 선택'; dc.append(sp); dc.insertAdjacentHTML('beforeend',CAL_SVG);
+      dc.setAttribute('aria-label',`${i+1}회차 날짜: ${d0?sp.textContent:'선택 안 함'}`);
       dc.addEventListener('click',()=>openPicker(dc,{start:d0,onPick:d=>{ s.date=isoDate(d); renderSessRows(); schedule(); },
-        onClear:()=>{ s.date=''; renderSessRows(); schedule(); const nr=$('#sessRows').children[i]; if(nr){ const pb=nr.querySelector('.tmwrap .calbtn'); if(pb) pb.focus(); } }}));
+        onClear:()=>{ s.date=''; renderSessRows(); schedule(); }}));
     } else {
-      const hintUp=()=>{ hint.textContent=s.period?'기간으로 진행하는 회차예요. 하루 일정으로 바꾸려면 달력에서 같은 날을 두 번 고르세요.':'날짜가 비었어요. 달력에서 기간(시작일→종료일)을 고르거나 직접 적어 주세요. 같은 날을 두 번 고르면 하루 날짜가 돼요.'; };
+      hint.textContent='달력에는 표시되지 않고 회차표에만 나와요. 달력 아이콘으로 기간이나 날짜를 고르세요.';
       const wrap=document.createElement('div'); wrap.className='tmwrap';
-      const pin=mkIn(s.period,'기간 예: 10/19-11/22',`${i+1}회차 기간`,'',v=>{ s.period=v; hintUp(); schedule(); }); hintUp();
+      const pin=mkIn(s.period,'기간 예: 10/19-11/22',`${i+1}회차 기간`,'',v=>{ s.period=v; schedule(); });
       pin.addEventListener('change',()=>{ const v=normTime(pin.value); if(v!==pin.value){ pin.value=v; s.period=v; schedule(); } });
       const cb=document.createElement('button'); cb.type='button'; cb.className='calbtn'; cb.innerHTML=CAL_SVG; cb.title='달력에서 기간 고르기'; cb.setAttribute('aria-label',`${i+1}회차 달력에서 기간 고르기`);
-      const fmt=d=>`${d.getMonth()+1}/${d.getDate()}`;
       cb.addEventListener('click',()=>openPicker(cb,{range:true,
-        onPick:(a,b)=>{ if(same0(a,b)){ s.date=isoDate(a); s.period=''; renderSessRows(); } else { s.period=`${fmt(a)}-${fmt(b)}`; pin.value=s.period; hintUp(); } schedule(); },
-        onClear:()=>{ s.period=''; pin.value=''; hintUp(); schedule(); }}));
+        onPick:(a,b)=>{ s.period=same0(a,b)?fmt(a):`${fmt(a)}-${fmt(b)}`; pin.value=s.period; schedule(); },
+        onClear:()=>{ s.period=''; pin.value=''; schedule(); }}));
       wrap.append(pin,cb); dc=wrap;
     }
     r.append(n,group,
       mkDel(`${i+1}회차 지우기`,()=>{ if(list.length<=1){ toast("회차는 하나 이상 있어야 합니다. 하루만 하는 행사면 위에서 '당일형'을 고르세요."); return; } list.splice(i,1); renderSessRows(); schedule(); }),
       gap(),title,gap(),
+      gap(),seg,gap(),
       gap(),dc,time,gap(),
       gap(),hint,gap(),
       gap(),mkIn(s.who,'강사 (선택)',`${i+1}회차 강사`,'',up('who')),mkIn(s.note,'비고·장소 (선택)',`${i+1}회차 비고`,'',up('note')),gap());
@@ -3627,7 +3642,7 @@ document.querySelectorAll('[data-sched]').forEach(b=>b.addEventListener('click',
   syncSched(); schedChanged();
   if(st!=='single') toast(st==='sessions'?'회차형: 캘린더형·회차 표형 배치로 바뀝니다. 회차 내용을 채워 주세요.':'단계형: 단계 진행형·단계 목록형 배치로 바뀝니다. 단계 내용을 채워 주세요.');
 }));
-$('#sessAdd').addEventListener('click',()=>{ const l=state.info.sessions, last=l[l.length-1]; let date=''; if(last&&last.date){ const x=new Date(last.date+'T00:00:00'); x.setDate(x.getDate()+7); date=isoDate(x); } l.push({date,time:last?last.time:'',title:'',who:'',note:last?last.note:'',group:last?(last.group||''):''}); renderSessRows(); schedule(); });
+$('#sessAdd').addEventListener('click',()=>{ const l=state.info.sessions, last=l[l.length-1]; let date=''; if(last&&last.date){ const x=new Date(last.date+'T00:00:00'); x.setDate(x.getDate()+7); date=isoDate(x); } l.push({kind:last?sessKind(last):'cal',date,time:last?last.time:'',title:'',who:'',note:last?last.note:'',group:last?(last.group||''):''}); renderSessRows(); schedule(); });
 $('#stepAdd').addEventListener('click',()=>{ state.info.steps.push({label:'',when:''}); renderStepRows(); schedule(); });
 /* 머리말·소제목: 4단계 입력칸도 같은 값을 쓰고, ✕ 로 지우면 포스터에서 빠진다 */
 ['kicker','subtitle'].forEach(k=>{

@@ -118,6 +118,13 @@ h2{font-size:19px;margin:0;letter-spacing:-.01em;text-wrap:balance}
 .x{white-space:nowrap;flex:none}
 .x{margin-left:auto;background:none;border:0;color:var(--muted);cursor:pointer;font-size:12px;text-decoration:underline}
 .group{border:1px solid var(--line);border-radius:10px;padding:10px 12px 12px;margin:0;display:flex;flex-direction:column;gap:10px;min-width:0}
+.sched-rows{display:flex;flex-direction:column;gap:8px}
+.sess-row{display:grid;grid-template-columns:22px 1fr 1fr 36px;gap:6px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.sess-row .span2{grid-column:2 / 4}
+.sess-row input,.step-row input{min-width:0;width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px}
+.step-row{display:grid;grid-template-columns:22px 1.3fr 1fr 36px;gap:6px;align-items:center}
+.sess-row .num,.step-row .num{width:22px;height:22px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:11px;font-weight:700}
+.sess-row .del,.step-row .del{width:36px;height:36px;border:1px solid var(--line);background:var(--surface);border-radius:8px;color:var(--muted);cursor:pointer;display:grid;place-items:center}
 .group legend{font-size:12.5px;font-weight:700;color:var(--ink);padding:0 4px}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 @media (max-width:520px){.grid3{grid-template-columns:1fr 1fr}}
@@ -271,7 +278,18 @@ input[type=range]{width:100%;accent-color:var(--accent)}
               <div class="field"><label for="f-applyTime">마감 시간 <span class="hint">선택</span></label><select id="f-applyTime" class="tsel"></select></div>
             </div>
           </fieldset>
-          <fieldset class="group">
+          <fieldset class="group" id="schedGroup">
+            <legend>일정 형식</legend>
+            <div class="chips" id="schedChips" role="radiogroup" aria-label="일정 형식">
+              <button type="button" class="chip" data-sched="single" role="radio">한 번 진행</button>
+              <button type="button" class="chip" data-sched="sessions" role="radio">여러 회차 · 캘린더/표</button>
+              <button type="button" class="chip" data-sched="steps" role="radio">단계별 진행 · 모집→활동</button>
+            </div>
+            <p class="hint" id="schedHint" style="margin:0"></p>
+            <div id="sessBox" hidden><div class="sched-rows" id="sessRows"></div><button type="button" class="btn sm" id="sessAdd" style="margin-top:8px">+ 회차 추가</button></div>
+            <div id="stepBox" hidden><div class="sched-rows" id="stepRows"></div><button type="button" class="btn sm" id="stepAdd" style="margin-top:8px">+ 단계 추가</button></div>
+          </fieldset>
+          <fieldset class="group" id="timeGroup">
             <legend>운영 일시</legend>
           <div class="grid2">
             <div class="field"><label for="f-date">시작일</label><input id="f-date" type="date"></div>
@@ -461,6 +479,16 @@ const LAYOUTS = [
   {id:'timeline',name:'타임라인형',   desc:'순서가 있는 일정·커리큘럼'},
   {id:'grid',   name:'카드 그리드형', desc:'혜택·내용이 여러 개인 프로그램'},
 ];
+/* 여러 날 쓰는 홍보물: 일정 형식이 '여러 회차'나 '단계별 진행'이면 이 배치만 보여 준다 */
+const SCHED_LAYOUTS = {
+  sessions:[{id:'calendar',name:'캘린더형',desc:'달력에 회차 날짜를 표시하고 아래에 회차표'},{id:'sessions',name:'회차 표형',desc:'회차가 많거나 여러 달에 걸친 프로그램'}],
+  steps:[{id:'flow',name:'단계 진행형',desc:'모집→선정→활동처럼 순서가 있는 프로그램'},{id:'flowlist',name:'단계 목록형',desc:'단계별 기간과 내용을 자세히'}]
+};
+const ALL_LAYOUTS = LAYOUTS.concat(SCHED_LAYOUTS.sessions, SCHED_LAYOUTS.steps);
+function schedOf(i){ i=i||state.info; return (i.schedType==='sessions'||i.schedType==='steps')?i.schedType:'single'; }
+function activeLayouts(){ const st=schedOf(); return st==='single'?LAYOUTS:SCHED_LAYOUTS[st]; }
+function layoutName(id){ const l=ALL_LAYOUTS.find(x=>x.id===id); return l?l.name:''; }
+function fixLayoutForSched(){ if(!activeLayouts().some(l=>l.id===state.layoutId)) state.layoutId = schedOf()==='single' ? ruleLayout(state.info,state.themeId) : activeLayouts()[0].id; }
 /* 분류별 배치 후보 4종: 프로그램명에 따라 순서를 돌리고, 보관함에서 같은 템플릿과 많이 쓴 배치는 뒤로 */
 const CAT_LAYOUTS = {
   '학술행사':['frame','center','date','left'], '대학 행사':['circle','band','diagonal','bigtype'], '학생 모집':['bigtype','diagonal','grid','split'],
@@ -480,6 +508,7 @@ function buildUsage(items){
 }
 const byLeastUsed=(arr,count)=>arr.map((v,i)=>[v,i]).sort((a,b)=>(count(a[0])-count(b[0]))||(a[1]-b[1])).map(x=>x[0]);
 function ruleLayout(i,themeId){
+  { const st=schedOf(i); if(st!=='single') return SCHED_LAYOUTS[st][0].id; }
   if(state.photo) return 'photo';
   let list=(CAT_LAYOUTS[i.category]||CAT_LAYOUTS['']).filter(id=>id!=='date' || i.date);
   list=rotateBy(list,hashStr((i.title||'')+'#L'));
@@ -558,6 +587,7 @@ const state = {
     content:'ChatGPT·Claude 등 생성형 AI 기초 이해\n보고서·발표자료 작성 실습\n선착순 80명 모집',
     contact:'051-000-0000', url:'https://www.example.ac.kr/apply',
     benefits:{pointOn:true, points:2, customOn:true, custom:['수료증 발급']},
+    schedType:'single', sessions:[], steps:[],
     modes:['offline'], endDate:'', applyStart:'2026-12-01', applyStartTime:'09:00', applyEnd:'2026-12-08', applyTime:'18:00'
   },
   copy:null, copyAuto:true, copyEdit:{},
@@ -673,9 +703,18 @@ function ruleRecs(i){
 function renderData(){
   const i = state.info, c = state.copy || ruleCopy(i);
   const lb = modeLabels(i);
-  const rows = [['신청',fmtApply(i)],[lb.date,fmtDate(i)],[lb.place,i.place],['대상',targetText(i)]].filter(r=>r[1]);
+  const st=schedOf(i);
+  const rows = [['신청',fmtApply(i)],[lb.date,st==='single'?fmtDate(i):''],[lb.place,i.place],['대상',targetText(i)]].filter(r=>r[1]);
   const go = (FEATURE_GO && state.goBtn!==false && (state.linkUrl||i.url||'').trim()) ? (String(state.goText||'').trim() || '신청 바로가기') : '';
-  return {art:artKind(), go, mode:modeText(i), benefits:benefitList(i), headline:c.headline, pre:(i.kicker||'').trim(), post:(i.subtitle||'').trim(), sub:c.sub, bullets:(c.bullets||[]).filter(Boolean), cta:go||c.cta||'', category:i.category, host:i.host, contact:(i.contact||'').trim(), url:(i.url||'').trim(), rows, when:whenOf(i)};
+  return {art:artKind(), go, mode:modeText(i), benefits:benefitList(i), headline:c.headline, pre:(i.kicker||'').trim(), post:(i.subtitle||'').trim(), sub:c.sub, bullets:(c.bullets||[]).filter(Boolean), cta:go||c.cta||'', category:i.category, host:i.host, contact:(i.contact||'').trim(), url:(i.url||'').trim(), rows, when:whenOf(i), sched:st, sessions:st==='sessions'?sessData(i):[], steps:st==='steps'?(i.steps||[]).filter(x=>(x.label||'').trim()).map(x=>({label:x.label.trim(),when:(x.when||'').trim()})):[]};
+}
+/* 회차 일정: 날짜순으로 정렬하고 'M월 D일(요일)' 글자를 만든다 */
+function sessData(i){
+  const W='일월화수목금토';
+  return (i.sessions||[]).filter(x=>x && (x.date||(x.title||'').trim())).map(x=>{
+    const dt=x.date?new Date(x.date+'T00:00:00'):null, ok=dt&&!isNaN(dt);
+    return {dt:ok?dt:null, dateText:ok?`${dt.getMonth()+1}월 ${dt.getDate()}일(${W[dt.getDay()]})`:'', time:(x.time||'').trim(), title:(x.title||'').trim(), who:(x.who||'').trim(), note:(x.note||'').trim()};
+  }).sort((a,b)=>(a.dt?a.dt.getTime():9e15)-(b.dt?b.dt.getTime():9e15));
 }
 /* 날짜 강조형용: 시작일을 크게 쓸 숫자·요일·시간으로 */
 function whenOf(i){
@@ -2291,7 +2330,7 @@ function photoBlockRaw(L,x,y,w,h){
 
 
 /* ---- 사용자화: 요소 래퍼 (위치 이동값 적용 + 미리보기 상자 기록) ---- */
-const ELS = {tag:'분류 태그',date:'날짜',headline:'메인 문구',sub:'보조 문구',benefits:'혜택',bullets:'핵심 항목',art:'그림·사진',info:'안내',qr:'QR코드',footer:'로고·부서'};
+const ELS = {sched:'일정표',tag:'분류 태그',date:'날짜',headline:'메인 문구',sub:'보조 문구',benefits:'혜택',bullets:'핵심 항목',art:'그림·사진',info:'안내',qr:'QR코드',footer:'로고·부서'};
 function tag(L,x,y,align,fill,color){
   const {ctx,d}=L; const items=[d.category,d.mode].filter(Boolean); if(!items.length) return 0;
   const s=28*L.fs, h=s+24; setFont(ctx,s,BODY,700); const total=items.reduce((a,t)=>a+ctx.measureText(t).width+44,0)+12*(items.length-1);
@@ -2732,6 +2771,72 @@ const LAYOUT_FN = {
     infoD(L,P,cw,rowY,m);
   },
   /* 타임라인형: 핵심 항목을 번호 붙은 세로 흐름으로 */
+  /* 캘린더형: 달력(+핵심 항목) 위, 회차표 아래. 가로·카드는 달력 왼쪽, 회차표 오른쪽 */
+  calendar(L){
+    const {ctx,W,H,d,t,P,isP}=L; bg(L); pattern(L,0,0,W,H);
+    const cw=W-2*P, bottom=footer(L,'left',t.fg,t.dark,t.logo);
+    const m=infoM(L,cw,isP?180:130,isP?28:23), rowY=bottom-m.rowH;
+    let y=schedHead(L,P,P,cw,(rowY-P)*(isP?0.4:0.42))+(isP?34:22);
+    const avail=rowY-(isP?36:26)-y;
+    if(!d.sessions.length){ schedEmpty(L,P,y,cw,avail,'1단계에서 회차 일정을 입력하세요'); infoD(L,P,cw,rowY,m); return; }
+    if(isP){
+      const cwid=cw*0.54, ch=cal(L,P,y,cwid,avail,{draw:false});
+      if(!ch){ const tH=sessTable(L,P,0,cw,avail,{draw:false}); if(tH) sessTable(L,P,y,cw,avail,{draw:true}); }
+      else {
+        const sx=P+cwid+34, sw=cw-cwid-34, sh=calSide(L,sx,0,sw,avail,{draw:false}), rowH=Math.max(ch,sh);
+        cal(L,P,y,cwid,avail,{draw:true});
+        if(sh) calSide(L,sx,y+Math.max(0,(ch-sh)/2),sw,avail,{draw:true});
+        const ry=y+rowH+40; if(rowY-36-ry>=80){ ctx.save(); ctx.globalAlpha=0.2; ctx.fillStyle=t.fg; ctx.fillRect(P,ry-20,cw,2); ctx.restore(); schedRest(L,P,ry,cw,rowY-36-ry); }
+      }
+    } else {
+      const cwid=cw*0.4, ch=cal(L,P,y,cwid,avail,{draw:false});
+      const tx=ch?P+cwid+28:P, tw=ch?cw-cwid-28:cw;
+      if(ch) cal(L,P,y+(avail-ch)/2,cwid,avail,{draw:true});
+      const tH=sessTable(L,tx,0,tw,avail,{draw:false}); if(tH) sessTable(L,tx,y+(avail-tH)/2,tw,avail,{draw:true});
+    }
+    infoD(L,P,cw,rowY,m);
+  },
+  /* 회차 표형: 회차표를 크게, 남는 자리에 핵심 항목·그림 */
+  sessions(L){
+    const {ctx,W,H,d,t,P,isP}=L; bg(L); pattern(L,0,0,W,H);
+    const cw=W-2*P, bottom=footer(L,'left',t.fg,t.dark,t.logo);
+    const m=infoM(L,cw,isP?180:130,isP?28:23), rowY=bottom-m.rowH;
+    let y=schedHead(L,P,P,cw,(rowY-P)*(isP?0.4:0.42))+(isP?34:22);
+    const avail=rowY-(isP?36:26)-y;
+    if(!d.sessions.length){ schedEmpty(L,P,y,cw,avail,'1단계에서 회차 일정을 입력하세요'); infoD(L,P,cw,rowY,m); return; }
+    const tH=sessTable(L,P,0,cw,avail,{draw:false,size:isP?30:24});
+    if(tH){ sessTable(L,P,y,cw,avail,{draw:true,size:isP?30:24}); y+=tH+28; }
+    schedRest(L,P,y,cw,rowY-(isP?36:26)-y);
+    infoD(L,P,cw,rowY,m);
+  },
+  /* 단계 진행형: 가로 단계 + 아래 핵심 항목·그림 */
+  flow(L){
+    const {ctx,W,H,d,t,P,isP}=L; bg(L); pattern(L,0,0,W,H);
+    const cw=W-2*P, bottom=footer(L,'left',t.fg,t.dark,t.logo);
+    const m=infoM(L,cw,isP?180:130,isP?28:23), rowY=bottom-m.rowH;
+    let y=schedHead(L,P,P,cw,(rowY-P)*(isP?0.4:0.42))+(isP?40:24);
+    const avail=rowY-(isP?36:26)-y;
+    if(!d.steps.length){ schedEmpty(L,P,y,cw,avail,'1단계에서 진행 단계를 입력하세요'); infoD(L,P,cw,rowY,m); return; }
+    const fh=flowRow(L,P,y,cw,avail*(isP?0.42:0.62),{draw:true}); y+=fh+(isP?40:24);
+    ctx.save(); ctx.globalAlpha=0.2; ctx.fillStyle=t.fg; ctx.fillRect(P,y-(isP?20:12),cw,2); ctx.restore();
+    schedRest(L,P,y,cw,rowY-(isP?36:26)-y);
+    infoD(L,P,cw,rowY,m);
+  },
+  /* 단계 목록형: 세로 단계 목록 + 오른쪽 그림 */
+  flowlist(L){
+    const {ctx,W,H,d,t,P,isP}=L; bg(L); pattern(L,0,0,W,H);
+    const cw=W-2*P, bottom=footer(L,'left',t.fg,t.dark,t.logo);
+    const m=infoM(L,cw,isP?180:130,isP?28:23), rowY=bottom-m.rowH;
+    let y=schedHead(L,P,P,cw,(rowY-P)*(isP?0.4:0.42))+(isP?40:24);
+    const avail=rowY-(isP?36:26)-y;
+    if(!d.steps.length){ schedEmpty(L,P,y,cw,avail,'1단계에서 진행 단계를 입력하세요'); infoD(L,P,cw,rowY,m); return; }
+    const sa=(L.photo||d.art) && !isP ? Math.min(avail,cw*0.3,300) : 0;
+    const lw=cw-(sa?sa+40:0), lh=flowList(L,P,0,lw,isP?avail*0.6:avail,{draw:false});
+    flowList(L,P,y+(isP?0:(avail-lh)/2),lw,isP?avail*0.6:avail,{draw:true});
+    if(sa){ if(L.photo) photoBlock(L,P+cw-sa,y+(avail-sa)/2,sa,sa); else drawArt(ctx,d.art,P+cw-sa,y+(avail-sa)/2,sa,artPal(t,false)); }
+    if(isP){ y+=lh+40; ctx.save(); ctx.globalAlpha=0.2; ctx.fillStyle=t.fg; ctx.fillRect(P,y-20,cw,2); ctx.restore(); schedRest(L,P,y,cw,rowY-36-y); }
+    infoD(L,P,cw,rowY,m);
+  },
   timeline(L){
     const {ctx,W,H,d,t,P,isP,fs}=L; bg(L); pattern(L,0,0,W,H);
     const cw=W-2*P, bottom=footer(L,'left',t.fg,t.dark,t.logo);
@@ -2778,6 +2883,172 @@ const LAYOUT_FN = {
 /* 안내(신청·운영·장소·대상) + QR 한 줄: 먼저 재고(infoM), 맨 끝에 그린다(infoD) */
 function infoM(L,w,qrS,size){ const d=L.d, qr=d.url?qrS:0, infoW=w-(qr?qr+36:0); const ih=info(L,0,0,infoW,{size,draw:false}), qh=qr?qr+(d.cta?44:0):0; return {qr,infoW,ih,qh,size,rowH:Math.max(ih,qh)}; }
 function infoD(L,x,w,rowY,m,fg){ const t=L.t; fg=fg||t.fg; info(L,x,rowY+(m.rowH-m.ih)/2,m.infoW,{size:m.size,draw:true,label:t.accent===t.fg?t.fg:t.accent,color:fg}); if(m.qr) qrBlock(L,x+w-m.qr,rowY+(m.rowH-m.qh)/2,m.qr,'#111111','#ffffff',fg); }
+/* ============ 여러 날 쓰는 홍보물: 머리 · 달력 · 회차표 · 단계 ============ */
+/* 위쪽 머리(태그·3단 제목·보조 문구·혜택)를 maxH 안에 맞춰 그리고, 다음 y를 돌려준다 */
+function schedHead(L,x,y,w,maxH){
+  const {ctx,d,t,isP,fs}=L;
+  const tagH=(d.category||d.mode)?28*fs+24:0, g1=isP?26:16, g2=isP?20:14;
+  let sb=d.sub?fit(ctx,d.sub,BODY,500,w,(isP?32:25)*fs,20,2,1.35):null;
+  const bn=benefits(L,x,0,w,'left',{draw:false,size:isP?28:23});
+  let hl=fit(ctx,d.headline,t.display,t.dw,w,(isP?108:78)*fs,40,3);
+  const tot=()=>(tagH?tagH+g1:0)+hl.h+(sb?g2+sb.h:0)+(bn?g2+bn:0);
+  const floor=(isP?72:56)*fs;
+  while(tot()>maxH && hl.size-6>=floor) hl=fit(ctx,d.headline,t.display,t.dw,w,hl.size-6,40,3);
+  if(tot()>maxH && sb) sb=fit(ctx,d.sub,BODY,500,w,(isP?26:21)*fs,18,1,1.35);
+  while(tot()>maxH && hl.size>40) hl=fit(ctx,d.headline,t.display,t.dw,w,hl.size-6,40,3);
+  if(tagH) y+=tag(L,x,y,'left',t.accent,t.accentFg)+g1;
+  y=drawFit(ctx,hl,x,y,'left',t.fg);
+  if(sb) y=drawFit(ctx,sb,x,y+g2,'left',t.sub);
+  if(bn){ y+=g2; y+=benefits(L,x,y,w,'left',{fill:t.accent,color:t.accentFg,draw:true,size:isP?28:23}); }
+  return y;
+}
+const sundayC=t=>t.dark?'#ff9a9a':'#d93a3a', saturdayC=t=>t.dark?'#9cc0ff':'#2f62d6';
+/* 달력: 회차 날짜가 있는 달(또는 첫 회차~마지막 달)을 주 단위로. 6주를 넘으면 그리지 않고 0 */
+function calWeeks(ss){
+  const ds=ss.filter(s=>s.dt).map(s=>s.dt); if(!ds.length) return null;
+  const first=ds[0], last=ds[ds.length-1];
+  const same=first.getFullYear()===last.getFullYear() && first.getMonth()===last.getMonth();
+  const start=same?new Date(first.getFullYear(),first.getMonth(),1):new Date(first);
+  let end=new Date(last.getFullYear(),last.getMonth()+1,0);
+  const sun=dt=>{ const r=new Date(dt); r.setDate(r.getDate()-r.getDay()); return r; };
+  const weeksOf=(a,b)=>Math.round((sun(b)-sun(a))/(7*864e5))+1;
+  if(weeksOf(start,end)>6) end=new Date(last);
+  if(weeksOf(start,end)>6) return null;
+  const months=[...new Set(ds.map(x=>x.getMonth()+1))];
+  return {start,end,g0:sun(start),weeks:weeksOf(start,end),label:months.length>1?`${months[0]}~${months[months.length-1]}월`:`${months[0]}월`,
+          on:new Set(ds.map(x=>x.toDateString())),multi:!same};
+}
+function calRaw(L,x,y,w,h,o){
+  const {ctx,d,t}=L, c=calWeeks(d.sessions); if(!c) return 0;
+  const pad=Math.min(26,w*0.05), lab=Math.min(44,h*0.11), head=Math.min(40,h*0.09);
+  const cell=Math.min((w-pad*2)/7,(h-pad*2-lab-head-8)/c.weeks);
+  if(cell<26) return 0;
+  const gw=cell*7, gx=x+(w-gw)/2, H2=pad*2+lab+head+8+cell*c.weeks;
+  if(!o.draw) return H2;
+  ctx.fillStyle=t.panel; rr(ctx,x,y,w,H2,22); ctx.fill();
+  setFont(ctx,lab*0.82,BODY,800); ctx.fillStyle=t.fg; ctx.textAlign='left'; ctx.textBaseline='top'; ctx.fillText(c.label,gx+cell*0.12,y+pad);
+  const hy=y+pad+lab+4;
+  ctx.fillStyle=t.accent; rr(ctx,gx,hy,gw,head,10); ctx.fill();
+  setFont(ctx,head*0.52,BODY,800); ctx.textAlign='center'; ctx.textBaseline='middle';
+  '일월화수목금토'.split('').forEach((k,i)=>{ ctx.fillStyle=t.accentFg; ctx.fillText(k,gx+cell*(i+0.5),hy+head/2+1); });
+  const top=hy+head+8;
+  for(let k=0;k<c.weeks*7;k++){
+    const dt=new Date(c.g0); dt.setDate(dt.getDate()+k);
+    if(dt<c.start || dt>c.end) continue;
+    const cx=gx+cell*(k%7+0.5), cy=top+cell*(Math.floor(k/7)+0.5), on=c.on.has(dt.toDateString());
+    const txt=(c.multi && dt.getDate()===1)?`${dt.getMonth()+1}/1`:String(dt.getDate());
+    if(on){ ctx.fillStyle=t.accent; ctx.beginPath(); ctx.arc(cx,cy,cell*0.42,0,Math.PI*2); ctx.fill(); }
+    setFont(ctx,cell*(txt.length>2?0.3:0.38),BODY,on?800:600);
+    ctx.fillStyle=on?t.accentFg:(dt.getDay()===0?sundayC(t):dt.getDay()===6?saturdayC(t):t.fg);
+    ctx.fillText(txt,cx,cy+1);
+  }
+  return H2;
+}
+function cal(L,x,y,w,h,o){ if(!o.draw) return calRaw(L,x,y,w,h,o); const hh=calRaw(L,x,y,w,h,{draw:false}); return hh?withEl(L.ctx,'sched',{x,y,w,h:hh},()=>calRaw(L,x,y,w,h,o)):0; }
+/* 달력 옆 회차 목록: 날짜 알약 + 주제 + 시간·강사 */
+function calSideRaw(L,x,y,w,h,o){
+  const {ctx,d,t}=L, ss=d.sessions; if(!ss.length) return 0;
+  const W='일월화수목금토', short=s=>s.dt?`${s.dt.getMonth()+1}/${s.dt.getDate()}(${W[s.dt.getDay()]})`:'';
+  const lay=q=>{ const gap=q*0.75; let tot=0; const rows=ss.map((s,i)=>{ setFont(ctx,q,BODY,800); const tl=wrap(ctx,s.title||`${i+1}회차`,w).slice(0,2); const meta=[s.time,s.who].filter(Boolean).join(' · '); const rh=q*1.5+6+tl.length*q*1.28+(meta?q*0.8*1.35:0); tot+=rh+(i?gap:0); return {tl,meta,rh}; }); return {rows,tot,gap}; };
+  let sz=(L.isP?28:23)*L.fs, m=lay(sz); while(m.tot>h && sz>13){ sz-=1; m=lay(sz); }
+  if(m.tot>h) return 0;
+  if(!o.draw) return m.tot;
+  let cy=y;
+  ss.forEach((s,i)=>{ const r=m.rows[i];
+    setFont(ctx,sz*0.86,BODY,800); const lab=`${i+1}회  ${short(s)}`.trim(), pw=ctx.measureText(lab).width+sz*1.1;
+    ctx.fillStyle=t.accent; rr(ctx,x,cy,pw,sz*1.5,sz*0.75); ctx.fill();
+    ctx.fillStyle=t.accentFg; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(lab,x+sz*0.55,cy+sz*0.76);
+    let ty=cy+sz*1.5+6; setFont(ctx,sz,BODY,800); ctx.fillStyle=t.fg; ctx.textBaseline='top';
+    r.tl.forEach(ln=>{ ctx.fillText(ln,x,ty); ty+=sz*1.28; });
+    if(r.meta){ setFont(ctx,sz*0.8,BODY,500); ctx.fillStyle=t.sub; ctx.fillText(r.meta,x,ty); }
+    cy+=r.rh+m.gap;
+  });
+  return m.tot;
+}
+function calSide(L,x,y,w,h,o){ if(!o.draw) return calSideRaw(L,x,y,w,h,o); const hh=calSideRaw(L,x,y,w,h,{draw:false}); return hh?withEl(L.ctx,'sched',{x,y:y,w,h:hh},()=>calSideRaw(L,x,y,w,h,o)):0; }
+/* 회차표: 비어 있는 열(강사·비고)은 뺀다. 높이에 맞춰 글자를 줄인다 */
+function sessTableRaw(L,x,y,w,h,o){
+  const {ctx,d,t,isP}=L, ss=d.sessions; if(!ss.length) return 0;
+  const cols=[{k:'n',name:'회차',r:0.1},{k:'when',name:'일시',r:0.24},{k:'title',name:'주제',r:0}];
+  if(ss.some(s=>s.who)) cols.push({k:'who',name:'강사',r:0.2});
+  if(ss.some(s=>s.note)) cols.push({k:'note',name:'비고',r:0.15});
+  const fixedR=cols.reduce((a,c)=>a+c.r,0); cols.find(c=>c.k==='title').r=Math.max(0.28,1-fixedR);
+  const sumR=cols.reduce((a,c)=>a+c.r,0); cols.forEach(c=>c.w=w*c.r/sumR);
+  const val=(s,i,k)=>k==='n'?`${i+1}회`:k==='when'?[s.dateText,s.time].filter(Boolean).join('\n'):s[k]||'';
+  const lay=sz=>{ const pd=sz*0.55, hh=sz*1.3+pd*1.4; let tot=hh;
+    const rows=ss.map((s,i)=>{ let mh=0; const cells=cols.map(c=>{ setFont(ctx,sz,BODY,c.k==='title'?700:500); const ls=[]; String(val(s,i,c.k)).split('\n').forEach(q=>ls.push(...wrap(ctx,q,c.w-pd*2))); mh=Math.max(mh,ls.length); return ls; }); const rh=mh*sz*1.32+pd*2; tot+=rh; return {cells,rh}; });
+    return {rows,tot,pd,hh}; };
+  let sz=(o.size||(isP?27:22))*L.fs, m=lay(sz); while(m.tot>h && sz>14){ sz-=1; m=lay(sz); }
+  if(m.tot>h) return 0;
+  if(!o.draw) return m.tot;
+  ctx.save(); rr(ctx,x,y,w,m.tot,18); ctx.clip();
+  ctx.fillStyle=t.accent; ctx.fillRect(x,y,w,m.hh);
+  setFont(ctx,sz,BODY,800); ctx.fillStyle=t.accentFg; ctx.textAlign='center'; ctx.textBaseline='middle';
+  let cx=x; cols.forEach(c=>{ ctx.fillText(c.name,cx+c.w/2,y+m.hh/2+1); cx+=c.w; });
+  let cy=y+m.hh;
+  m.rows.forEach((r,ri)=>{
+    ctx.fillStyle=t.panel; ctx.globalAlpha=ri%2?0.55:1; ctx.fillRect(x,cy,w,r.rh); ctx.globalAlpha=1;
+    let xx=x; cols.forEach((c,ci)=>{ const ls=r.cells[ci], th=ls.length*sz*1.32, ty=cy+(r.rh-th)/2;
+      setFont(ctx,sz,BODY,c.k==='title'||c.k==='n'?700:500); ctx.fillStyle=c.k==='n'?(t.accent===t.fg?t.fg:t.accent):t.fg; ctx.textAlign='center'; ctx.textBaseline='top';
+      ls.forEach((ln,j)=>ctx.fillText(ln,xx+c.w/2,ty+j*sz*1.32)); xx+=c.w; });
+    cy+=r.rh;
+  });
+  ctx.restore();
+  ctx.save(); ctx.strokeStyle=t.fg; ctx.globalAlpha=0.16; ctx.lineWidth=1.5; let lx=x; cols.slice(0,-1).forEach(c=>{ lx+=c.w; ctx.beginPath(); ctx.moveTo(lx,y+m.hh); ctx.lineTo(lx,y+m.tot); ctx.stroke(); }); ctx.restore();
+  return m.tot;
+}
+function sessTable(L,x,y,w,h,o){ if(!o.draw) return sessTableRaw(L,x,y,w,h,o); const hh=sessTableRaw(L,x,y,w,h,{...o,draw:false}); return hh?withEl(L.ctx,'sched',{x,y,w,h:hh},()=>sessTableRaw(L,x,y,w,h,o)):0; }
+/* 단계 진행(가로): 번호 원 + 화살표 선, 아래에 단계 이름과 기간 */
+function flowRowRaw(L,x,y,w,h,o){
+  const {ctx,d,t}=L, st=d.steps, n=st.length; if(!n) return 0;
+  const colW=w/n, D=Math.min(colW*0.62,h*0.46,(L.isP?170:140));
+  let sz=Math.min(D*0.24,(L.isP?30:25)*L.fs);
+  const lay=q=>{ setFont(ctx,q,BODY,800); const ls=st.map(x=>wrap(ctx,x.label,colW-12).slice(0,2)); setFont(ctx,q*0.82,BODY,600); const ws=st.map(x=>wrap(ctx,x.when,colW-12).slice(0,2)); const mx=Math.max(...ls.map(a=>a.length))*q*1.25+(ws.some(a=>a.length)?8+Math.max(...ws.map(a=>a.length))*q*0.82*1.3:0); return {ls,ws,tot:D+14+mx}; };
+  let m=lay(sz); while(m.tot>h && sz>14){ sz-=1; m=lay(sz); }
+  if(!o.draw) return Math.min(m.tot,h);
+  const cy=y+D/2;
+  ctx.save(); ctx.strokeStyle=t.accent; ctx.globalAlpha=0.5; ctx.lineWidth=Math.max(3,D*0.04); ctx.setLineDash([D*0.08,D*0.07]);
+  ctx.beginPath(); ctx.moveTo(x+colW/2,cy); ctx.lineTo(x+w-colW/2,cy); ctx.stroke(); ctx.restore();
+  st.forEach((s,i)=>{ const cx=x+colW*(i+0.5);
+    if(i<n-1){ const ax=x+colW*(i+1); ctx.fillStyle=t.accent; ctx.beginPath(); ctx.moveTo(ax-D*0.06,cy-D*0.09); ctx.lineTo(ax+D*0.08,cy); ctx.lineTo(ax-D*0.06,cy+D*0.09); ctx.closePath(); ctx.fill(); }
+    ctx.fillStyle=t.accent; ctx.beginPath(); ctx.arc(cx,cy,D/2,0,Math.PI*2); ctx.fill();
+    ctx.save(); ctx.strokeStyle=t.fg; ctx.globalAlpha=0.18; ctx.lineWidth=D*0.06; ctx.beginPath(); ctx.arc(cx,cy,D/2+D*0.06,0,Math.PI*2); ctx.stroke(); ctx.restore();
+    setFont(ctx,D*0.17,BODY,700); ctx.fillStyle=t.accentFg; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('STEP',cx,cy-D*0.15);
+    setFont(ctx,D*0.36,BODY,900); ctx.fillText(String(i+1).padStart(2,'0'),cx,cy+D*0.12);
+    let ty=y+D+14; setFont(ctx,sz,BODY,800); ctx.fillStyle=t.fg; ctx.textBaseline='top';
+    m.ls[i].forEach(ln=>{ ctx.fillText(ln,cx,ty); ty+=sz*1.25; });
+    if(m.ws[i].length){ ty+=8; setFont(ctx,sz*0.82,BODY,600); ctx.fillStyle=t.sub; m.ws[i].forEach(ln=>{ ctx.fillText(ln,cx,ty); ty+=sz*0.82*1.3; }); }
+  });
+  return Math.min(m.tot,h);
+}
+function flowRow(L,x,y,w,h,o){ if(!o.draw) return flowRowRaw(L,x,y,w,h,o); const hh=flowRowRaw(L,x,y,w,h,{draw:false}); return withEl(L.ctx,'sched',{x,y,w,h:hh},()=>flowRowRaw(L,x,y,w,h,o)); }
+/* 단계 목록(세로): 번호 원 + 단계 이름 + 오른쪽에 기간 */
+function flowListRaw(L,x,y,w,h,o){
+  const {ctx,d,t}=L, st=d.steps, n=st.length; if(!n) return 0;
+  let sz=(L.isP?34:27)*L.fs; const lay=q=>{ const dot=q*1.7, gap=q*0.9, rowH=Math.max(dot,q*1.3); return {dot,gap,rowH,tot:n*rowH+(n-1)*gap}; };
+  let m=lay(sz); while(m.tot>h && sz>14){ sz-=1; m=lay(sz); }
+  if(!o.draw) return Math.min(m.tot,h);
+  const lx=x+m.dot/2;
+  ctx.save(); ctx.strokeStyle=t.accent; ctx.globalAlpha=0.45; ctx.lineWidth=Math.max(3,sz*0.12); ctx.beginPath(); ctx.moveTo(lx,y+m.rowH/2); ctx.lineTo(lx,y+(n-1)*(m.rowH+m.gap)+m.rowH/2); ctx.stroke(); ctx.restore();
+  st.forEach((s,i)=>{ const cy=y+i*(m.rowH+m.gap)+m.rowH/2;
+    ctx.fillStyle=t.accent; ctx.beginPath(); ctx.arc(lx,cy,m.dot/2,0,Math.PI*2); ctx.fill();
+    setFont(ctx,sz*0.72,BODY,900); ctx.fillStyle=t.accentFg; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(String(i+1),lx,cy+1);
+    setFont(ctx,sz*0.86,BODY,700); const ww=s.when?ctx.measureText(s.when).width+sz*1.1:0;
+    if(ww){ ctx.fillStyle=t.panel; rr(ctx,x+w-ww,cy-sz*0.75,ww,sz*1.5,sz*0.75); ctx.fill(); ctx.fillStyle=t.fg; ctx.textAlign='center'; ctx.fillText(s.when,x+w-ww/2,cy+1); }
+    setFont(ctx,sz,BODY,800); ctx.fillStyle=t.fg; ctx.textAlign='left'; let lb=s.label; const mw=w-m.dot-sz*0.8-ww-sz*0.6; while(lb.length>1 && ctx.measureText(lb).width>mw) lb=lb.slice(0,-2)+'…'; ctx.fillText(lb,x+m.dot+sz*0.8,cy+1);
+  });
+  return Math.min(m.tot,h);
+}
+function flowList(L,x,y,w,h,o){ if(!o.draw) return flowListRaw(L,x,y,w,h,o); const hh=flowListRaw(L,x,y,w,h,{draw:false}); return withEl(L.ctx,'sched',{x,y,w,h:hh},()=>flowListRaw(L,x,y,w,h,o)); }
+/* 일정이 비었을 때 안내 */
+function schedEmpty(L,x,y,w,h,msg){ const {ctx,t}=L, bh=Math.min(h,160); ctx.save(); ctx.strokeStyle=t.fg; ctx.globalAlpha=0.35; ctx.setLineDash([10,8]); ctx.lineWidth=2; rr(ctx,x,y,w,bh,18); ctx.stroke(); ctx.restore(); setFont(ctx,26*L.fs,BODY,600); ctx.fillStyle=t.sub; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(msg,x+w/2,y+bh/2); return bh; }
+/* 남는 자리에 핵심 항목 + 그림 */
+function schedRest(L,x,y,w,h){
+  const {ctx,d,t}=L; if(h<80) return;
+  const sa=(L.photo||d.art) && h>=150 ? Math.min(h,w*0.32,L.isP?320:240) : 0;
+  if(sa){ if(L.photo) photoBlock(L,x+w-sa,y+(h-sa)/2,sa,sa); else drawArt(ctx,d.art,x+w-sa,y+(h-sa)/2,sa,artPal(t,false)); }
+  if(d.bullets.length){ const bw=w-(sa?sa+30:0), bh=bullets(L,x,0,bw,h,{size:L.isP?29:24,draw:false}); bullets(L,x,y+Math.max(0,(h-bh)/2),bw,h,{size:L.isP?29:24,color:t.fg,mark:t.accent,draw:true}); }
+}
 /* 타임라인: 번호 원 + 세로선. 자리가 모자라면 글자를 62%까지 줄이고, 그래도 넘치는 줄은 뺀다 */
 function timeListRaw(L,x,y,w,maxH,o){
   const {ctx,d}=L, n=d.bullets.length; if(!n||maxH<=0) return 0;
@@ -2967,7 +3238,7 @@ async function renderAll(){
   if(tok!==rTok) return;
   draw($('#preview'),state.themeId,state.layoutId);
   { const pal=PALETTES.find(p=>p.id===state.palette); $('#capTheme').textContent = '템플릿 · '+themeById(state.themeId).name+(pal&&pal.id!=='t_'+state.themeId?' + '+pal.name+' 색':''); }
-  $('#capLayout').textContent = '배치 · '+LAYOUTS.find(l=>l.id===state.layoutId).name;
+  $('#capLayout').textContent = '배치 · '+layoutName(state.layoutId);
   $('#capSize').textContent = '형식 · '+FMT[state.format].name;
   $('#sideDept').textContent = state.info.host||'';
   $('#capArt').textContent = '배경 그림 · '+(L_art()||'없음');
@@ -3044,7 +3315,7 @@ document.querySelectorAll('select.tsel').forEach(sel=>{
   sel.innerHTML=o.join('');
 });
 function setField(k,v){ const el=$('#f-'+k); if(el.tagName==='SELECT' && v && ![...el.options].some(o=>o.value===v)){ const op=document.createElement('option'); op.value=op.textContent=v; el.appendChild(op); } el.value=v; }
-function fillForm(){ state.info.contact=fmtPhone(state.info.contact); F.forEach(k=>{ setField(k, state.info[k]||''); }); fillContentRows(); if(typeof syncContactHint==='function') syncContactHint(); syncFmt(); syncUploads(); syncBenefits(); syncModes(); syncTargets(); }
+function fillForm(){ syncSched(); state.info.contact=fmtPhone(state.info.contact); F.forEach(k=>{ setField(k, state.info[k]||''); }); fillContentRows(); if(typeof syncContactHint==='function') syncContactHint(); syncFmt(); syncUploads(); syncBenefits(); syncModes(); syncTargets(); }
 function syncTargets(){
   const sel = state.info.targets = normTargets(state.info.targets);
   const box=$('#targetChips'); box.textContent='';
@@ -3110,6 +3381,60 @@ F.forEach(k=>['input','change'].forEach(ev=>$('#f-'+k).addEventListener(ev,e=>{
   syncCopy();
   schedule();
 })));
+/* 일정 형식: 한 번 / 여러 회차(캘린더·표) / 단계별 진행 */
+const SCHED_HINT={single:'하루(또는 한 기간) 열리는 행사입니다. 아래 운영 일시를 입력하세요.',
+  sessions:'회차마다 날짜·시간·주제를 넣으면 달력과 회차표로 정리합니다. 강사·비고는 비워 두면 표에서 빠집니다.',
+  steps:'모집 → 선정 → 활동처럼 순서대로 진행하는 프로그램입니다. 단계 이름과 기간을 넣으세요.'};
+const DEL_SVG='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function isoDate(x){ return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`; }
+function sampleSessions(){
+  let base=state.info.date?new Date(state.info.date+'T00:00:00'):new Date(); if(isNaN(base)) base=new Date();
+  const at=k=>{ const x=new Date(base); x.setDate(x.getDate()+7*k); return isoDate(x); };
+  const tt=(state.info.timeStart&&state.info.timeEnd)?`${state.info.timeStart}~${state.info.timeEnd}`:'13:00~15:00';
+  return [1,2,3].map(n=>({date:at(n-1),time:tt,title:`${n}회차 주제를 입력하세요`,who:'',note:''}));
+}
+function sampleSteps(){ return [{label:'신청 접수',when:'9/23~9/29'},{label:'선발 발표',when:'9/30'},{label:'오리엔테이션',when:'10/15'},{label:'활동 기간',when:'10월~12월'},{label:'수료·시상',when:'12월 중'}]; }
+function schedChanged(){ fixLayoutForSched(); if(state.step===3) buildLayoutCards(); schedule(); }
+function mkIn(v,ph,label,type,on){ const e=document.createElement('input'); if(type) e.type=type; e.value=v||''; e.placeholder=ph||''; e.setAttribute('aria-label',label); if(!type) e.maxLength=60; e.addEventListener('input',()=>on(e.value)); return e; }
+function mkDel(label,on){ const b=document.createElement('button'); b.type='button'; b.className='del'; b.innerHTML=DEL_SVG; b.setAttribute('aria-label',label); b.title=label; b.addEventListener('click',on); return b; }
+function renderSessRows(){
+  const box=$('#sessRows'); box.textContent=''; const list=state.info.sessions;
+  list.forEach((s,i)=>{ const r=document.createElement('div'); r.className='sess-row';
+    const n=document.createElement('span'); n.className='num'; n.textContent=i+1;
+    const up=k=>v=>{ s[k]=v; schedule(); };
+    const title=mkIn(s.title,'주제',`${i+1}회차 주제`,'',up('title')); title.className='span2';
+    const gap=()=>document.createElement('span');
+    r.append(n,mkIn(s.date,'',`${i+1}회차 날짜`,'date',up('date')),mkIn(s.time,'시간 예: 13:00~15:00',`${i+1}회차 시간`,'',up('time')),
+      mkDel(`${i+1}회차 지우기`,()=>{ if(list.length<=1){ toast("회차는 하나 이상 있어야 합니다. 한 번만 하는 행사면 위에서 '한 번 진행'을 고르세요."); return; } list.splice(i,1); renderSessRows(); schedule(); }),
+      gap(),title,gap(),gap(),mkIn(s.who,'강사 (선택)',`${i+1}회차 강사`,'',up('who')),mkIn(s.note,'비고·장소 (선택)',`${i+1}회차 비고`,'',up('note')),gap());
+    box.appendChild(r); });
+  $('#sessAdd').disabled=list.length>=8;
+}
+function renderStepRows(){
+  const box=$('#stepRows'); box.textContent=''; const list=state.info.steps;
+  list.forEach((s,i)=>{ const r=document.createElement('div'); r.className='step-row';
+    const n=document.createElement('span'); n.className='num'; n.textContent=i+1;
+    r.append(n,mkIn(s.label,'단계 이름 예: 튜터 모집',`${i+1}단계 이름`,'',v=>{ s.label=v; schedule(); }),mkIn(s.when,'기간 예: 9/23~9/29',`${i+1}단계 기간`,'',v=>{ s.when=v; schedule(); }),
+      mkDel(`${i+1}단계 지우기`,()=>{ if(list.length<=2){ toast('단계는 두 개 이상 있어야 합니다.'); return; } list.splice(i,1); renderStepRows(); schedule(); }));
+    box.appendChild(r); });
+  $('#stepAdd').disabled=list.length>=6;
+}
+function syncSched(){
+  const st=schedOf(); if(!Array.isArray(state.info.sessions)) state.info.sessions=[]; if(!Array.isArray(state.info.steps)) state.info.steps=[];
+  document.querySelectorAll('[data-sched]').forEach(b=>{ const on=b.dataset.sched===st; b.setAttribute('aria-pressed',String(on)); b.setAttribute('aria-checked',String(on)); });
+  $('#schedHint').textContent=SCHED_HINT[st];
+  $('#sessBox').hidden=st!=='sessions'; $('#stepBox').hidden=st!=='steps'; $('#timeGroup').hidden=st!=='single';
+  if(st==='sessions') renderSessRows(); if(st==='steps') renderStepRows();
+}
+document.querySelectorAll('[data-sched]').forEach(b=>b.addEventListener('click',()=>{
+  const st=b.dataset.sched; state.info.schedType=st;
+  if(st==='sessions' && !state.info.sessions.length) state.info.sessions=sampleSessions();
+  if(st==='steps' && !state.info.steps.length) state.info.steps=sampleSteps();
+  syncSched(); schedChanged();
+  if(st!=='single') toast(st==='sessions'?'캘린더형·회차 표형 배치로 바뀝니다. 회차 내용을 채워 주세요.':'단계 진행형·단계 목록형 배치로 바뀝니다. 단계 내용을 채워 주세요.');
+}));
+$('#sessAdd').addEventListener('click',()=>{ const l=state.info.sessions, last=l[l.length-1]; let date=''; if(last&&last.date){ const x=new Date(last.date+'T00:00:00'); x.setDate(x.getDate()+7); date=isoDate(x); } l.push({date,time:last?last.time:'',title:'',who:'',note:last?last.note:''}); renderSessRows(); schedule(); });
+$('#stepAdd').addEventListener('click',()=>{ state.info.steps.push({label:'',when:''}); renderStepRows(); schedule(); });
 /* 머리말·소제목: 4단계 입력칸도 같은 값을 쓰고, ✕ 로 지우면 포스터에서 빠진다 */
 ['kicker','subtitle'].forEach(k=>{
   const e4=$('#e-'+k); if(e4) e4.addEventListener('input',()=>{ state.info[k]=e4.value; $('#f-'+k).value=e4.value; schedule(); });
@@ -3255,6 +3580,7 @@ function applyRec(res){
   state.themeId = state.recs[0].themeId;
   if(layout && (USAGE.combos[state.themeId+'|'+layout]||0)>=2) layout=null;   // 보관함에 같은 조합이 많으면 다른 배치로
   state.layoutId = (state.photo && layout!=='photo' && layout!=='side' && layout!=='circle') ? 'photo' : (layout || ruleLayout(state.info,state.themeId));
+  fixLayoutForSched();
   /* 추천 때마다 색은 템플릿 그대로, 제목 꾸밈은 프로그램명에 따라 다르게 */
   state.palette='auto'; state.deco=ruleDeco(state.info);
   state.recDone = true; state.recTitle = state.info.title;
@@ -3318,8 +3644,9 @@ $('#btnAllThemes').addEventListener('click',()=>{ state.showAllThemes=!state.sho
 
 /* ============ 3단계: 배치 시안 ============ */
 function buildLayoutCards(){
-  const box=$('#layoutCards'); box.textContent='';
-  LAYOUTS.forEach(l=>{
+  const box=$('#layoutCards'); box.textContent=''; fixLayoutForSched();
+  { const lc=$('#layoutCount'); if(lc) lc.textContent=activeLayouts().length; }
+  activeLayouts().forEach(l=>{
     const card=document.createElement('button'); card.className='card'; card.type='button'; card.setAttribute('aria-pressed',String(state.layoutId===l.id));
     const cv=document.createElement('canvas'); cv.dataset.layout=l.id; card.appendChild(cv);
     const b=document.createElement('b'); b.textContent=l.name;
@@ -3337,7 +3664,7 @@ function markPicked(box,card){ box.querySelectorAll('.card').forEach(c=>c.setAtt
 function syncPicks(){
   const p2=$('#pick2'), p3=$('#pick3');
   if(p2) p2.textContent=themeById(state.themeId).name;
-  if(p3){ const l=LAYOUTS.find(x=>x.id===state.layoutId); p3.textContent=l?l.name:''; }
+  if(p3) p3.textContent=layoutName(state.layoutId);
 }
 document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.next)));
 
@@ -3358,7 +3685,7 @@ function fillEditor(){
     const sw=p.id==='auto'?themeById(state.themeId):p; const i=document.createElement('i'); i.style.background=`linear-gradient(135deg,${sw.bg[0]} 50%,${sw.accent} 50%)`;
     b.append(i,p.name); b.addEventListener('click',()=>{ state.palette=p.id; fillEditor(); renderAll(); }); pc.appendChild(b); });
   const lc=$('#layoutChips'); lc.textContent='';
-  LAYOUTS.forEach(l=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.setAttribute('aria-pressed',String(state.layoutId===l.id)); b.textContent=l.name; b.addEventListener('click',()=>{ state.layoutId=l.id; fillEditor(); renderAll(); }); lc.appendChild(b); });
+  activeLayouts().forEach(l=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.setAttribute('aria-pressed',String(state.layoutId===l.id)); b.textContent=l.name; b.addEventListener('click',()=>{ state.layoutId=l.id; fillEditor(); renderAll(); }); lc.appendChild(b); });
   const ac=$('#artChips'); ac.textContent='';
   const auto = state.aiArt || ruleArt(state.info);
   [{id:'auto',name:'자동 · '+artName(auto)},...ART_TOPICS,{id:'none',name:'없음'}].forEach(a=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.setAttribute('aria-pressed',String((state.art||'auto')===a.id)); b.textContent=a.name; b.addEventListener('click',()=>{ state.art=a.id; fillEditor(); renderAll(); }); ac.appendChild(b); });
@@ -3610,7 +3937,7 @@ async function loadLibrary(){
 }
 async function openDesign(it,reuse){
   state.themeId = it.themeId==='pop' ? 'dsured' : (THEMES.some(t=>t.id===it.themeId)?it.themeId:'campus');
-  state.layoutId = LAYOUTS.some(l=>l.id===it.layoutId)?it.layoutId:'top';
+  state.layoutId = ALL_LAYOUTS.some(l=>l.id===it.layoutId)?it.layoutId:'top';
   state.format = fmtOf(it.format);
   state.fontScale = +it.fontScale||1;
   state.art = (it.art==='auto'||it.art==='none'||ART_TOPICS.some(a=>a.id===it.art)) ? it.art : 'auto';
@@ -3626,7 +3953,7 @@ async function openDesign(it,reuse){
   state.palette = PALETTES.some(p=>p.id===it.palette) ? it.palette : 'auto';
   state.fontPair = FONTS.some(f=>f.id===it.fontPair) ? it.fontPair : 'auto';
   state.deco = DECOS.some(d=>d.id===it.deco) ? it.deco : 'none';
-  state.info = {...state.info, ...(it.info||{})}; state.info.kicker=(it.info&&it.info.kicker)||''; state.info.subtitle=(it.info&&it.info.subtitle)||''; state.info.benefits = normBenefits(it.info && it.info.benefits); state.info.modes = normModes(it.info && it.info.modes);
+  state.info = {...state.info, ...(it.info||{})}; state.info.schedType=schedOf(it.info||{}); state.info.sessions=(it.info&&Array.isArray(it.info.sessions))?it.info.sessions.map(x=>({...x})):[]; state.info.steps=(it.info&&Array.isArray(it.info.steps))?it.info.steps.map(x=>({...x})):[]; state.info.kicker=(it.info&&it.info.kicker)||''; state.info.subtitle=(it.info&&it.info.subtitle)||''; state.info.benefits = normBenefits(it.info && it.info.benefits); state.info.modes = normModes(it.info && it.info.modes);
   if(it.info && Array.isArray(it.info.targets)){ state.info.targets=normTargets(it.info.targets); state.info.targetEtc=it.info.targetEtc||''; }
   else if(it.info && it.info.target){ state.info.targets=['기타']; state.info.targetEtc=it.info.target; }
   delete state.info.target; state.info.endDate = (it.info && it.info.endDate) || ''; ['applyStart','applyStartTime','applyEnd','applyTime'].forEach(k=>{ state.info[k]=(it.info&&it.info[k])||''; });
@@ -3653,7 +3980,7 @@ function newDesign(){
   const keep = {host:state.info.host||'', contact:state.info.contact||''};
   state.info = { title:'', category:CATS[0], host:keep.host, date:'', endDate:'', timeStart:'', timeEnd:'', place:'', targets:['재학생'], targetEtc:'',
     content:'', contact:keep.contact, url:'', benefits:{pointOn:false, points:1, customOn:false, custom:[]}, modes:['offline'],
-    applyStart:'', applyStartTime:'', applyEnd:'', applyTime:'' };
+    applyStart:'', applyStartTime:'', applyEnd:'', applyTime:'', schedType:'single', sessions:[], steps:[] };
   clearTimeout(reRecT); reRecTok++; $('#recNote').hidden=true;
   Object.assign(state, { editingId:null, reuse:false, copyAuto:true, copyEdit:{}, recs:[], recDone:false, recTitle:'', showAllThemes:false, themeId:'campus', layoutId:'top', format:'poster', fontScale:1,
     art:'auto', aiArt:null, artStyle:'auto', pattern:'auto', photoFx:'none', photoShape:'round', palette:'auto', fontPair:'auto', deco:'none', offsets:{}, linkUrl:'', goBtn:true, goText:'',

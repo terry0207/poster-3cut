@@ -2833,8 +2833,8 @@ const LAYOUT_FN = {
       if(pick){
         cal(L,P,y,cwid,avail*pick.f,{draw:true,minCell:21});
         const yy=side(sx,y,sw,pick.ch);
-        if(d.bullets.length && y+pick.ch-yy>=60){ const bh=bullets(L,sx,0,sw,y+pick.ch-yy,{size:25,draw:false}); bullets(L,sx,yy,sw,y+pick.ch-yy,{size:25,color:t.fg,mark:t.accent,draw:true}); }
-        else if((L.photo||d.art) && y+pick.ch-yy>=120){ const sa=Math.min(sw,y+pick.ch-yy); if(L.photo) photoBlock(L,sx+(sw-sa)/2,yy,sa,sa); else drawArt(ctx,d.art,sx+(sw-sa)/2,yy,sa,artPal(t,false)); }
+        if(d.bullets.length && y+pick.ch-yy>=60){ const bh=bullets(L,sx,0,sw,y+pick.ch-yy,{size:25,draw:false}); bullets(L,sx,yy+Math.max(0,(y+pick.ch-yy-bh)/2),sw,y+pick.ch-yy,{size:25,color:t.fg,mark:t.accent,draw:true}); }  /* 남는 자리가 있으면 달력 높이의 가운데 */
+        else if((L.photo||d.art) && y+pick.ch-yy>=120){ const sa=Math.min(sw,y+pick.ch-yy), ay=yy+(y+pick.ch-yy-sa)/2; if(L.photo) photoBlock(L,sx+(sw-sa)/2,ay,sa,sa); else drawArt(ctx,d.art,sx+(sw-sa)/2,ay,sa,artPal(t,false)); }
         sessTable(L,P,y+pick.ch+26,cw,avail-pick.ch-26,{draw:true,minSz:pick.ms,compact:true});
       } else {
         const ch=cal(L,P,y,cwid,avail,{draw:false});
@@ -2842,7 +2842,7 @@ const LAYOUT_FN = {
         else {
           cal(L,P,y,cwid,avail,{draw:true});
           const yy=side(sx,y,sw,ch);
-          const sh=calSide(L,sx,0,sw,avail-(yy-y),{draw:false}); if(sh) calSide(L,sx,yy,sw,avail-(yy-y),{draw:true});
+          const sh=calSide(L,sx,0,sw,avail-(yy-y),{draw:false}); if(sh) calSide(L,sx,yy+Math.max(0,(ch-sh)/2),sw,avail-(yy-y),{draw:true});
         }
       }
     } else {

@@ -1,10 +1,10 @@
-# DSU 3분 컷 포스터 (poster-3cut)
+# 포스터 자판기 (poster-3cut)
 
 동서대학교 교수학습지원센터 홍보물(포스터) 메이커 앱의 기본 틀입니다.
 
 ## 구성
 
-- `index.html` — "DSU 3분 컷 포스터 만들기" 웹앱 (단일 HTML 파일, 브라우저에서 바로 열기)
+- `index.html` — "포스터 자판기" 웹앱 (구 DSU 3분 컷 포스터) (단일 HTML 파일, 브라우저에서 바로 열기)
 - `design/project/` — Claude Design에서 만든 앱 화면 시안
   - `Main` 홈 · `Input` 정보 입력(1/4) · `Recommend` 디자인 추천(2/4) · `Layout` 배치 시안(3/4) · `Edit` 다듬기(4/4) · `Library` 보관함
   - `PcWork`, `PcLibrary` — PC 화면

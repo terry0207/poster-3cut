@@ -84,6 +84,7 @@ h2{font-size:19px;margin:0;letter-spacing:-.01em;text-wrap:balance}
 .field label{font-size:12.5px;font-weight:600;color:var(--muted)}
 .field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px}
 .field textarea{resize:vertical;min-height:84px}
+.title3{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px dashed var(--line);border-radius:12px}
 .hint{font-size:12px;color:var(--muted)}
 .fieldhelp{margin:6px 0 0;line-height:1.4}
 .vhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
@@ -188,7 +189,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .line-row{display:flex;align-items:center;gap:6px}
 .line-row .num{flex:none;width:22px;height:22px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
 .line-row input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px}
-.line-row .del{flex:none;width:36px;height:36px;border:1px solid var(--line);background:var(--surface);border-radius:8px;color:var(--muted);cursor:pointer;display:grid;place-items:center}
+.inx{display:flex;align-items:center;gap:6px}.inx input{flex:1;min-width:0}
+.inx .del,.line-row .del{flex:none;width:36px;height:36px;border:1px solid var(--line);background:var(--surface);border-radius:8px;color:var(--muted);cursor:pointer;display:grid;place-items:center}
 .line-row .del:hover{border-color:var(--accent);color:var(--accent)}
 .modal{position:fixed;inset:0;background:rgba(5,10,20,.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:8}
 .modal.on{display:flex}
@@ -252,7 +254,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           <h2>프로그램 정보를 입력하세요</h2>
           <p class="lead">예시 내용이 채워져 있습니다. 바꾸면 오른쪽 미리보기에 바로 반영됩니다.</p>
           <div id="reuseNote" class="note" hidden>보관함의 디자인을 불러왔습니다. 내용만 바꾸고 <b>같은 디자인으로 바로 만들기</b>를 누르세요.</div>
-          <div class="field"><label for="f-title">프로그램명</label><input id="f-title" maxlength="60"></div>
+          <div class="title3" role="group" aria-label="프로그램명 3단 구성"><div class="field"><label for="f-kicker">머리말 <span class="hint">선택 · 비우면 포스터에서 빠집니다</span></label><div class="inx"><input id="f-kicker" maxlength="40" placeholder="예: 2026학년도" data-title3="kicker"><button type="button" class="del" data-clear3="kicker" aria-label="머리말 지우기" title="머리말 지우기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div><div class="field"><label for="f-title">주제목 <span class="hint">프로그램명</span></label><input id="f-title" maxlength="60"></div><div class="field"><label for="f-subtitle">소제목 <span class="hint">선택 · 비우면 포스터에서 빠집니다</span></label><div class="inx"><input id="f-subtitle" maxlength="40" placeholder="예: (Edu-Kit/Edu-Master 교수법 특강)" data-title3="subtitle"><button type="button" class="del" data-clear3="subtitle" aria-label="소제목 지우기" title="소제목 지우기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div></div>
           <div class="grid2">
             <div class="field"><label for="f-category">분류</label><select id="f-category"></select></div>
             <div class="field"><label for="f-host">주관 부서</label><input id="f-host" maxlength="30"></div>
@@ -350,7 +352,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
               <div class="chips"><button type="button" class="btn sm" id="btnResetSel" disabled>선택 요소 원래대로</button><button type="button" class="btn sm" id="btnResetAll">이 배치 모두 원위치</button><button type="button" class="btn sm" id="btnCustomDone">조정 끝내기</button></div>
             </div>
           </div>
-          <div class="field"><label for="e-headline">메인 문구</label><input id="e-headline" maxlength="40"></div>
+          <div class="field"><label for="e-kicker">머리말 <span class="hint">선택 · 비우면 포스터에서 빠집니다</span></label><div class="inx"><input id="e-kicker" maxlength="40" placeholder="예: 2026학년도" data-title3="kicker"><button type="button" class="del" data-clear3="kicker" aria-label="머리말 지우기" title="머리말 지우기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div><div class="field"><label for="e-headline">주제목 <span class="hint">메인 문구</span></label><input id="e-headline" maxlength="40"></div><div class="field"><label for="e-subtitle">소제목 <span class="hint">선택 · 비우면 포스터에서 빠집니다</span></label><div class="inx"><input id="e-subtitle" maxlength="40" placeholder="예: (Edu-Kit/Edu-Master 교수법 특강)" data-title3="subtitle"><button type="button" class="del" data-clear3="subtitle" aria-label="소제목 지우기" title="소제목 지우기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
           <div class="field"><label for="e-sub">보조 문구</label><input id="e-sub" maxlength="80"></div>
           <div class="field"><label id="lbl-bullets">핵심 항목 <span class="hint">한 칸에 한 줄씩</span></label>
             <div class="lines" id="bulletList" role="group" aria-labelledby="lbl-bullets"></div>
@@ -551,7 +553,7 @@ function styleTheme(base,usePal=true){
 /* ============ 상태 ============ */
 const state = {
   info:{
-    title:'생성형 AI 업무 활용 특강', category:'특강', host:'교수학습개발센터',
+    kicker:'2026학년도', title:'생성형 AI 업무 활용 특강', subtitle:'', category:'특강', host:'교수학습개발센터',
     date:'2026-12-10', timeStart:'14:00', timeEnd:'16:00', place:'본관 3층 국제회의실', targets:['재학생','교직원'], targetEtc:'',
     content:'ChatGPT·Claude 등 생성형 AI 기초 이해\n보고서·발표자료 작성 실습\n선착순 80명 모집',
     contact:'051-000-0000', url:'https://www.example.ac.kr/apply',
@@ -673,7 +675,7 @@ function renderData(){
   const lb = modeLabels(i);
   const rows = [['신청',fmtApply(i)],[lb.date,fmtDate(i)],[lb.place,i.place],['대상',targetText(i)]].filter(r=>r[1]);
   const go = (FEATURE_GO && state.goBtn!==false && (state.linkUrl||i.url||'').trim()) ? (String(state.goText||'').trim() || '신청 바로가기') : '';
-  return {art:artKind(), go, mode:modeText(i), benefits:benefitList(i), headline:c.headline, sub:c.sub, bullets:(c.bullets||[]).filter(Boolean), cta:go||c.cta||'', category:i.category, host:i.host, contact:(i.contact||'').trim(), url:(i.url||'').trim(), rows, when:whenOf(i)};
+  return {art:artKind(), go, mode:modeText(i), benefits:benefitList(i), headline:c.headline, pre:(i.kicker||'').trim(), post:(i.subtitle||'').trim(), sub:c.sub, bullets:(c.bullets||[]).filter(Boolean), cta:go||c.cta||'', category:i.category, host:i.host, contact:(i.contact||'').trim(), url:(i.url||'').trim(), rows, when:whenOf(i)};
 }
 /* 날짜 강조형용: 시작일을 크게 쓸 숫자·요일·시간으로 */
 function whenOf(i){
@@ -714,13 +716,30 @@ function wrap(ctx,text,maxW){
   });
   return out;
 }
+/* 프로그램명 3단: 머리말(위) · 주제목(메인 문구) · 소제목(아래). 메인 문구를 맞출 때 높이에 함께 넣는다 */
 function fit(ctx,text,fam,w,maxW,size,min,maxLines,lh=1.2){
+  const f=fitBase(ctx,text,fam,w,maxW,size,min,maxLines,lh);
+  const d=CUR.d; if(!d || text!==d.headline || !(d.pre||d.post)) return f;
+  const s=f.size, part=(t,sz,max)=>{ setFont(ctx,sz,BODY,700); let ls=wrap(ctx,t,maxW); if(ls.length>max){ ls=ls.slice(0,max); ls[max-1]=ls[max-1].replace(/.$/,'…'); } return {lines:ls,size:sz,lh:sz*1.25,h:ls.length*sz*1.25}; };
+  f.main=f.h;
+  if(d.pre){ f.pre=part(d.pre,Math.max(22,Math.min(56,s*0.36)),2); f.preGap=Math.max(8,s*0.16); f.h+=f.pre.h+f.preGap; }
+  if(d.post){ f.post=part(d.post,Math.max(22,Math.min(60,s*0.4)),2); f.postGap=Math.max(10,s*0.2); f.h+=f.post.h+f.postGap; }
+  setFont(ctx,s,fam,w); return f;
+}
+function fitBase(ctx,text,fam,w,maxW,size,min,maxLines,lh=1.2){
   let s=size, ls;
   for(;;){ setFont(ctx,s,fam,w); ls=wrap(ctx,text,maxW); if(ls.length<=maxLines || s<=min) break; s-=4; }
   if(ls.length>maxLines){ ls=ls.slice(0,maxLines); ls[maxLines-1]=ls[maxLines-1].replace(/.$/,'…'); }
   return {lines:ls,size:s,fam,w,lh:s*lh,h:ls.length*s*lh,text};
 }
 function drawFitRaw(ctx,f,x,y,align,color){
+  if(f.pre||f.post){
+    const part=(p,yy)=>{ setFont(ctx,p.size,BODY,700); ctx.fillStyle=color; ctx.textAlign=align; ctx.textBaseline='top'; p.lines.forEach((ln,k)=>ctx.fillText(ln,x,yy+k*p.lh)); };
+    let yy=y; if(f.pre){ ctx.save(); ctx.globalAlpha=0.92; part(f.pre,yy); ctx.restore(); yy+=f.pre.h+f.preGap; }
+    drawFitRaw(ctx,{...f,pre:null,post:null,h:f.main},x,yy,align,color); yy+=f.main;
+    if(f.post){ yy+=f.postGap; part(f.post,yy); }
+    return y+f.h;
+  }
   setFont(ctx,f.size,f.fam,f.w); ctx.fillStyle=color; ctx.textAlign=align; ctx.textBaseline='top';
   const deco=(CUR.t && CUR.d && f.text===CUR.d.headline) ? (state.deco||'none') : 'none';
   if(deco!=='none') return decoText(ctx,f,x,y,align,color,deco);
@@ -2280,7 +2299,8 @@ function tag(L,x,y,align,fill,color){
   return withEl(ctx,'tag',{x:bx,y,w:total,h},()=>tagRaw(L,x,y,align,fill,color));
 }
 function drawFit(ctx,f,x,y,align,color){
-  setFont(ctx,f.size,f.fam,f.w); const w=Math.max(0,...f.lines.map(l=>ctx.measureText(l).width));
+  setFont(ctx,f.size,f.fam,f.w); let w=Math.max(0,...f.lines.map(l=>ctx.measureText(l).width));
+  [f.pre,f.post].forEach(p=>{ if(!p) return; setFont(ctx,p.size,BODY,700); w=Math.max(w,...p.lines.map(l=>ctx.measureText(l).width)); });
   const bx=align==='center'?x-w/2:align==='right'?x-w:x;
   return withEl(ctx,(CUR.d && f.text===CUR.d.headline)?'headline':'sub',{x:bx,y,w,h:f.h},()=>drawFitRaw(ctx,f,x,y,align,color));
 }
@@ -2978,7 +2998,7 @@ document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',(
 document.querySelectorAll('.sidenav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.nav==='lib'?5:(state.lastStep||1))));
 
 /* ============ 1단계: 정보 입력 ============ */
-const F = ['title','category','host','applyStart','applyStartTime','applyEnd','applyTime','date','endDate','timeStart','timeEnd','place','contact','url'];
+const F = ['kicker','title','subtitle','category','host','applyStart','applyStartTime','applyEnd','applyTime','date','endDate','timeStart','timeEnd','place','contact','url'];
 /* ---- 주요 내용: 한 칸에 한 줄. 기본 3칸, 최대 6칸. 저장은 예전처럼 줄바꿈으로 이은 글 ---- */
 const CONTENT_MIN=3, CONTENT_MAX=6;
 /* 한 칸에 한 줄 입력 목록 (1단계 주요 내용, 4단계 핵심 항목에서 함께 씀)
@@ -3084,11 +3104,20 @@ F.forEach(k=>['input','change'].forEach(ev=>$('#f-'+k).addEventListener(ev,e=>{
     }
   }
   state.info[k]=e.target.value;
+  if(k==='kicker'||k==='subtitle'){ const m=$('#e-'+k); if(m && m!==e.target) m.value=e.target.value; }
   if(k==='contact') syncContactHint();
   if(k==='title') onTitleChanged();
   syncCopy();
   schedule();
 })));
+/* 머리말·소제목: 4단계 입력칸도 같은 값을 쓰고, ✕ 로 지우면 포스터에서 빠진다 */
+['kicker','subtitle'].forEach(k=>{
+  const e4=$('#e-'+k); if(e4) e4.addEventListener('input',()=>{ state.info[k]=e4.value; $('#f-'+k).value=e4.value; schedule(); });
+});
+document.querySelectorAll('[data-clear3]').forEach(b=>b.addEventListener('click',()=>{
+  const k=b.dataset.clear3; state.info[k]=''; ['f','e'].forEach(p=>{ const el=$('#'+p+'-'+k); if(el) el.value=''; });
+  schedule(); toast((k==='kicker'?'머리말':'소제목')+'을 지웠습니다. 다시 쓰면 포스터에 나타납니다.');
+}));
 /* 형식 버튼: 종이 모양 아이콘 + 이름 + 크기(mm) */
 ['#fmtSeg','#fmtSeg2'].forEach(sel=>{
   const box=$(sel); if(!box) return;
@@ -3315,6 +3344,7 @@ document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',(
 /* ============ 4단계: 수정·저장 ============ */
 function fillEditor(){
   const c = state.copy || ruleCopy(state.info); state.copy = c;
+  ['kicker','subtitle'].forEach(k=>{ const el=$('#e-'+k); if(el) el.value=state.info[k]||''; });
   $('#e-headline').value=c.headline||''; $('#e-sub').value=c.sub||''; bulletList.set(c.bullets||[]); $('#e-cta').value=c.cta||'';
   $('#e-link').value=state.linkUrl||''; syncLinkHint();
   $('#e-goOn').checked = state.goBtn!==false; $('#goTextField').hidden = state.goBtn===false; $('#e-goText').value = state.goText||'';
@@ -3596,7 +3626,7 @@ async function openDesign(it,reuse){
   state.palette = PALETTES.some(p=>p.id===it.palette) ? it.palette : 'auto';
   state.fontPair = FONTS.some(f=>f.id===it.fontPair) ? it.fontPair : 'auto';
   state.deco = DECOS.some(d=>d.id===it.deco) ? it.deco : 'none';
-  state.info = {...state.info, ...(it.info||{})}; state.info.benefits = normBenefits(it.info && it.info.benefits); state.info.modes = normModes(it.info && it.info.modes);
+  state.info = {...state.info, ...(it.info||{})}; state.info.kicker=(it.info&&it.info.kicker)||''; state.info.subtitle=(it.info&&it.info.subtitle)||''; state.info.benefits = normBenefits(it.info && it.info.benefits); state.info.modes = normModes(it.info && it.info.modes);
   if(it.info && Array.isArray(it.info.targets)){ state.info.targets=normTargets(it.info.targets); state.info.targetEtc=it.info.targetEtc||''; }
   else if(it.info && it.info.target){ state.info.targets=['기타']; state.info.targetEtc=it.info.target; }
   delete state.info.target; state.info.endDate = (it.info && it.info.endDate) || ''; ['applyStart','applyStartTime','applyEnd','applyTime'].forEach(k=>{ state.info[k]=(it.info&&it.info[k])||''; });

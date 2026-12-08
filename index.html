@@ -481,7 +481,7 @@ const LAYOUTS = [
 ];
 /* 여러 날 쓰는 홍보물: 일정 형식이 '여러 회차'나 '단계별 진행'이면 이 배치만 보여 준다 */
 const SCHED_LAYOUTS = {
-  sessions:[{id:'calendar',name:'캘린더형',desc:'달력에 회차 날짜를 표시하고 아래에 회차표'},{id:'sessions',name:'회차 표형',desc:'회차가 많거나 여러 달에 걸친 프로그램'}],
+  sessions:[{id:'calendar',name:'캘린더형',desc:'달력과 회차표를 함께'},{id:'sessions',name:'회차 표형',desc:'회차가 많거나 여러 달에 걸친 프로그램'}],
   steps:[{id:'flow',name:'단계 진행형',desc:'모집→선정→활동처럼 순서가 있는 프로그램'},{id:'flowlist',name:'단계 목록형',desc:'단계별 기간과 내용을 자세히'}]
 };
 const ALL_LAYOUTS = LAYOUTS.concat(SCHED_LAYOUTS.sessions, SCHED_LAYOUTS.steps);
@@ -2776,23 +2776,46 @@ const LAYOUT_FN = {
     const {ctx,W,H,d,t,P,isP}=L; bg(L); pattern(L,0,0,W,H);
     const cw=W-2*P, bottom=footer(L,'left',t.fg,t.dark,t.logo);
     const m=infoM(L,cw,isP?180:130,isP?28:23), rowY=bottom-m.rowH;
-    let y=schedHead(L,P,P,cw,(rowY-P)*(isP?0.4:0.42))+(isP?34:22);
+    /* 세로형: 달력 + 회차표를 함께. 안 들어가면 제목 영역을 한 단계씩 줄여 보고, 그래도 안 되면 달력 + 회차 목록 */
+    const cwid=cw*0.54, sx=P+cwid+34, sw=cw-cwid-34, minSz=17*L.fs;
+    const tryPick=(y0,av)=>{ for(const f of [0.52,0.46,0.4,0.35,0.3]){
+        const ch=cal(L,P,y0,cwid,av*f,{draw:false,minCell:26}); if(!ch) continue;
+        const tH=sessTable(L,P,0,cw,av-ch-26,{draw:false,minSz,compact:true}); if(tH) return {f,ch,tH}; } return null; };
+    let hr=isP?0.34:0.42, pick=null;
+    if(isP && d.sessions.length){ for(const r of [0.34,0.28,0.22]){ const y0=schedHead(L,P,P,cw,(rowY-P)*r,{noBen:true,dry:true})+30; pick=tryPick(y0,rowY-36-y0); if(pick){ hr=r; break; } } }
+    let y=schedHead(L,P,P,cw,(rowY-P)*hr,{noBen:isP&&d.sessions.length>0})+(isP?30:22);
     const avail=rowY-(isP?36:26)-y;
     if(!d.sessions.length){ schedEmpty(L,P,y,cw,avail,'1단계에서 회차 일정을 입력하세요'); infoD(L,P,cw,rowY,m); return; }
     if(isP){
-      const cwid=cw*0.54, ch=cal(L,P,y,cwid,avail,{draw:false});
-      if(!ch){ const tH=sessTable(L,P,0,cw,avail,{draw:false}); if(tH) sessTable(L,P,y,cw,avail,{draw:true}); }
-      else {
-        const sx=P+cwid+34, sw=cw-cwid-34, sh=calSide(L,sx,0,sw,avail,{draw:false}), rowH=Math.max(ch,sh);
-        cal(L,P,y,cwid,avail,{draw:true});
-        if(sh) calSide(L,sx,y+Math.max(0,(ch-sh)/2),sw,avail,{draw:true});
-        const ry=y+rowH+40; if(rowY-36-ry>=80){ ctx.save(); ctx.globalAlpha=0.2; ctx.fillStyle=t.fg; ctx.fillRect(P,ry-20,cw,2); ctx.restore(); schedRest(L,P,ry,cw,rowY-36-ry); }
+      const side=(x0,y0,w0,h0)=>{ let yy=y0; const bh=benefits(L,x0,0,w0,'left',{draw:false,size:25});
+        if(bh){ benefits(L,x0,yy,w0,'left',{fill:t.accent,color:t.accentFg,draw:true,size:25}); yy+=bh+22; } return yy; };
+      if(pick){
+        cal(L,P,y,cwid,avail*pick.f,{draw:true,minCell:26});
+        const yy=side(sx,y,sw,pick.ch);
+        if(d.bullets.length && y+pick.ch-yy>=60){ const bh=bullets(L,sx,0,sw,y+pick.ch-yy,{size:25,draw:false}); bullets(L,sx,yy,sw,y+pick.ch-yy,{size:25,color:t.fg,mark:t.accent,draw:true}); }
+        else if((L.photo||d.art) && y+pick.ch-yy>=120){ const sa=Math.min(sw,y+pick.ch-yy); if(L.photo) photoBlock(L,sx+(sw-sa)/2,yy,sa,sa); else drawArt(ctx,d.art,sx+(sw-sa)/2,yy,sa,artPal(t,false)); }
+        sessTable(L,P,y+pick.ch+26,cw,avail-pick.ch-26,{draw:true,minSz,compact:true});
+      } else {
+        const ch=cal(L,P,y,cwid,avail,{draw:false});
+        if(!ch){ const tH=sessTable(L,P,0,cw,avail,{draw:false}); if(tH) sessTable(L,P,y,cw,avail,{draw:true}); }
+        else {
+          cal(L,P,y,cwid,avail,{draw:true});
+          const yy=side(sx,y,sw,ch);
+          const sh=calSide(L,sx,0,sw,avail-(yy-y),{draw:false}); if(sh) calSide(L,sx,yy,sw,avail-(yy-y),{draw:true});
+        }
       }
     } else {
-      const cwid=cw*0.4, ch=cal(L,P,y,cwid,avail,{draw:false});
-      const tx=ch?P+cwid+28:P, tw=ch?cw-cwid-28:cw;
-      if(ch) cal(L,P,y+(avail-ch)/2,cwid,avail,{draw:true});
-      const tH=sessTable(L,tx,0,tw,avail,{draw:false}); if(tH) sessTable(L,tx,y+(avail-tH)/2,tw,avail,{draw:true});
+      /* 가로·카드: 달력 왼쪽 + 회차표 오른쪽. 표가 안 들어가면 달력을 좁히고, 그래도 안 되면 회차 목록 */
+      let done=false;
+      for(const [r,o2] of [[0.4,{}],[0.36,{compact:true}],[0.32,{compact:true,minSz:13}]]){
+        const cwid=cw*r, ch=cal(L,P,y,cwid,avail,{draw:false});
+        const tx=ch?P+cwid+28:P, tw=ch?cw-cwid-28:cw, tH=sessTable(L,tx,0,tw,avail,{draw:false,...o2});
+        if(!tH) continue;
+        if(ch) cal(L,P,y+(avail-ch)/2,cwid,avail,{draw:true});
+        sessTable(L,tx,y+(avail-tH)/2,tw,avail,{draw:true,...o2}); done=true; break;
+      }
+      if(!done){ const cwid=cw*0.4, ch=cal(L,P,y,cwid,avail,{draw:false}); if(ch) cal(L,P,y+(avail-ch)/2,cwid,avail,{draw:true});
+        const tx=ch?P+cwid+34:P, tw=ch?cw-cwid-34:cw, sh=calSide(L,tx,0,tw,avail,{draw:false}); if(sh) calSide(L,tx,y+(avail-sh)/2,tw,avail,{draw:true}); }
     }
     infoD(L,P,cw,rowY,m);
   },
@@ -2885,17 +2908,18 @@ function infoM(L,w,qrS,size){ const d=L.d, qr=d.url?qrS:0, infoW=w-(qr?qr+36:0);
 function infoD(L,x,w,rowY,m,fg){ const t=L.t; fg=fg||t.fg; info(L,x,rowY+(m.rowH-m.ih)/2,m.infoW,{size:m.size,draw:true,label:t.accent===t.fg?t.fg:t.accent,color:fg}); if(m.qr) qrBlock(L,x+w-m.qr,rowY+(m.rowH-m.qh)/2,m.qr,'#111111','#ffffff',fg); }
 /* ============ 여러 날 쓰는 홍보물: 머리 · 달력 · 회차표 · 단계 ============ */
 /* 위쪽 머리(태그·3단 제목·보조 문구·혜택)를 maxH 안에 맞춰 그리고, 다음 y를 돌려준다 */
-function schedHead(L,x,y,w,maxH){
+function schedHead(L,x,y,w,maxH,opt){
   const {ctx,d,t,isP,fs}=L;
   const tagH=(d.category||d.mode)?28*fs+24:0, g1=isP?26:16, g2=isP?20:14;
   let sb=d.sub?fit(ctx,d.sub,BODY,500,w,(isP?32:25)*fs,20,2,1.35):null;
-  const bn=benefits(L,x,0,w,'left',{draw:false,size:isP?28:23});
+  const bn=(opt&&opt.noBen)?0:benefits(L,x,0,w,'left',{draw:false,size:isP?28:23});
   let hl=fit(ctx,d.headline,t.display,t.dw,w,(isP?108:78)*fs,40,3);
   const tot=()=>(tagH?tagH+g1:0)+hl.h+(sb?g2+sb.h:0)+(bn?g2+bn:0);
   const floor=(isP?72:56)*fs;
   while(tot()>maxH && hl.size-6>=floor) hl=fit(ctx,d.headline,t.display,t.dw,w,hl.size-6,40,3);
   if(tot()>maxH && sb) sb=fit(ctx,d.sub,BODY,500,w,(isP?26:21)*fs,18,1,1.35);
   while(tot()>maxH && hl.size>40) hl=fit(ctx,d.headline,t.display,t.dw,w,hl.size-6,40,3);
+  if(opt&&opt.dry) return y+tot();
   if(tagH) y+=tag(L,x,y,'left',t.accent,t.accentFg)+g1;
   y=drawFit(ctx,hl,x,y,'left',t.fg);
   if(sb) y=drawFit(ctx,sb,x,y+g2,'left',t.sub);
@@ -2920,25 +2944,25 @@ function calWeeks(ss){
 }
 function calRaw(L,x,y,w,h,o){
   const {ctx,d,t}=L, c=calWeeks(d.sessions); if(!c) return 0;
-  const pad=Math.min(26,w*0.05), lab=Math.min(44,h*0.11), head=Math.min(40,h*0.09);
-  const cell=Math.min((w-pad*2)/7,(h-pad*2-lab-head-8)/c.weeks);
-  if(cell<26) return 0;
-  const gw=cell*7, gx=x+(w-gw)/2, H2=pad*2+lab+head+8+cell*c.weeks;
+  const pad=Math.min(24,w*0.05), lab=Math.min(42,Math.max(30,h*0.1)), head=Math.min(38,Math.max(28,h*0.085));
+  const cw=(w-pad*2)/7, chh=Math.min(cw,(h-pad*2-lab-head-8)/c.weeks), cs=Math.min(cw,chh);
+  if(chh<(o.minCell||26)) return 0;
+  const gw=cw*7, gx=x+(w-gw)/2, H2=pad*2+lab+head+8+chh*c.weeks;
   if(!o.draw) return H2;
   ctx.fillStyle=t.panel; rr(ctx,x,y,w,H2,22); ctx.fill();
-  setFont(ctx,lab*0.82,BODY,800); ctx.fillStyle=t.fg; ctx.textAlign='left'; ctx.textBaseline='top'; ctx.fillText(c.label,gx+cell*0.12,y+pad);
+  setFont(ctx,lab*0.82,BODY,800); ctx.fillStyle=t.fg; ctx.textAlign='left'; ctx.textBaseline='top'; ctx.fillText(c.label,gx+cw*0.12,y+pad);
   const hy=y+pad+lab+4;
   ctx.fillStyle=t.accent; rr(ctx,gx,hy,gw,head,10); ctx.fill();
   setFont(ctx,head*0.52,BODY,800); ctx.textAlign='center'; ctx.textBaseline='middle';
-  '일월화수목금토'.split('').forEach((k,i)=>{ ctx.fillStyle=t.accentFg; ctx.fillText(k,gx+cell*(i+0.5),hy+head/2+1); });
+  '일월화수목금토'.split('').forEach((k,i)=>{ ctx.fillStyle=t.accentFg; ctx.fillText(k,gx+cw*(i+0.5),hy+head/2+1); });
   const top=hy+head+8;
   for(let k=0;k<c.weeks*7;k++){
     const dt=new Date(c.g0); dt.setDate(dt.getDate()+k);
     if(dt<c.start || dt>c.end) continue;
-    const cx=gx+cell*(k%7+0.5), cy=top+cell*(Math.floor(k/7)+0.5), on=c.on.has(dt.toDateString());
+    const cx=gx+cw*(k%7+0.5), cy=top+chh*(Math.floor(k/7)+0.5), on=c.on.has(dt.toDateString());
     const txt=(c.multi && dt.getDate()===1)?`${dt.getMonth()+1}/1`:String(dt.getDate());
-    if(on){ ctx.fillStyle=t.accent; ctx.beginPath(); ctx.arc(cx,cy,cell*0.42,0,Math.PI*2); ctx.fill(); }
-    setFont(ctx,cell*(txt.length>2?0.3:0.38),BODY,on?800:600);
+    if(on){ ctx.fillStyle=t.accent; ctx.beginPath(); ctx.arc(cx,cy,cs*0.44,0,Math.PI*2); ctx.fill(); }
+    setFont(ctx,Math.min(cs*(txt.length>2?0.34:0.44),30),BODY,on?800:600);
     ctx.fillStyle=on?t.accentFg:(dt.getDay()===0?sundayC(t):dt.getDay()===6?saturdayC(t):t.fg);
     ctx.fillText(txt,cx,cy+1);
   }
@@ -2989,18 +3013,20 @@ function sessGroups(ss){ const m=new Map(); ss.forEach(x=>{ const k=x.group||'';
 function sessTableRaw(L,x,y,w,h,o){
   const {ctx,d,t,isP}=L, ss=d.sessions; if(!ss.length) return 0;
   const groups=sessGroups(ss), named=groups.some(g=>g.name);
-  const colsOf=rows=>{ const cols=[{k:'n',name:'회차',r:0.1},{k:'when',name:'일시',r:0.24},{k:'title',name:'주제',r:0}];
+  const colsOf=rows=>{ const cols=[{k:'n',name:'회차',r:0.1},{k:'when',name:'일시',r:o.compact?0.27:0.24},{k:'title',name:'주제',r:0}];
     if(rows.some(s=>s.who)) cols.push({k:'who',name:'강사',r:0.2});
     if(rows.some(s=>s.note)) cols.push({k:'note',name:'비고',r:0.15});
     const fixedR=cols.reduce((a,c)=>a+c.r,0); cols.find(c=>c.k==='title').r=Math.max(0.28,1-fixedR);
     const sumR=cols.reduce((a,c)=>a+c.r,0); cols.forEach(c=>c.w=w*c.r/sumR); return cols; };
-  const val=(s,i,k)=>k==='n'?`${i+1}회`:k==='when'?[s.dateText,s.time].filter(Boolean).join('\n'):s[k]||'';
-  const lay=sz=>{ const pd=sz*0.55, hh=sz*1.3+pd*1.4, gh=named?sz*1.25+sz*0.5:0, bgap=sz*1.1; let tot=0;
+  const WD='일월화수목금토', shortD=s=>s.dt?`${s.dt.getMonth()+1}/${s.dt.getDate()}(${WD[s.dt.getDay()]})`:'';
+  const val=(s,i,k)=>k==='n'?`${i+1}회`:k==='when'?(o.compact?[shortD(s),s.time].filter(Boolean).join(' '):[s.dateText,s.time].filter(Boolean).join('\n')):s[k]||'';
+  const lay=sz=>{ const pd=sz*(o.compact?0.45:0.55), hh=sz*1.3+pd*1.4, gh=named?sz*1.25+sz*0.5:0, bgap=sz*1.1; let tot=0;
     const blocks=groups.map((g,gi)=>{ const cols=colsOf(g.rows); let bt=hh;
       const rows=g.rows.map((s,i)=>{ let mh=0; const cells=cols.map(c=>{ setFont(ctx,sz,BODY,c.k==='title'?700:500); const ls=[]; String(val(s,i,c.k)).split('\n').forEach(q=>ls.push(...wrap(ctx,q,c.w-pd*2))); mh=Math.max(mh,ls.length); return ls; }); const rh=mh*sz*1.32+pd*2; bt+=rh; return {cells,rh}; });
       tot+=(gi?bgap:0)+(g.name||named?gh:0)+bt; return {name:g.name,cols,rows,bt}; });
     return {blocks,tot,pd,hh,gh,bgap}; };
-  let sz=(o.size||(isP?27:22))*L.fs, m=lay(sz); while(m.tot>h && sz>14){ sz-=1; m=lay(sz); }
+  const minSz=o.minSz||14;
+  let sz=(o.size||(isP?27:22))*L.fs, m=lay(sz); while(m.tot>h && sz>minSz){ sz-=1; m=lay(sz); }
   if(m.tot>h) return 0;
   if(!o.draw) return m.tot;
   const acc=t.accent===t.fg?t.fg:t.accent;

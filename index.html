@@ -144,6 +144,8 @@ h2{font-size:19px;margin:0;letter-spacing:-.01em;text-wrap:balance}
 .dp-grid .day.inr{background:var(--accent-soft);border-radius:6px}
 .dp-grid .day.sel{background:var(--ink);color:var(--surface);border-radius:50%}
 .dp-hint{font-size:12px;color:var(--muted);margin:6px 2px 0}
+/* 구분 칸: 앞서 적은 구분 자동완성은 남기고, 브라우저가 붙이는 검은 화살표만 숨김 */
+.sess-row input[list]::-webkit-calendar-picker-indicator{display:none!important;opacity:0}
 .kindseg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
 .kindseg button{flex:1;border:0;background:none;padding:6px 0;font:inherit;font-size:13px;color:var(--muted);cursor:pointer}
 .kindseg button+button{border-left:1px solid var(--line)}

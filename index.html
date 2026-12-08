@@ -121,6 +121,13 @@ h2{font-size:19px;margin:0;letter-spacing:-.01em;text-wrap:balance}
 .sched-rows{display:flex;flex-direction:column;gap:8px}
 .sess-row{display:grid;grid-template-columns:22px 1fr 1fr 36px;gap:6px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
 .sess-row .span2{grid-column:2 / 4}
+.sess-row .datecell{display:flex;flex-direction:column;gap:4px;min-width:0}
+.sess-row .dbar{display:flex;gap:4px}
+.sess-row .dbar button{flex:1;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:3px 0;font-size:12px;color:var(--ink);cursor:pointer}
+.sess-row .tm{align-self:end}
+.sess-row .dhint{font-size:12px;color:var(--warn);font-weight:600;line-height:1.4}
+#schedHint{display:flex;flex-direction:column;gap:2px}
+#schedHint b{color:var(--ink)}
 .sess-row input,.step-row input{min-width:0;width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px}
 .step-row{display:grid;grid-template-columns:22px 1.3fr 1fr 36px;gap:6px;align-items:center}
 .sess-row .num,.step-row .num{width:22px;height:22px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:11px;font-weight:700}
@@ -282,10 +289,10 @@ input[type=range]{width:100%;accent-color:var(--accent)}
             <legend>일정 형식</legend>
             <div class="chips" id="schedChips" role="radiogroup" aria-label="일정 형식">
               <button type="button" class="chip" data-sched="single" role="radio">한 번 진행</button>
-              <button type="button" class="chip" data-sched="sessions" role="radio">여러 회차 · 캘린더/표</button>
-              <button type="button" class="chip" data-sched="steps" role="radio">단계별 진행 · 모집→활동</button>
+              <button type="button" class="chip" data-sched="sessions" role="radio">회차형 (캘린더/표)</button>
+              <button type="button" class="chip" data-sched="steps" role="radio">단계형 (순서도)</button>
             </div>
-            <p class="hint" id="schedHint" style="margin:0"></p>
+            <div class="hint" id="schedHint"></div>
             <div id="sessBox" hidden><div class="sched-rows" id="sessRows"></div><button type="button" class="btn sm" id="sessAdd" style="margin-top:8px">+ 회차 추가</button></div>
             <div id="stepBox" hidden><div class="sched-rows" id="stepRows"></div><button type="button" class="btn sm" id="stepAdd" style="margin-top:8px">+ 단계 추가</button></div>
           </fieldset>
@@ -3439,9 +3446,9 @@ F.forEach(k=>['input','change'].forEach(ev=>$('#f-'+k).addEventListener(ev,e=>{
   schedule();
 })));
 /* 일정 형식: 한 번 / 여러 회차(캘린더·표) / 단계별 진행 */
-const SCHED_HINT={single:'하루(또는 한 기간) 열리는 행사입니다. 아래 운영 일시를 입력하세요.',
-  sessions:'회차마다 날짜·시간·주제를 넣으면 달력과 회차표로 정리합니다. 강사·비고는 비워 두면 표에서 빠지고, 구분을 다르게 적으면(예: 대면 특강 / 온라인 콘텐츠) 표가 구분별로 나뉩니다. 기간으로 진행하는 회차는 날짜를 비우고 시간 칸에 기간(예: 10/19~11/22)을 적으세요.',
-  steps:'모집 → 선정 → 활동처럼 순서대로 진행하는 프로그램입니다. 단계 이름과 기간을 넣으세요.'};
+const SCHED_HINT={single:'한 번 진행 — 하루 열리는 행사',
+  sessions:'회차형 — 여러 날 회차, 달력·표로',
+  steps:'단계형 — 모집→선정→활동 순서도'};
 const DEL_SVG='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 function isoDate(x){ return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`; }
 function sampleSessions(){
@@ -3459,12 +3466,27 @@ function renderSessRows(){
   list.forEach((s,i)=>{ const r=document.createElement('div'); r.className='sess-row';
     const n=document.createElement('span'); n.className='num'; n.textContent=i+1;
     const up=k=>v=>{ s[k]=v; schedule(); };
-    const title=mkIn(s.title,'주제',`${i+1}회차 주제`,'',up('title')); title.className='span2';
     const gap=()=>document.createElement('span');
-    r.append(n,mkIn(s.date,'',`${i+1}회차 날짜`,'date',up('date')),mkIn(s.time,'시간 예: 13:00~15:00',`${i+1}회차 시간`,'',up('time')),
+    const group=mkIn(s.group,'구분 (선택) 예: 대면 특강 · 온라인 콘텐츠',`${i+1}회차 구분`,'',up('group')); group.className='span2'; group.setAttribute('list','sessGroupList');
+    const title=mkIn(s.title,'주제',`${i+1}회차 주제`,'',up('title')); title.className='span2';
+    /* 날짜: 오늘·지우기 버튼을 위에. 날짜를 지우면 시간 칸에 직접 적으라고 안내 */
+    const time=mkIn(s.time,'',`${i+1}회차 시간`,'',up('time')); time.classList.add('tm');
+    const hint=document.createElement('div'); hint.className='span2 dhint';
+    hint.setAttribute('aria-live','polite');
+    const sync=()=>{ const none=!s.date; hint.textContent=none?'날짜가 비었어요. 오른쪽 칸에 날짜와 시간을 직접 적어 주세요 (예: 10/19~11/22)':''; time.placeholder=none?'날짜·시간 직접 입력':'시간 예: 13:00~15:00'; };
+    const date=mkIn(s.date,'',`${i+1}회차 날짜`,'date',v=>{ s.date=v; sync(); schedule(); });
+    const setD=v=>{ s.date=v; date.value=v; sync(); schedule(); };
+    const dc=document.createElement('div'); dc.className='datecell';
+    const bar=document.createElement('div'); bar.className='dbar';
+    const b1=document.createElement('button'); b1.type='button'; b1.textContent='오늘'; b1.setAttribute('aria-label',`${i+1}회차 날짜를 오늘로`); b1.addEventListener('click',()=>setD(isoDate(new Date())));
+    const b2=document.createElement('button'); b2.type='button'; b2.textContent='지우기'; b2.setAttribute('aria-label',`${i+1}회차 날짜 지우기`); b2.addEventListener('click',()=>{ setD(''); time.focus(); });
+    bar.append(b1,b2); dc.append(bar,date); sync();
+    r.append(n,group,
       mkDel(`${i+1}회차 지우기`,()=>{ if(list.length<=1){ toast("회차는 하나 이상 있어야 합니다. 한 번만 하는 행사면 위에서 '한 번 진행'을 고르세요."); return; } list.splice(i,1); renderSessRows(); schedule(); }),
-      gap(),title,gap(),gap(),mkIn(s.who,'강사 (선택)',`${i+1}회차 강사`,'',up('who')),mkIn(s.note,'비고·장소 (선택)',`${i+1}회차 비고`,'',up('note')),gap(),
-      gap(),(()=>{ const g=mkIn(s.group,'구분 (선택) 예: 대면 특강 · 온라인 콘텐츠',`${i+1}회차 구분`,'',up('group')); g.className='span2'; g.setAttribute('list','sessGroupList'); return g; })(),gap());
+      gap(),title,gap(),
+      gap(),dc,time,gap(),
+      gap(),hint,gap(),
+      gap(),mkIn(s.who,'강사 (선택)',`${i+1}회차 강사`,'',up('who')),mkIn(s.note,'비고·장소 (선택)',`${i+1}회차 비고`,'',up('note')),gap());
     box.appendChild(r); });
   $('#sessAdd').disabled=list.length>=10;
   { let dl=$('#sessGroupList'); if(!dl){ dl=document.createElement('datalist'); dl.id='sessGroupList'; document.body.appendChild(dl); } dl.textContent=''; [...new Set(list.map(x=>(x.group||'').trim()).filter(Boolean))].forEach(v=>{ const op=document.createElement('option'); op.value=v; dl.appendChild(op); }); }
@@ -3481,7 +3503,7 @@ function renderStepRows(){
 function syncSched(){
   const st=schedOf(); if(!Array.isArray(state.info.sessions)) state.info.sessions=[]; if(!Array.isArray(state.info.steps)) state.info.steps=[];
   document.querySelectorAll('[data-sched]').forEach(b=>{ const on=b.dataset.sched===st; b.setAttribute('aria-pressed',String(on)); b.setAttribute('aria-checked',String(on)); });
-  $('#schedHint').textContent=SCHED_HINT[st];
+  { const h=$('#schedHint'); h.textContent=''; ['single','sessions','steps'].forEach(k=>{ const e=document.createElement(k===st?'b':'span'); e.textContent=SCHED_HINT[k]; h.appendChild(e); }); }
   $('#sessBox').hidden=st!=='sessions'; $('#stepBox').hidden=st!=='steps'; $('#timeGroup').hidden=st!=='single';
   if(st==='sessions') renderSessRows(); if(st==='steps') renderStepRows();
 }
@@ -3490,7 +3512,7 @@ document.querySelectorAll('[data-sched]').forEach(b=>b.addEventListener('click',
   if(st==='sessions' && !state.info.sessions.length) state.info.sessions=sampleSessions();
   if(st==='steps' && !state.info.steps.length) state.info.steps=sampleSteps();
   syncSched(); schedChanged();
-  if(st!=='single') toast(st==='sessions'?'캘린더형·회차 표형 배치로 바뀝니다. 회차 내용을 채워 주세요.':'단계 진행형·단계 목록형 배치로 바뀝니다. 단계 내용을 채워 주세요.');
+  if(st!=='single') toast(st==='sessions'?'회차형: 캘린더형·회차 표형 배치로 바뀝니다. 회차 내용을 채워 주세요.':'단계형: 단계 진행형·단계 목록형 배치로 바뀝니다. 단계 내용을 채워 주세요.');
 }));
 $('#sessAdd').addEventListener('click',()=>{ const l=state.info.sessions, last=l[l.length-1]; let date=''; if(last&&last.date){ const x=new Date(last.date+'T00:00:00'); x.setDate(x.getDate()+7); date=isoDate(x); } l.push({date,time:last?last.time:'',title:'',who:'',note:last?last.note:'',group:last?(last.group||''):''}); renderSessRows(); schedule(); });
 $('#stepAdd').addEventListener('click',()=>{ state.info.steps.push({label:'',when:''}); renderStepRows(); schedule(); });

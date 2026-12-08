@@ -2815,7 +2815,7 @@ const LAYOUT_FN = {
   calendar(L){
     const {ctx,W,H,d,t,P,isP}=L; bg(L); pattern(L,0,0,W,H);
     const cw=W-2*P, bottom=footer(L,'left',t.fg,t.dark,t.logo);
-    const m=infoM(L,cw,isP?180:130,isP?28:23), rowY=bottom-m.rowH;
+    const {m,rowY,ip}=schedInfo(L,cw,bottom);
     /* 세로형: 달력 + 회차표를 함께. 안 들어가면 제목 영역을 한 단계씩 줄여 보고, 그래도 안 되면 달력 + 회차 목록 */
     const cwid=cw*0.54, sx=P+cwid+34, sw=cw-cwid-34, minSz=17*L.fs;
     const tryPick=(y0,av,ms)=>{ for(const f of [0.52,0.46,0.4,0.35,0.3,0.26]){
@@ -2826,14 +2826,18 @@ const LAYOUT_FN = {
       if(!pick){ const r=0.22, y0=schedHead(L,P,P,cw,(rowY-P)*r,{dry:true})+30; pick=tryPick(y0,rowY-36-y0,15*L.fs); if(pick) hr=r; } }
     let y=schedHead(L,P,P,cw,(rowY-P)*hr)+(isP?30:22);
     const avail=rowY-(isP?36:26)-y;
-    if(!d.sessions.length){ schedEmpty(L,P,y,cw,avail,'1단계에서 회차 일정을 입력하세요'); infoD(L,P,cw,rowY,m); return; }
+    if(!d.sessions.length){ schedEmpty(L,P,y,cw,avail,'1단계에서 회차 일정을 입력하세요'); infoBox(L,P,cw,rowY,m,ip); return; }
     if(isP){
       /* 혜택은 제목 아래(위쪽)에 두고, 달력 옆에는 핵심 항목만 */
       const side=(x0,y0)=>y0;
       if(pick){
         cal(L,P,y,cwid,avail*pick.f,{draw:true,minCell:21});
         const yy=side(sx,y,sw,pick.ch);
-        if(d.bullets.length && y+pick.ch-yy>=60){ const bh=bullets(L,sx,0,sw,y+pick.ch-yy,{size:25,draw:false}); bullets(L,sx,yy+Math.max(0,(y+pick.ch-yy-bh)/2),sw,y+pick.ch-yy,{size:25,color:t.fg,mark:t.accent,draw:true}); }  /* 남는 자리가 있으면 달력 높이의 가운데 */
+        if(d.bullets.length && y+pick.ch-yy>=60){
+          /* 주요 내용: 달력과 같은 높이의 테두리 상자 안, 세로 가운데 */
+          const bxH=y+pick.ch-yy, pd=24, iw=sw-pd*2, ih=bxH-pd*2;
+          boxPanel(L,sx,yy,sw,bxH);
+          const bh=bullets(L,sx+pd,0,iw,ih,{size:24,draw:false}); bullets(L,sx+pd,yy+pd+Math.max(0,(ih-bh)/2),iw,ih,{size:24,color:t.fg,mark:t.accent,draw:true}); }
         else if((L.photo||d.art) && y+pick.ch-yy>=120){ const sa=Math.min(sw,y+pick.ch-yy), ay=yy+(y+pick.ch-yy-sa)/2; if(L.photo) photoBlock(L,sx+(sw-sa)/2,ay,sa,sa); else drawArt(ctx,d.art,sx+(sw-sa)/2,ay,sa,artPal(t,false)); }
         sessTable(L,P,y+pick.ch+26,cw,avail-pick.ch-26,{draw:true,minSz:pick.ms,compact:true});
       } else {
@@ -2858,48 +2862,48 @@ const LAYOUT_FN = {
       if(!done){ const cwid=cw*0.4, ch=cal(L,P,y,cwid,avail,{draw:false}); if(ch) cal(L,P,y+(avail-ch)/2,cwid,avail,{draw:true});
         const tx=ch?P+cwid+34:P, tw=ch?cw-cwid-34:cw, sh=calSide(L,tx,0,tw,avail,{draw:false}); if(sh) calSide(L,tx,y+(avail-sh)/2,tw,avail,{draw:true}); }
     }
-    infoD(L,P,cw,rowY,m);
+    infoBox(L,P,cw,rowY,m,ip);
   },
   /* 회차 표형: 회차표를 크게, 남는 자리에 핵심 항목·그림 */
   sessions(L){
     const {ctx,W,H,d,t,P,isP}=L; bg(L); pattern(L,0,0,W,H);
     const cw=W-2*P, bottom=footer(L,'left',t.fg,t.dark,t.logo);
-    const m=infoM(L,cw,isP?180:130,isP?28:23), rowY=bottom-m.rowH;
+    const {m,rowY,ip}=schedInfo(L,cw,bottom);
     let y=schedHead(L,P,P,cw,(rowY-P)*(isP?0.4:0.42))+(isP?34:22);
     const avail=rowY-(isP?36:26)-y;
-    if(!d.sessions.length){ schedEmpty(L,P,y,cw,avail,'1단계에서 회차 일정을 입력하세요'); infoD(L,P,cw,rowY,m); return; }
+    if(!d.sessions.length){ schedEmpty(L,P,y,cw,avail,'1단계에서 회차 일정을 입력하세요'); infoBox(L,P,cw,rowY,m,ip); return; }
     const tH=sessTable(L,P,0,cw,avail,{draw:false,size:isP?30:24});
     if(tH){ sessTable(L,P,y,cw,avail,{draw:true,size:isP?30:24}); y+=tH+28; }
     schedRest(L,P,y,cw,rowY-(isP?36:26)-y);
-    infoD(L,P,cw,rowY,m);
+    infoBox(L,P,cw,rowY,m,ip);
   },
   /* 단계 진행형: 가로 단계 + 아래 핵심 항목·그림 */
   flow(L){
     const {ctx,W,H,d,t,P,isP}=L; bg(L); pattern(L,0,0,W,H);
     const cw=W-2*P, bottom=footer(L,'left',t.fg,t.dark,t.logo);
-    const m=infoM(L,cw,isP?180:130,isP?28:23), rowY=bottom-m.rowH;
+    const {m,rowY,ip}=schedInfo(L,cw,bottom);
     let y=schedHead(L,P,P,cw,(rowY-P)*(isP?0.4:0.42))+(isP?40:24);
     const avail=rowY-(isP?36:26)-y;
-    if(!d.steps.length){ schedEmpty(L,P,y,cw,avail,'1단계에서 진행 단계를 입력하세요'); infoD(L,P,cw,rowY,m); return; }
+    if(!d.steps.length){ schedEmpty(L,P,y,cw,avail,'1단계에서 진행 단계를 입력하세요'); infoBox(L,P,cw,rowY,m,ip); return; }
     const fh=flowRow(L,P,y,cw,avail*(isP?0.42:0.62),{draw:true}); y+=fh+(isP?40:24);
     ctx.save(); ctx.globalAlpha=0.2; ctx.fillStyle=t.fg; ctx.fillRect(P,y-(isP?20:12),cw,2); ctx.restore();
     schedRest(L,P,y,cw,rowY-(isP?36:26)-y);
-    infoD(L,P,cw,rowY,m);
+    infoBox(L,P,cw,rowY,m,ip);
   },
   /* 단계 목록형: 세로 단계 목록 + 오른쪽 그림 */
   flowlist(L){
     const {ctx,W,H,d,t,P,isP}=L; bg(L); pattern(L,0,0,W,H);
     const cw=W-2*P, bottom=footer(L,'left',t.fg,t.dark,t.logo);
-    const m=infoM(L,cw,isP?180:130,isP?28:23), rowY=bottom-m.rowH;
+    const {m,rowY,ip}=schedInfo(L,cw,bottom);
     let y=schedHead(L,P,P,cw,(rowY-P)*(isP?0.4:0.42))+(isP?40:24);
     const avail=rowY-(isP?36:26)-y;
-    if(!d.steps.length){ schedEmpty(L,P,y,cw,avail,'1단계에서 진행 단계를 입력하세요'); infoD(L,P,cw,rowY,m); return; }
+    if(!d.steps.length){ schedEmpty(L,P,y,cw,avail,'1단계에서 진행 단계를 입력하세요'); infoBox(L,P,cw,rowY,m,ip); return; }
     const sa=(L.photo||d.art) && !isP ? Math.min(avail,cw*0.3,300) : 0;
     const lw=cw-(sa?sa+40:0), lh=flowList(L,P,0,lw,isP?avail*0.6:avail,{draw:false});
     flowList(L,P,y+(isP?0:(avail-lh)/2),lw,isP?avail*0.6:avail,{draw:true});
     if(sa){ if(L.photo) photoBlock(L,P+cw-sa,y+(avail-sa)/2,sa,sa); else drawArt(ctx,d.art,P+cw-sa,y+(avail-sa)/2,sa,artPal(t,false)); }
     if(isP){ y+=lh+40; ctx.save(); ctx.globalAlpha=0.2; ctx.fillStyle=t.fg; ctx.fillRect(P,y-20,cw,2); ctx.restore(); schedRest(L,P,y,cw,rowY-36-y); }
-    infoD(L,P,cw,rowY,m);
+    infoBox(L,P,cw,rowY,m,ip);
   },
   timeline(L){
     const {ctx,W,H,d,t,P,isP,fs}=L; bg(L); pattern(L,0,0,W,H);
@@ -2948,6 +2952,12 @@ const LAYOUT_FN = {
 function infoM(L,w,qrS,size){ const d=L.d, qr=d.url?qrS:0, infoW=w-(qr?qr+36:0); const ih=info(L,0,0,infoW,{size,draw:false}), qh=qr?qr+(d.cta?44:0):0; return {qr,infoW,ih,qh,size,rowH:Math.max(ih,qh)}; }
 function infoD(L,x,w,rowY,m,fg){ const t=L.t; fg=fg||t.fg; info(L,x,rowY+(m.rowH-m.ih)/2,m.infoW,{size:m.size,draw:true,label:t.accent===t.fg?t.fg:t.accent,color:fg}); if(m.qr) qrBlock(L,x+w-m.qr,rowY+(m.rowH-m.qh)/2,m.qr,'#111111','#ffffff',fg); }
 /* ============ 여러 날 쓰는 홍보물: 머리 · 달력 · 회차표 · 단계 ============ */
+/* 테두리 상자(주요 내용·신청 정보 공통): 달력과 같은 면 + 강조색 테두리 */
+function boxPanel(L,x,y,w,h){ const {ctx,t}=L; ctx.fillStyle=t.panel; rr(ctx,x,y,w,h,22); ctx.fill();
+  ctx.save(); ctx.strokeStyle=t.accent; ctx.globalAlpha=0.75; ctx.lineWidth=2.5; rr(ctx,x+1.25,y+1.25,w-2.5,h-2.5,21); ctx.stroke(); ctx.restore(); }
+/* 신청·운영·장소·대상 + QR을 테두리 상자 안에. rowY는 상자 윗변 */
+function schedInfo(L,cw,bottom){ const ip=L.isP?26:24, m=infoM(L,cw-ip*2-(L.isP?0:24),L.isP?170:124,L.isP?27:22); return {m,ip,rowY:bottom-m.rowH-ip*2-(L.isP?10:6)}; }
+function infoBox(L,x,w,rowY,m,ip){ boxPanel(L,x,rowY,w,m.rowH+ip*2); const sh=L.isP?0:12; infoD(L,x+ip,w-ip*2-sh*2,rowY+ip,m); }  /* 가로형은 QR 아래 글자가 QR보다 넓어 안쪽으로 조금 더 */
 /* 위쪽 머리(태그·3단 제목·보조 문구·혜택)를 maxH 안에 맞춰 그리고, 다음 y를 돌려준다 */
 function schedHead(L,x,y,w,maxH,opt){
   const {ctx,d,t,isP,fs}=L;
@@ -3009,7 +3019,7 @@ function calRaw(L,x,y,w,h,o){
   }
   return H2;
 }
-function cal(L,x,y,w,h,o){ if(!o.draw) return calRaw(L,x,y,w,h,o); const hh=calRaw(L,x,y,w,h,{draw:false}); return hh?withEl(L.ctx,'sched',{x,y,w,h:hh},()=>calRaw(L,x,y,w,h,o)):0; }
+function cal(L,x,y,w,h,o){ if(!o.draw) return calRaw(L,x,y,w,h,o); const hh=calRaw(L,x,y,w,h,{...o,draw:false}); return hh?withEl(L.ctx,'sched',{x,y,w,h:hh},()=>calRaw(L,x,y,w,h,o)):0; }
 /* 달력 옆 회차 목록: 날짜 알약 + 주제 + 시간·강사 */
 function calSideRaw(L,x,y,w,h,o){
   const {ctx,d,t}=L, ss=d.sessions; if(!ss.length) return 0;

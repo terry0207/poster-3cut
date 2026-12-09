@@ -2432,6 +2432,15 @@ const LAYOUT_FN = {
       const need=bullets(L,P,0,cw,9999,{size:27*0.75,draw:false})+40;
       while(hl.size>52 && by0-36-(head0+hl.h)<need) hl=fit(ctx,d.headline,t.display,t.dw,cw,hl.size-6,48,3);
     }
+    /* 세로: 그림·사진이 들어갈 자리(260px)가 없으면 메인 문구를 조금 줄인다 */
+    if(isP && (d.art||L.photo)){
+      const bh0=brandH(L), bottom0=bh0?H-P-bh0-62:H-P;
+      const qr0=d.url?210:0, ih0=info(L,0,0,cw-68-(qr0?qr0+30:0),{size:32,draw:false}), qh0=qr0?qr0+(d.cta?44:0):0;
+      const by0=bottom0-(Math.max(ih0,qh0)+68);
+      const sb0=d.sub?fit(ctx,d.sub,BODY,500,cw,38*fs,26,2,1.35):null, bn0=benefits(L,P,0,cw,'left',{draw:false,size:30});
+      const head0=P+((d.category||d.mode)?28*fs+24:0)+34+22+(sb0?sb0.h+38:0)+(bn0?bn0+40:0);
+      while(hl.size>88*fs && by0-36-(head0+hl.h)<260) hl=fit(ctx,d.headline,t.display,t.dw,cw,hl.size-6,48,3);
+    }
     y += tag(L,P,y,'left',t.accent,t.accentFg) + 34;
     y=drawFit(ctx,hl,P,y,'left',t.fg)+22;
     if(d.sub){ const sb=fit(ctx,d.sub,BODY,500,cw,38*fs,26,2,1.35); y=drawFit(ctx,sb,P,y,'left',t.sub)+38; }
@@ -3026,7 +3035,7 @@ const NEW_LAYOUTS = {
     if(vh){
       if(L.photo) photoBlock(L,P,y,cw,vh);
       else { ctx.fillStyle=t.accent; rr(ctx,P,y,cw,vh,26); ctx.fill(); pattern(L,P,y,cw,vh,true);
-        const a=vh*0.86; withEl(ctx,'art',{x:P+(cw-a)/2,y:y+(vh-a)/2,w:a,h:a},()=>drawArt(ctx,d.art,P+(cw-a)/2,y+(vh-a)/2,a,artPal(t,true))); }
+        const a=vh*0.86; drawArt(ctx,d.art,P+(cw-a)/2,y+(vh-a)/2,a,artPal(t,true)); }
       y+=vh+gap;
     }
     y=nlHeadDraw(L,h,P,y,'left')+gap;
@@ -3041,7 +3050,7 @@ const NEW_LAYOUTS = {
     const S=Math.round(Math.min(W*(isP?0.36:0.3),H*0.34)), FW=L.fullW||W;
     ctx.fillStyle=t.accent; ctx.beginPath(); ctx.moveTo(FW-S,0); ctx.lineTo(FW,0); ctx.lineTo(FW,S); ctx.arcTo(FW-S,S,FW-S,0,S*0.42); ctx.closePath(); ctx.fill();
     ctx.save(); ctx.globalAlpha=0.35; ctx.beginPath(); ctx.arc(FW-S-6,S+6,18,0,Math.PI*2); ctx.fill(); ctx.restore();
-    if(!L.photo && d.art){ const a=S*0.62; withEl(ctx,'art',{x:FW-a-S*0.12,y:S*0.12,w:a,h:a},()=>drawArt(ctx,d.art,FW-a-S*0.12,S*0.12,a,artPal(t,true))); }
+    if(!L.photo && d.art){ const a=S*0.62; drawArt(ctx,d.art,FW-a-S*0.12,S*0.12,a,artPal(t,true)); }
     const hw=W-P-S-(isP?28:20);
     let h=nlHead(L,hw,isP?104:76);
     const need=nlNeed(L,cw,'left');

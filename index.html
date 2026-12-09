@@ -294,14 +294,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <!-- 1. 정보 입력 -->
         <div class="view on" id="v1">
           <h2>프로그램 정보를 입력하세요</h2>
-          <p class="lead">예시 내용이 채워져 있습니다. 바꾸면 오른쪽 미리보기에 바로 반영됩니다.</p>
+          <p class="lead">예시 내용이 채워져 있고, 내용을 입력하면 오른쪽 미리보기에 바로 반영됩니다.</p>
           <div id="reuseNote" class="note" hidden>보관함의 디자인을 불러왔습니다. 내용만 바꾸고 <b>같은 디자인으로 바로 만들기</b>를 누르세요.</div>
-          <div class="title3" role="group" aria-label="프로그램명 3단 구성"><div class="field"><label for="f-kicker">머리말 <span class="hint">선택 · 비우면 포스터에서 빠집니다</span></label><div class="inx"><input id="f-kicker" maxlength="40" placeholder="예: 2026학년도" data-title3="kicker"><button type="button" class="del" data-clear3="kicker" aria-label="머리말 지우기" title="머리말 지우기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div><div class="field"><label for="f-title">주제목 <span class="hint">프로그램명</span></label><input id="f-title" maxlength="60"></div><div class="field"><label for="f-subtitle">소제목 <span class="hint">선택 · 비우면 포스터에서 빠집니다</span></label><div class="inx"><input id="f-subtitle" maxlength="40" placeholder="예: (Edu-Kit/Edu-Master 교수법 특강)" data-title3="subtitle"><button type="button" class="del" data-clear3="subtitle" aria-label="소제목 지우기" title="소제목 지우기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div></div>
+          <div class="title3" role="group" aria-label="프로그램명 3단 구성"><div class="field"><label for="f-kicker">머리말(선택) <span class="hint">- 비워두면 포스터에서 빠집니다</span></label><div class="inx"><input id="f-kicker" maxlength="40" placeholder="예: 2026학년도" data-title3="kicker"><button type="button" class="del" data-clear3="kicker" aria-label="머리말 지우기" title="머리말 지우기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div><div class="field"><label for="f-title">주제목 <span class="hint">프로그램명</span></label><input id="f-title" maxlength="60"></div><div class="field"><label for="f-subtitle">소제목(선택) <span class="hint">- 비워두면 포스터에서 빠집니다</span></label><div class="inx"><input id="f-subtitle" maxlength="40" placeholder="예: (Edu-Kit/Edu-Master 교수법 특강)" data-title3="subtitle"><button type="button" class="del" data-clear3="subtitle" aria-label="소제목 지우기" title="소제목 지우기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div></div>
           <div class="grid2">
             <div class="field"><label for="f-category">분류</label><select id="f-category"></select></div>
             <div class="field"><label for="f-host">주관 부서</label><input id="f-host" maxlength="30"></div>
           </div>
-          <div class="field"><label>운영 방식 <span class="hint">함께 운영하면 여러 개를 고르세요</span></label>
+          <div class="field"><label>운영방식 <span class="hint">- 함께 운영되면 여러 개를 선택하세요.</span></label>
             <div class="chips" id="modeChips"></div>
           </div>
           <fieldset class="group">
@@ -317,7 +317,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
             <legend>일정 형식</legend>
             <div class="chips" id="schedChips" role="radiogroup" aria-label="일정 형식">
               <button type="button" class="chip" data-sched="single" role="radio">당일형</button>
-              <button type="button" class="chip" data-sched="sessions" role="radio">회차형 (캘린더/표)</button>
+              <button type="button" class="chip" data-sched="sessions" role="radio">다일형 (캘린더/표)</button>
               <button type="button" class="chip" data-sched="steps" role="radio">단계형 (순서도)</button>
             </div>
             <div class="hint" id="schedHint"></div>
@@ -334,15 +334,15 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           </div>
           </fieldset>
           <div class="field"><label for="f-place" id="lbl-place">장소</label><input id="f-place" maxlength="40"></div>
-          <div class="field"><label>대상 <span class="hint">여러 개 선택 가능</span></label>
+          <div class="field"><label>대상 <span class="hint">- 참여 대상을 모두 선택하세요</span></label>
             <div class="chips" id="targetChips"></div>
             <div class="benefit-sub" id="targetEtcRow" hidden><input id="f-targetEtc" maxlength="30" placeholder="예: 지역 주민, 고교생, 협약기관 재직자" style="border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 10px"></div>
           </div>
-          <div class="field"><label id="lbl-content">주요 내용 <span class="hint">한 칸에 한 줄씩 · 포스터에 핵심 항목으로 들어갑니다</span></label>
+          <div class="field"><label id="lbl-content">주요 내용 <span class="hint">- 한 칸에 한 줄씩 · 포스터에 핵심 항목으로 들어갑니다.</span></label>
             <div class="lines" id="contentList" role="group" aria-labelledby="lbl-content"></div>
             <button type="button" class="btn sm addlogo" id="contentAdd">+ 줄 추가</button>
           </div>
-          <div class="field"><label>혜택<span class="hint" style="font-weight:600">은 포스터에 배지로 표시됩니다</span></label>
+          <div class="field"><label>혜택 <span class="hint">- 포스터에 배지로 표시됩니다.</span></label>
             <div class="chips"><button type="button" class="chip" id="bPoint" aria-pressed="false">학습포인트</button><button type="button" class="chip" id="bCustom" aria-pressed="false">직접 입력</button></div>
             <div class="benefit-sub" id="pointRow" hidden><span class="hint">학습포인트 최대 점수</span><div class="seg" id="pointSeg"></div></div>
             <div class="benefit-sub" id="customRow" hidden>
@@ -351,10 +351,10 @@ input[type=range]{width:100%;accent-color:var(--accent)}
             </div>
           </div>
           <div class="grid2">
-            <div class="field"><label for="f-contact">문의 연락처 <span class="telkind" id="contactKind" aria-live="polite" hidden></span></label><input id="f-contact" maxlength="30" inputmode="tel" placeholder="051-000-0000 또는 010-0000-0000" aria-describedby="contactHelp contactKind"><p class="hint fieldhelp" id="contactHelp">숫자만 입력하면 "-"은 자동 입력</p></div>
+            <div class="field"><label for="f-contact">문의 연락처 <span class="telkind" id="contactKind" aria-live="polite" hidden></span></label><input id="f-contact" maxlength="30" inputmode="tel" placeholder="051-000-0000 또는 010-0000-0000" aria-describedby="contactHelp contactKind"><p class="hint fieldhelp" id="contactHelp">숫자만 입력하면 "-" 자동 입력됩니다.</p></div>
             <div class="field"><label for="f-url">신청 링크 (QR코드로 변환)</label><input id="f-url" type="url" placeholder="https://"></div>
           </div>
-          <div class="field"><label>로고 <span class="hint">부서·사업단·협력기관 로고를 4개까지 더 넣을 수 있습니다</span></label>
+          <div class="field"><label>로고 <span class="hint">- 부서·사업단·협력기관 로고를 4개까지 입력 가능합니다.</span></label>
             <div class="logos" id="logoList"></div>
             <label class="btn sm addlogo" for="f-logo">+ 로고 추가</label><input id="f-logo" type="file" accept="image/*" multiple hidden>
           </div>
@@ -373,7 +373,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <!-- 2. 디자인 추천 -->
         <div class="view" id="v2">
           <div class="vhead"><h2>어울리는 디자인을 고르세요</h2><button type="button" class="btn sm backbtn" data-back="1" aria-label="이전 단계(정보 입력)로 돌아가기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg> 이전 단계</button></div>
-          <p class="lead" id="recLead">프로그램 주제를 분석해 템플릿 20종 중 4종을 추천했습니다. 누르면 오른쪽에서 크게 볼 수 있고, 두 번 누르면 바로 다음 단계로 넘어갑니다.</p>
+          <p class="lead" id="recLead">프로그램 분류에 맞춰 템플릿 20종 중 6종을 추천했습니다. 포스터를 선택하면, 오른쪽에서 크게 볼 수 있고 두 번 누르면 바로 다음 단계로 넘어갑니다.</p>
           <div id="recNote" class="note" hidden></div>
           <div class="cards" id="recCards"></div>
           <button class="btn sm" id="btnAllThemes" style="align-self:flex-start">템플릿 전체 보기</button>
@@ -383,8 +383,9 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <!-- 3. 배치 시안 -->
         <div class="view" id="v3">
           <div class="vhead"><h2>배치 시안을 고르세요</h2><button type="button" class="btn sm backbtn" data-back="2" aria-label="이전 단계(디자인 추천)로 돌아가기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg> 이전 단계</button></div>
-          <p class="lead">문구·주제 그림·로고·QR코드를 자동으로 배치한 시안 <span id="layoutCount">15</span>종입니다. 누르면 오른쪽에서 크게 볼 수 있고, 두 번 누르면 바로 다음 단계로 넘어갑니다.</p>
+          <p class="lead" id="layLead">문구·주제 그림·로고·QR코드를 자동으로 배치한 시안 20종 중 6종을 추천했습니다. 포스터를 선택하면, 오른쪽에서 크게 볼 수 있고 두 번 누르면 바로 다음 단계로 넘어갑니다.</p>
           <div class="cards" id="layoutCards"></div>
+          <button class="btn sm" id="btnAllLayouts" style="align-self:flex-start">배치 전체 보기</button>
           <div class="nextbar"><span class="pick">선택한 배치 <b id="pick3"></b></span><button type="button" class="btn primary" data-next="4">다음 단계: 수정·저장 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div>
         </div>
 
@@ -405,7 +406,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
               <div class="chips"><button type="button" class="btn sm" id="btnResetSel" disabled>선택 요소 원래대로</button><button type="button" class="btn sm" id="btnResetAll">이 배치 모두 원위치</button><button type="button" class="btn sm" id="btnCustomDone">조정 끝내기</button></div>
             </div>
           </div>
-          <div class="field"><label for="e-kicker">머리말 <span class="hint">선택 · 비우면 포스터에서 빠집니다</span></label><div class="inx"><input id="e-kicker" maxlength="40" placeholder="예: 2026학년도" data-title3="kicker"><button type="button" class="del" data-clear3="kicker" aria-label="머리말 지우기" title="머리말 지우기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div><div class="field"><label for="e-headline">주제목 <span class="hint">메인 문구</span></label><input id="e-headline" maxlength="40"></div><div class="field"><label for="e-subtitle">소제목 <span class="hint">선택 · 비우면 포스터에서 빠집니다</span></label><div class="inx"><input id="e-subtitle" maxlength="40" placeholder="예: (Edu-Kit/Edu-Master 교수법 특강)" data-title3="subtitle"><button type="button" class="del" data-clear3="subtitle" aria-label="소제목 지우기" title="소제목 지우기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+          <div class="field"><label for="e-kicker">머리말(선택) <span class="hint">- 비워두면 포스터에서 빠집니다</span></label><div class="inx"><input id="e-kicker" maxlength="40" placeholder="예: 2026학년도" data-title3="kicker"><button type="button" class="del" data-clear3="kicker" aria-label="머리말 지우기" title="머리말 지우기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div><div class="field"><label for="e-headline">주제목 <span class="hint">메인 문구</span></label><input id="e-headline" maxlength="40"></div><div class="field"><label for="e-subtitle">소제목(선택) <span class="hint">- 비워두면 포스터에서 빠집니다</span></label><div class="inx"><input id="e-subtitle" maxlength="40" placeholder="예: (Edu-Kit/Edu-Master 교수법 특강)" data-title3="subtitle"><button type="button" class="del" data-clear3="subtitle" aria-label="소제목 지우기" title="소제목 지우기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
           <div class="field"><label for="e-sub">보조 문구</label><input id="e-sub" maxlength="80"></div>
           <div class="field"><label id="lbl-bullets">핵심 항목 <span class="hint">한 칸에 한 줄씩</span></label>
             <div class="lines" id="bulletList" role="group" aria-labelledby="lbl-bullets"></div>
@@ -518,6 +519,11 @@ const LAYOUTS = [
   {id:'date',   name:'날짜 강조형',   desc:'일정이 가장 중요한 행사'},
   {id:'timeline',name:'타임라인형',   desc:'순서가 있는 일정·커리큘럼'},
   {id:'grid',   name:'카드 그리드형', desc:'혜택·내용이 여러 개인 프로그램'},
+  {id:'stripe', name:'컬러바형',      desc:'왼쪽 색 띠로 단정한 공지·안내'},
+  {id:'boxed',  name:'패널 카드형',   desc:'내용을 한 상자에 모아 읽기 쉽게'},
+  {id:'hero',   name:'그림 상단형',   desc:'그림·사진을 위에 크게, 체험 행사'},
+  {id:'corner', name:'코너 블록형',   desc:'모서리 색 블록으로 포인트'},
+  {id:'minimal',name:'여백 강조형',   desc:'여백을 살린 깔끔한 공식 안내'},
 ];
 /* 여러 날 쓰는 홍보물: 일정 형식이 '여러 회차'나 '단계별 진행'이면 이 배치만 보여 준다 */
 const SCHED_LAYOUTS = {
@@ -529,13 +535,22 @@ function schedOf(i){ i=i||state.info; return (i.schedType==='sessions'||i.schedT
 function activeLayouts(){ const st=schedOf(); return st==='single'?LAYOUTS:SCHED_LAYOUTS[st]; }
 function layoutName(id){ const l=ALL_LAYOUTS.find(x=>x.id===id); return l?l.name:''; }
 function fixLayoutForSched(){ if(!activeLayouts().some(l=>l.id===state.layoutId)) state.layoutId = schedOf()==='single' ? ruleLayout(state.info,state.themeId) : activeLayouts()[0].id; }
-/* 분류별 배치 후보 4종: 프로그램명에 따라 순서를 돌리고, 보관함에서 같은 템플릿과 많이 쓴 배치는 뒤로 */
+/* 분류별 배치 후보 6종: 프로그램명에 따라 순서를 돌리고, 보관함에서 같은 템플릿과 많이 쓴 배치는 뒤로 */
 const CAT_LAYOUTS = {
-  '학술행사':['frame','center','date','left'], '대학 행사':['circle','band','diagonal','bigtype'], '학생 모집':['bigtype','diagonal','grid','split'],
-  '특강':['top','date','band','left'], '워크숍':['ticket','timeline','grid','top'], '견학':['side','timeline','split','top'],
-  '캠프':['side','timeline','grid','circle'], '취업·진로':['left','grid','top','diagonal'], '비교과':['split','grid','top','band'],
-  '행정 안내':['left','date','top','center'], '':['top','band','split','left']
+  '학술행사':['frame','center','date','left','minimal','boxed'], '대학 행사':['circle','band','diagonal','bigtype','corner','hero'], '학생 모집':['bigtype','diagonal','grid','split','corner','stripe'],
+  '특강':['top','date','band','left','stripe','boxed'], '워크숍':['ticket','timeline','grid','top','boxed','corner'], '견학':['side','timeline','split','top','hero','corner'],
+  '캠프':['side','timeline','grid','circle','hero','corner'], '취업·진로':['left','grid','top','diagonal','stripe','boxed'], '비교과':['split','grid','top','band','hero','corner'],
+  '행정 안내':['left','date','top','center','minimal','stripe'], '':['top','band','split','left','boxed','hero']
 };
+/* 3단계 추천 배치 6종 (현재 배치 포함) */
+function recLayoutIds(i){
+  const cat=(CAT_LAYOUTS[i.category]||CAT_LAYOUTS['']).filter(id=>id!=='date' || i.date);
+  let ids=[ruleLayout(i,state.themeId), ...(state.photo?['photo']:[]), ...rotateBy(cat,hashStr((i.title||'')+'#L'))];
+  for(const id of ['top','left','band','grid','boxed','hero']) ids.push(id);
+  ids=[...new Set(ids)].slice(0,6);
+  if(state.layoutId && LAYOUTS.some(l=>l.id===state.layoutId) && !ids.includes(state.layoutId)) ids[5]=state.layoutId;
+  return ids;
+}
 function hashStr(s){ let h=2166136261; for(const ch of String(s||'')){ h^=ch.codePointAt(0); h=Math.imul(h,16777619); } return h>>>0; }
 function rotateBy(arr,seed){ if(!arr.length) return arr; const r=seed%arr.length; return [...arr.slice(r),...arr.slice(0,r)]; }
 /* 보관함 최근 40개에서 템플릿·조합·꾸밈 사용 횟수 (중복 디자인을 피하는 데 씀) */
@@ -567,7 +582,7 @@ const FMT = {
 };
 const FMT_IDS = Object.keys(FMT);
 function fmtOf(f){ return FMT[f] ? f : 'poster'; }
-/* 분류별 템플릿 후보 6종 (이 중 4종을 프로그램명·사용 횟수에 따라 골라 추천) */
+/* 분류별 템플릿 후보 6종 (이 중 6종을 프로그램명·사용 횟수에 따라 골라 추천) */
 const CAT_THEMES = {
   '비교과':['sky','mint','sakura','lavender','peach','sunny'], '특강':['campus','night','charcoal','cobalt','slate','ocean'], '워크숍':['lavender','mint','paper','slate','peach','sakura'],
   '견학':['forest','ocean','terracotta','sky','mint','sunny'], '캠프':['forest','ocean','sunny','coral','mint','dsured'], '취업·진로':['night','slate','charcoal','cobalt','campus','sky'],
@@ -633,7 +648,7 @@ const state = {
   copy:null, copyAuto:true, copyEdit:{},
   themeId:'campus', layoutId:'top', format:'poster', fontScale:1,
   logo:null, logos:[], photo:null,           // {src(dataURL), img(Image), name}
-  recs:[], showAllThemes:false, artStyle:'auto', offsets:{}, art:'auto', aiArt:null, pattern:'auto', photoFx:'none', photoShape:'round',
+  recs:[], showAllThemes:false, showAllLayouts:false, artStyle:'auto', offsets:{}, art:'auto', aiArt:null, pattern:'auto', photoFx:'none', photoShape:'round',
   palette:'auto', fontPair:'auto', deco:'none',
   startedAt:Date.now(), reuse:false, step:1
 };
@@ -736,8 +751,8 @@ function ruleRecs(i){
   const txt = (i.title+' '+i.content).toLowerCase();
   /* 같은 분류라도 프로그램명마다 다른 순서로, 보관함에서 많이 쓴 템플릿은 뒤로 */
   ids = byLeastUsed(rotateBy(ids,hashStr(i.title||'')),id=>USAGE.themes[id]||0);
-  if(/ai|인공지능|코딩|sw|소프트웨어|데이터|창업/.test(txt) && !ids.slice(0,4).includes('night')) ids.splice(1,0,'night');
-  ids = [...new Set(ids)].slice(0,4);
+  if(/ai|인공지능|코딩|sw|소프트웨어|데이터|창업/.test(txt) && !ids.slice(0,6).includes('night')) ids.splice(1,0,'night');
+  ids = [...new Set(ids)].slice(0,6);
   return ids.map(id=>({themeId:id, reason:themeById(id).mood}));
 }
 function renderData(){
@@ -2955,6 +2970,108 @@ const LAYOUT_FN = {
     infoD(L,P,cw,rowY,m);
   }
 };
+/* ---- 새 배치 5종 공통 도구: 머리(태그·메인·보조) / 혜택+핵심 항목 ---- */
+function nlHead(L,w,maxS){ const {ctx,d,t,fs,isP}=L; return {w, hl:fit(ctx,d.headline,t.display,t.dw,w,maxS*fs,42,3), sb:d.sub?fit(ctx,d.sub,BODY,500,w,(isP?34:27)*fs,22,2,1.35):null, tagH:(d.category||d.mode)?28*fs+24+(isP?24:16):0}; }
+function nlHeadH(L,h){ return h.tagH+h.hl.h+(h.sb?h.sb.h+(L.isP?18:12):0); }
+function nlNeed(L,w,al){ const {d,isP}=L; const bn=benefits(L,0,0,w,al,{draw:false,size:isP?29:24}); const bb=d.bullets.length?bullets(L,0,0,w,9999,{size:(isP?31:25)*0.8,center:al==='center',draw:false}):0; return (bn?bn+(isP?28:18):0)+bb; }
+function nlShrink(L,h,budget,min=44){ const {ctx,d,t}=L; while(nlHeadH(L,h)>budget && h.hl.size>min) h.hl=fit(ctx,d.headline,t.display,t.dw,h.w,h.hl.size-6,40,3); return h; }
+function nlHeadDraw(L,h,x,y,al,fg,sub,tf,tc){ const {ctx,t,isP}=L; const tg=tag(L,x,y,al,tf||t.accent,tc||t.accentFg); if(tg) y+=tg+(isP?24:16); y=drawFit(ctx,h.hl,x,y,al,fg||t.fg); if(h.sb) y=drawFit(ctx,h.sb,x,y+(isP?18:12),al,sub||t.sub); return y; }
+function nlBody(L,x,y,w,yEnd,al,o={}){
+  const {ctx,d,t,isP}=L;
+  const bh=benefits(L,x,y,w,al,{fill:t.accent,color:t.accentFg,draw:true,size:isP?29:24}); if(bh) y+=bh+(isP?28:18);
+  const mid=yEnd-y; if(mid<30) return;
+  const sa=(o.art!==false && al!=='center')?sideArtSize(L,mid,w):0;
+  if(sa){ if(L.photo) photoBlock(L,x+w-sa,y+(mid-sa)/2,sa,sa); else drawArt(ctx,d.art,x+w-sa,y+(mid-sa)/2,sa,artPal(t,false)); }
+  if(d.bullets.length){ const bw=w-(sa?sa+28:0), bs=isP?31:25;
+    const bh2=bullets(L,x,0,bw,mid,{size:bs,center:al==='center',draw:false});
+    bullets(L,x,y+Math.max(0,mid-bh2)*(o.vc??0.5),bw,mid,{size:bs,center:al==='center',color:o.fg||t.fg,mark:t.accent,draw:true}); }
+}
+const NEW_LAYOUTS = {
+  /* 컬러바형: 왼쪽 가장자리에 색 띠, 내용은 왼쪽 정렬 */
+  stripe(L){
+    const {ctx,W,H,d,t,P,isP}=L; bg(L); pattern(L,0,0,W,H);
+    const bw=Math.round(P*0.42); ctx.fillStyle=t.accent; ctx.fillRect(0,0,bw,H);
+    ctx.save(); ctx.globalAlpha=0.35; ctx.fillRect(bw+10,0,6,H); ctx.restore();
+    const x=P+12, cw=W-P-x, bottom=footer(L,'left',t.fg,t.dark,t.logo);
+    const m=infoM(L,W-P-x,isP?180:136,isP?30:25), rowY=bottom-m.rowH;
+    const h=nlShrink(L,nlHead(L,cw,isP?124:88),rowY-40-P-(isP?60:36)-nlNeed(L,cw,'left'));
+    let y=nlHeadDraw(L,h,x,P,'left');
+    y+=isP?30:20; ctx.fillStyle=t.accent; ctx.fillRect(x,y,isP?120:90,isP?8:6); y+=isP?34:22;
+    nlBody(L,x,y,cw,rowY-36,'left',{vc:0.3});
+    infoD(L,x,W-P-x,rowY,m);
+  },
+  /* 패널 카드형: 제목 아래 큰 상자 하나에 혜택·핵심 항목·그림을 모은다 */
+  boxed(L){
+    const {ctx,W,H,d,t,P,isP}=L; bg(L); pattern(L,0,0,W,H);
+    const cw=W-2*P, bottom=footer(L,'left',t.fg,t.dark,t.logo);
+    const m=infoM(L,cw,isP?180:136,isP?30:25), rowY=bottom-m.rowH, pd=isP?40:28;
+    const h=nlShrink(L,nlHead(L,cw,isP?118:86),rowY-30-P-(isP?40:26)-pd*2-nlNeed(L,cw-pd*2,'left'));
+    let y=nlHeadDraw(L,h,P,P,'left')+(isP?40:26);
+    const ph=rowY-(isP?34:24)-y;
+    if(ph>pd*2+40){ boxPanel(L,P,y,cw,ph); nlBody(L,P+pd,y+pd,cw-pd*2,y+ph-pd,'left'); }
+    infoD(L,P,cw,rowY,m);
+  },
+  /* 그림 상단형: 위쪽에 그림·사진을 크게, 아래에 제목과 내용 */
+  hero(L){
+    const {ctx,W,H,d,t,P,isP}=L; bg(L); pattern(L,0,0,W,H);
+    const cw=W-2*P, bottom=footer(L,'left',t.fg,t.dark,t.logo);
+    const m=infoM(L,cw,isP?180:136,isP?30:25), rowY=bottom-m.rowH, gap=isP?36:22;
+    const need=nlNeed(L,cw,'left'), avail=rowY-36-P;
+    let h=nlHead(L,cw,isP?112:80);
+    const want=(L.photo||d.art)?(isP?Math.min(H*0.21,330):Math.min(H*0.26,260)):0;
+    let vh=want; if(vh) h=nlShrink(L,h,avail-vh-gap*2-need*1.15,(isP?92:60)*L.fs);
+    vh=Math.min(vh,avail-nlHeadH(L,h)-need-gap*2);
+    if(vh<(isP?220:200)){ vh=0; h=nlShrink(L,nlHead(L,cw,isP?112:80),avail-gap-need); }
+    let y=P;
+    if(vh){
+      if(L.photo) photoBlock(L,P,y,cw,vh);
+      else { ctx.fillStyle=t.accent; rr(ctx,P,y,cw,vh,26); ctx.fill(); pattern(L,P,y,cw,vh,true);
+        const a=vh*0.86; withEl(ctx,'art',{x:P+(cw-a)/2,y:y+(vh-a)/2,w:a,h:a},()=>drawArt(ctx,d.art,P+(cw-a)/2,y+(vh-a)/2,a,artPal(t,true))); }
+      y+=vh+gap;
+    }
+    y=nlHeadDraw(L,h,P,y,'left')+gap;
+    nlBody(L,P,y,cw,rowY-36,'left',{art:false,vc:0.35});
+    infoD(L,P,cw,rowY,m);
+  },
+  /* 코너 블록형: 오른쪽 위 모서리에 색 블록(그림), 제목은 왼쪽 */
+  corner(L){
+    const {ctx,W,H,d,t,P,isP}=L; bg(L); pattern(L,0,0,W,H);
+    const cw=W-2*P, bottom=footer(L,'left',t.fg,t.dark,t.logo);
+    const m=infoM(L,cw,isP?180:136,isP?30:25), rowY=bottom-m.rowH, gap=isP?36:22;
+    const S=Math.round(Math.min(W*(isP?0.36:0.3),H*0.34)), FW=L.fullW||W;
+    ctx.fillStyle=t.accent; ctx.beginPath(); ctx.moveTo(FW-S,0); ctx.lineTo(FW,0); ctx.lineTo(FW,S); ctx.arcTo(FW-S,S,FW-S,0,S*0.42); ctx.closePath(); ctx.fill();
+    ctx.save(); ctx.globalAlpha=0.35; ctx.beginPath(); ctx.arc(FW-S-6,S+6,18,0,Math.PI*2); ctx.fill(); ctx.restore();
+    if(!L.photo && d.art){ const a=S*0.62; withEl(ctx,'art',{x:FW-a-S*0.12,y:S*0.12,w:a,h:a},()=>drawArt(ctx,d.art,FW-a-S*0.12,S*0.12,a,artPal(t,true))); }
+    const hw=W-P-S-(isP?28:20);
+    let h=nlHead(L,hw,isP?104:76);
+    const need=nlNeed(L,cw,'left');
+    h=nlShrink(L,h,Math.max(S-P,rowY-36-P-gap-need));
+    let y=nlHeadDraw(L,h,P,P,'left');
+    y=Math.max(y,S)+gap;
+    const mid=rowY-36-y;
+    if(L.photo && mid-need>200){ const ph=Math.min(mid-need-gap,isP?420:260); photoBlock(L,P,y,cw,ph); y+=ph+gap; }
+    nlBody(L,P,y,cw,rowY-36,'left',{art:!L.photo,vc:0.35});
+    infoD(L,P,cw,rowY,m);
+  },
+  /* 여백 강조형: 가는 선 두 줄 사이에 제목, 넉넉한 여백 */
+  minimal(L){
+    const {ctx,W,H,d,t,P,isP}=L; bg(L);
+    const cw=W-2*P, bottom=footer(L,'left',t.fg,t.dark,t.logo);
+    const m=infoM(L,cw,isP?170:130,isP?29:24), rowY=bottom-m.rowH, gap=isP?44:26;
+    const need=nlNeed(L,cw,'left');
+    let h=nlHead(L,cw,isP?116:84);
+    h=nlShrink(L,h,rowY-60-P-gap*3-need);
+    const free=Math.max(0,rowY-60-P-gap*3-need-nlHeadH(L,h));
+    const line=(yy)=>{ ctx.save(); ctx.strokeStyle=t.fg; ctx.globalAlpha=0.35; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(P,yy); ctx.lineTo(W-P,yy); ctx.stroke(); ctx.restore(); };
+    let y=P+free*0.3;
+    line(y); y+=gap;
+    y=nlHeadDraw(L,h,P,y,'left')+gap;
+    line(y); y+=gap;
+    nlBody(L,P,y,cw,rowY-40,'left',{vc:0.2});
+    infoD(L,P,cw,rowY,m);
+  }
+};
+Object.assign(LAYOUT_FN, NEW_LAYOUTS);
 /* 안내(신청·운영·장소·대상) + QR 한 줄: 먼저 재고(infoM), 맨 끝에 그린다(infoD) */
 function infoM(L,w,qrS,size){ const d=L.d, qr=d.url?qrS:0, infoW=w-(qr?qr+36:0); const ih=info(L,0,0,infoW,{size,draw:false}), qh=qr?qr+(d.cta?44:0):0; return {qr,infoW,ih,qh,size,rowH:Math.max(ih,qh)}; }
 function infoD(L,x,w,rowY,m,fg){ const t=L.t; fg=fg||t.fg; info(L,x,rowY+(m.rowH-m.ih)/2,m.infoW,{size:m.size,draw:true,label:t.accent===t.fg?t.fg:t.accent,color:fg}); if(m.qr) qrBlock(L,x+w-m.qr,rowY+(m.rowH-m.qh)/2,m.qr,'#111111','#ffffff',fg); }
@@ -3380,7 +3497,7 @@ function go(n){
 }
 document.querySelectorAll('.steps button').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.step)));
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.back)));
-{ const lc=document.getElementById('layoutCount'); if(lc) lc.textContent=LAYOUTS.length; }
+
 document.querySelectorAll('.sidenav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.nav==='lib'?5:(state.lastStep||1))));
 
 /* ============ 1단계: 정보 입력 ============ */
@@ -3497,9 +3614,9 @@ F.forEach(k=>['input','change'].forEach(ev=>$('#f-'+k).addEventListener(ev,e=>{
   schedule();
 })));
 /* 일정 형식: 한 번 / 여러 회차(캘린더·표) / 단계별 진행 */
-const SCHED_HINT={single:'당일형 — 하루 열리는 행사',
-  sessions:'회차형 — 여러 날 회차, 달력·표로',
-  steps:'단계형 — 모집→선정→활동 순서도'};
+const SCHED_HINT={single:'당일형 - 하루 열리는 행사',
+  sessions:'다일형 - 회차별/캘린더/표 형식',
+  steps:'단계형 - 모집→선정→활동 순서도 형식'};
 const DEL_SVG='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 function isoDate(x){ return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`; }
 /* 회차 주제 칸 예시(placeholder). 쓰기 시작하면 사라진다 */
@@ -3676,7 +3793,7 @@ document.querySelectorAll('[data-sched]').forEach(b=>b.addEventListener('click',
   if(st==='sessions' && !state.info.sessions.length) state.info.sessions=sampleSessions();
   if(st==='steps' && !state.info.steps.length) state.info.steps=sampleSteps();
   syncSched(); schedChanged();
-  if(st!=='single') toast(st==='sessions'?'회차형: 캘린더형·회차 표형 배치로 바뀝니다. 회차 내용을 채워 주세요.':'단계형: 단계 진행형·단계 목록형 배치로 바뀝니다. 단계 내용을 채워 주세요.');
+  if(st!=='single') toast(st==='sessions'?'다일형: 캘린더형·회차 표형 배치로 바뀝니다. 회차 내용을 채워 주세요.':'단계형: 단계 진행형·단계 목록형 배치로 바뀝니다. 단계 내용을 채워 주세요.');
 }));
 $('#sessAdd').addEventListener('click',()=>{ const l=state.info.sessions, last=l[l.length-1]; let date=''; if(last&&last.date){ const x=new Date(last.date+'T00:00:00'); x.setDate(x.getDate()+7); date=isoDate(x); } l.push({kind:last?sessKind(last):'cal',date,time:last?last.time:'',title:'',who:'',note:last?last.note:'',group:last?(last.group||''):''}); renderSessRows(); schedule(); });
 $('#stepAdd').addEventListener('click',()=>{ state.info.steps.push({label:'',when:''}); renderStepRows(); schedule(); });
@@ -3785,7 +3902,7 @@ ${ART_TOPICS.map(a=>`- ${a.id}: ${a.name}`).join('\n')}
 - cta: 10자 이내 (예: QR로 신청하세요).
 - artTopic: 배경 그림 목록에서 프로그램 주제를 가장 잘 보여주는 id 하나.
 - layout: 배치 목록에서 이 프로그램에 가장 어울리는 id 하나.
-- recommendations: 서로 다른 템플릿 4개, 가장 어울리는 순서. reason은 28자 이내.`;
+- recommendations: 서로 다른 템플릿 6개, 가장 어울리는 순서. reason은 28자 이내.`;
 }
 function cleanAI(r){
   if(!r || typeof r!=='object') throw new Error('bad');
@@ -3793,10 +3910,10 @@ function cleanAI(r){
   const copy = { headline:s(r.headline,30), sub:s(r.sub,60), bullets:(Array.isArray(r.bullets)?r.bullets:[]).map(b=>s(b,40)).filter(Boolean).slice(0,6), cta:s(r.cta,16) };
   if(!copy.headline) throw new Error('bad');
   const recs=[]; (Array.isArray(r.recommendations)?r.recommendations:[]).forEach(x=>{ const id=s(x&&x.themeId,20); if(THEMES.some(t=>t.id===id) && !recs.some(q=>q.themeId===id)) recs.push({themeId:id, reason:s(x.reason,50)}); });
-  ruleRecs(state.info).forEach(x=>{ if(recs.length<4 && !recs.some(q=>q.themeId===x.themeId)) recs.push(x); });
+  ruleRecs(state.info).forEach(x=>{ if(recs.length<6 && !recs.some(q=>q.themeId===x.themeId)) recs.push(x); });
   const art = ART_TOPICS.some(a=>a.id===r.artTopic) ? r.artTopic : null;
   const layout = LAYOUTS.some(l=>l.id===r.layout) ? r.layout : null;
-  return {copy, recs:recs.slice(0,5), art, layout};
+  return {copy, recs:recs.slice(0,6), art, layout};
 }
 async function askAI(){
   const sample = await getSample();
@@ -3818,7 +3935,7 @@ async function computeRec(){
   }
 }
 function applyRec(res){
-  if(res.ai){ state.copy=res.copy; state.recs=res.recs; state.aiArt=res.art; state.copyAuto=false; state.copyEdit={}; $('#recLead').textContent='AI가 프로그램 주제를 분석해 템플릿 20종 중 4종을 추천했습니다. 누르면 오른쪽에서 크게 볼 수 있고, 두 번 누르면 바로 다음 단계로 넘어갑니다.'; }
+  if(res.ai){ state.copy=res.copy; state.recs=res.recs; state.aiArt=res.art; state.copyAuto=false; state.copyEdit={}; $('#recLead').textContent='AI가 프로그램 주제를 분석해 템플릿 20종 중 6종을 추천했습니다. 포스터를 선택하면, 오른쪽에서 크게 볼 수 있고 두 번 누르면 바로 다음 단계로 넘어갑니다.'; }
   else { useRules(); state.aiArt=null; }
   /* 추천 1순위 템플릿 + 주제에 맞는 배치를 바로 적용 */
   let layout=res.layout||null;
@@ -3853,7 +3970,7 @@ function onTitleChanged(){
     renderAll(); toast('프로그램명이 바뀌어 디자인 추천을 다시 적용했습니다.',3200);
   },1200);
 }
-function useRules(){ state.copy=ruleCopy(state.info); state.recs=ruleRecs(state.info); state.copyAuto=true; state.copyEdit={}; $('#recLead').textContent='프로그램 분류에 맞춰 템플릿 20종 중 4종을 추천했습니다. 누르면 오른쪽에서 크게 볼 수 있고, 두 번 누르면 바로 다음 단계로 넘어갑니다.'; }
+function useRules(){ state.copy=ruleCopy(state.info); state.recs=ruleRecs(state.info); state.copyAuto=true; state.copyEdit={}; $('#recLead').textContent='프로그램 분류에 맞춰 템플릿 20종 중 6종을 추천했습니다. 포스터를 선택하면, 오른쪽에서 크게 볼 수 있고 두 번 누르면 바로 다음 단계로 넘어갑니다.'; }
 /* 1단계 입력을 포스터 문구에 실시간 반영. 4단계에서 직접 고친 항목(메인 문구·핵심 항목)만 그대로 둔다 */
 function syncCopy(){
   if(state.copyAuto){ state.copy=ruleCopy(state.info); return; }
@@ -3886,15 +4003,22 @@ function buildRecCards(){
   $('#btnAllThemes').textContent = state.showAllThemes ? '추천만 보기' : `템플릿 전체 보기 (${THEMES.length}종)`;
 }
 $('#btnAllThemes').addEventListener('click',()=>{ state.showAllThemes=!state.showAllThemes; buildRecCards(); renderAll(); });
+$('#btnAllLayouts').addEventListener('click',()=>{ state.showAllLayouts=!state.showAllLayouts; buildLayoutCards(); renderAll(); });
 
 /* ============ 3단계: 배치 시안 ============ */
 function buildLayoutCards(){
   const box=$('#layoutCards'); box.textContent=''; fixLayoutForSched();
-  { const lc=$('#layoutCount'); if(lc) lc.textContent=activeLayouts().length; }
-  activeLayouts().forEach(l=>{
+  const single=schedOf()==='single', rec=single?recLayoutIds(state.info):[];
+  const list=(!single||state.showAllLayouts)?activeLayouts():rec.map(id=>LAYOUTS.find(l=>l.id===id)).filter(Boolean);
+  $('#layLead').textContent = single ? `문구·주제 그림·로고·QR코드를 자동으로 배치한 시안 ${LAYOUTS.length}종 중 ${rec.length}종을 추천했습니다. 포스터를 선택하면, 오른쪽에서 크게 볼 수 있고 두 번 누르면 바로 다음 단계로 넘어갑니다.`
+    : `여러 날 쓰는 홍보물에 맞는 배치 ${activeLayouts().length}종입니다. 포스터를 선택하면, 오른쪽에서 크게 볼 수 있고 두 번 누르면 바로 다음 단계로 넘어갑니다.`;
+  $('#btnAllLayouts').hidden=!single;
+  $('#btnAllLayouts').textContent = state.showAllLayouts ? '추천만 보기' : `배치 전체 보기 (${LAYOUTS.length}종)`;
+  list.forEach((l,li)=>{
     const card=document.createElement('button'); card.className='card'; card.type='button'; card.setAttribute('aria-pressed',String(state.layoutId===l.id));
     const cv=document.createElement('canvas'); cv.dataset.layout=l.id; card.appendChild(cv);
     const b=document.createElement('b'); b.textContent=l.name;
+    if(single && !state.showAllLayouts && li===0){ const bd=document.createElement('span'); bd.className='badge'; bd.textContent='추천 1순위'; b.appendChild(bd); }
     if((USAGE.combos[state.themeId+'|'+l.id]||0)>=2){ const bd=document.createElement('span'); bd.className='badge used'; bd.textContent='최근 많이 쓰임'; b.appendChild(bd); }
     card.appendChild(b);
     if(l.id==='photo'||l.id==='split'||l.id==='side'||l.id==='circle'){ const s=document.createElement('span'); s.textContent = state.photo ? '첨부한 사진을 크게 씁니다' : '사진을 첨부하면 더 돋보입니다'; card.appendChild(s); }
@@ -4227,7 +4351,7 @@ function newDesign(){
     content:'', contact:keep.contact, url:'', benefits:{pointOn:false, points:1, customOn:false, custom:[]}, modes:['offline'],
     applyStart:'', applyStartTime:'', applyEnd:'', applyTime:'', schedType:'single', sessions:[], steps:[] };
   clearTimeout(reRecT); reRecTok++; $('#recNote').hidden=true;
-  Object.assign(state, { editingId:null, reuse:false, copyAuto:true, copyEdit:{}, recs:[], recDone:false, recTitle:'', showAllThemes:false, themeId:'campus', layoutId:'top', format:'poster', fontScale:1,
+  Object.assign(state, { editingId:null, reuse:false, copyAuto:true, copyEdit:{}, recs:[], recDone:false, recTitle:'', showAllThemes:false, showAllLayouts:false, themeId:'campus', layoutId:'top', format:'poster', fontScale:1,
     art:'auto', aiArt:null, artStyle:'auto', pattern:'auto', photoFx:'none', photoShape:'round', palette:'auto', fontPair:'auto', deco:'none', offsets:{}, linkUrl:'', goBtn:true, goText:'',
     logos:[], photo:null, startedAt:Date.now() });
   state.copy = ruleCopy(state.info);

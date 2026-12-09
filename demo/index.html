@@ -5,11 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>포스터 자판기 · 2분 시연 영상</title>
 <meta name="description" content="정보만 입력하면 3분 컷! 동서대학교 교수학습개발센터 홍보물 메이커 '포스터 자판기' 시연 영상">
-<meta property="og:type" content="video.other">
+<meta property="og:type" content="website">
 <meta property="og:title" content="포스터 자판기 · 2분 시연 영상">
 <meta property="og:description" content="정보만 입력하면 3분 컷! 디자인을 몰라도 포스터가 완성돼요.">
 <meta property="og:image" content="https://poster-3cut.ax.dongseo.ac.kr/demo/thumb.jpg">
-<meta property="og:video" content="https://poster-3cut.ax.dongseo.ac.kr/demo/%ED%8F%AC%EC%8A%A4%ED%84%B0%EC%9E%90%ED%8C%90%EA%B8%B0_%EC%8B%9C%EC%97%B0%EC%98%81%EC%83%81.mp4">
 <style>
   :root{--bg:#0f2547;--ink:#fff;--muted:#b8c4d8;--accent:#f2b134;--red:#ce0037;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.14)}
   *{box-sizing:border-box}
@@ -44,15 +43,14 @@
   <p class="lead">디자인을 몰라도 정보만 입력하면 홍보 포스터가 완성돼요. 2분 시연 영상으로 만드는 과정을 확인해 보세요.</p>
 
   <div class="player">
-    <video id="v" controls playsinline preload="metadata" poster="thumb.jpg">
+    <video id="v" controls controlsList="nodownload noremoteplayback" disablePictureInPicture disableRemotePlayback playsinline preload="metadata" poster="thumb.jpg" oncontextmenu="return false">
       <source src="%ED%8F%AC%EC%8A%A4%ED%84%B0%EC%9E%90%ED%8C%90%EA%B8%B0_%EC%8B%9C%EC%97%B0%EC%98%81%EC%83%81.mp4" type="video/mp4">
-      이 브라우저에서는 영상을 재생할 수 없습니다. 아래 '영상 내려받기'를 눌러 주세요.
+      이 브라우저에서는 영상을 재생할 수 없습니다. 최신 Chrome·Edge·Safari에서 열어 주세요.
     </video>
   </div>
 
   <div class="row">
     <a class="btn main" href="../">포스터 자판기 바로 써 보기</a>
-    <a class="btn" href="%ED%8F%AC%EC%8A%A4%ED%84%B0%EC%9E%90%ED%8C%90%EA%B8%B0_%EC%8B%9C%EC%97%B0%EC%98%81%EC%83%81.mp4" download>영상 내려받기 (16MB)</a>
   </div>
 
   <h2>장면 바로가기</h2>
@@ -73,6 +71,8 @@
   <footer>© 동서대학교 교수학습개발센터 · 포스터 자판기</footer>
 </div>
 <script>
+  /* 영상 위 오른쪽 클릭(다른 이름으로 저장) 막기 */
+  document.querySelector('.player').addEventListener('contextmenu', e => e.preventDefault());
   const v = document.getElementById('v'), btns = [...document.querySelectorAll('#ch button')];
   btns.forEach(b => b.addEventListener('click', () => { v.currentTime = +b.dataset.t; v.play(); v.scrollIntoView({behavior:'smooth', block:'center'}); }));
   v.addEventListener('timeupdate', () => { let cur = 0; btns.forEach((b, i) => { if (v.currentTime >= +b.dataset.t) cur = i; }); btns.forEach((b, i) => b.classList.toggle('on', i === cur)); });

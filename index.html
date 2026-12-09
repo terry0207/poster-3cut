@@ -59,6 +59,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .topbar{height:64px;flex:none;display:flex;align-items:center;gap:12px;padding:0 24px;background:var(--surface);border-bottom:1px solid var(--line)}
 .top-actions{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;flex:none;padding:6px 8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px rgba(10,20,40,.08)}
 .top-actions[hidden]{display:none}
+.bwtoggle{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;background:var(--surface)}
+.bwtoggle input{width:16px;height:16px;accent-color:#111}
+.bwtoggle:has(input:checked){background:#111;color:#fff;border-color:#111}
 .top-actions .btn{height:40px;border-radius:10px}
 .sizesel{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:600}
 .sizesel select{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:0 8px;font-size:13px;color:var(--ink)}
@@ -243,6 +246,12 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .modal.on{display:flex}
 .modal .box{background:var(--surface);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;max-width:520px;max-height:100%;overflow:auto}
 .modal img{max-width:100%;max-height:70vh;display:block;margin:auto}
+.modal .mhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.modal .mtitle{font-size:13.5px;line-height:1.55}
+.modal .mtitle b{display:block;margin-bottom:2px}
+.modal .mtitle ol{margin:0;padding-left:20px}
+.modal .mclose{flex:none;width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;line-height:1}
+.modal .mclose:hover{background:var(--bg)}
 .spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .8s linear infinite;display:inline-block}
 @keyframes sp{to{transform:rotate(1turn)}}
 @media (prefers-reduced-motion: reduce){.spin{animation:none}.toast{transition:none}}
@@ -448,6 +457,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <section class="stage" aria-label="미리보기">
       <div class="top-actions" id="topActions">
         <label class="sizesel"><span>크기</span><select id="exportSize" aria-label="내려받기 크기"></select></label>
+        <label class="bwtoggle" title="흑백 프린터로 뽑아도 글자가 또렷하도록 흰 바탕·검은 글자로 바꿉니다"><input type="checkbox" id="bwMode"> 흑백 인쇄용</label>
         <button class="btn" id="btnPng" title="Ctrl+E">이미지 내려받기</button>
         <button class="btn grad" id="btnSave" title="Ctrl+S">보관함에 저장</button>
       </div>
@@ -461,10 +471,9 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 <div class="toast" id="toast" role="status"></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="box">
-    <b id="modalTitle">이미지를 길게 누르거나 오른쪽 클릭해 저장하세요</b>
+    <div class="mhead"><div id="modalTitle" class="mtitle"></div><button type="button" class="mclose" id="modalClose" aria-label="닫기">✕</button></div>
     <img id="modalImg" alt="완성된 홍보물">
     <textarea id="modalCode" rows="5" readonly hidden style="width:100%;font-family:ui-monospace,monospace;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg)"></textarea>
-    <button class="btn" id="modalClose">닫기</button>
   </div>
 </div>
 
@@ -626,30 +635,40 @@ const FONTS = [
   {id:'dohyeon',name:'둥근 고딕',display:'Do Hyeon',dw:400},{id:'jua',name:'동글동글',display:'Jua',dw:400},{id:'gaegu',name:'손글씨',display:'Gaegu',dw:700}
 ];
 const DECOS = [{id:'none',name:'기본'},{id:'marker',name:'형광펜'},{id:'underline',name:'밑줄'},{id:'shadow',name:'그림자'},{id:'outline',name:'외곽선'},{id:'grad',name:'그라데이션'}];
+/* 흑백 인쇄용 색: 흰 바탕 + 검은 글자 + 진회색 강조 (흑백 프린터에서도 대비가 분명하고 토너를 아낀다) */
+const BW_PAL={bg:['#ffffff','#ffffff'],fg:'#111111',sub:'#3a3a3a',accent:'#262626',accentFg:'#ffffff',panel:'#f0f0f0',dark:false,logo:'color',logoAccent:'white'};
 function styleTheme(base,usePal=true){
   let t=base;
   const p = usePal && state.palette!=='auto' ? PALETTES.find(x=>x.id===state.palette) : null;
   if(p){ t={...t}; PAL_KEYS.forEach(k=>t[k]=p[k]); }
   const f=FONTS.find(x=>x.id===state.fontPair); if(f && f.display) t={...t,display:f.display,dw:f.dw};
+  if(usePal && state.bw) t={...t,...BW_PAL,ma:Math.min(t.ma||0.08,0.06)};
   return t;
+}
+/* 흑백 인쇄용: 다 그린 뒤 사진·로고·그림까지 회색조로 */
+function toGray(canvas){
+  const c=canvas.getContext('2d'); c.save(); c.setTransform(1,0,0,1,0,0);
+  const im=c.getImageData(0,0,canvas.width,canvas.height), a=im.data;
+  for(let k=0;k<a.length;k+=4){ const y=0.299*a[k]+0.587*a[k+1]+0.114*a[k+2]; a[k]=a[k+1]=a[k+2]=y; }
+  c.putImageData(im,0,0); c.restore();
 }
 
 /* ============ 상태 ============ */
 const state = {
   info:{
-    kicker:'2026학년도', title:'생성형 AI 업무 활용 특강', subtitle:'', category:'특강', host:'교수학습개발센터',
-    date:'2026-12-10', timeStart:'14:00', timeEnd:'16:00', place:'본관 3층 국제회의실', targets:['재학생','교직원'], targetEtc:'',
-    content:'ChatGPT·Claude 등 생성형 AI 기초 이해\n보고서·발표자료 작성 실습\n선착순 80명 모집',
-    contact:'051-000-0000', url:'https://www.example.ac.kr/apply',
-    benefits:{pointOn:true, points:2, customOn:true, custom:['수료증 발급']},
+    kicker:'2026', title:'DSU AI 챌린지', subtitle:'동서대학교 전구성원 AI 경진대회', category:'대학 행사', host:'AI융합교육원',
+    date:'2026-10-19', timeStart:'', timeEnd:'', place:'U-IT관 U310~1호', targets:['재학생','교직원','기타'], targetEtc:'교원',
+    content:'AI 도구 계정·API 토큰(본선 진출팀 지원)\n오픈 클리닉 주1회(B/C 트랙, 교내 AI 교원 상담)\n비IT팀 가산점 5점(A/B/C 트랙)\n수상작 실제 서비스화(심사 후 교내 서비스 개발)\n신청방법: 참가 신청서(1~2쪽) 이메일 제출\n이메일: kimgayoung@gdsu.dongseo.ac.kr',
+    contact:'051-320-4207', url:'https://www.example.ac.kr/apply',
+    benefits:{pointOn:false, points:2, customOn:false, custom:[]},
     schedType:'single', sessions:[], steps:[],
-    modes:['offline'], endDate:'', applyStart:'2026-12-01', applyStartTime:'09:00', applyEnd:'2026-12-08', applyTime:'18:00'
+    modes:['offline','vod'], endDate:'2026-12-31', applyStart:'2026-10-19', applyStartTime:'', applyEnd:'2026-11-09', applyTime:''
   },
   copy:null, copyAuto:true, copyEdit:{},
   themeId:'campus', layoutId:'top', format:'poster', fontScale:1,
   logo:null, logos:[], photo:null,           // {src(dataURL), img(Image), name}
   recs:[], showAllThemes:false, showAllLayouts:false, artStyle:'auto', offsets:{}, art:'auto', aiArt:null, pattern:'auto', photoFx:'none', photoShape:'round',
-  palette:'auto', fontPair:'auto', deco:'none',
+  palette:'auto', fontPair:'auto', deco:'none', bw:false,
   startedAt:Date.now(), reuse:false, step:1
 };
 
@@ -679,8 +698,8 @@ function fmtApply(i){
   const ts = hhmm(i.applyStartTime), te = hhmm(i.applyTime);
   const sp = (d,y,t)=> dayStr(d,y)+(t?' '+t:'');
   if(okA && okE){
-    if(i.applyStart===i.applyEnd) return dayStr(a,true)+(ts&&te ? ` ${ts} - ${te}까지` : te ? ` ${te}까지` : ts ? ` ${ts}부터` : '');
-    return sp(a,true,ts)+' - '+sp(e,e.getFullYear()!==a.getFullYear(),te)+'까지';
+    if(i.applyStart===i.applyEnd) return dayStr(a,true)+(ts&&te ? ` ${ts} - ${te}` : te ? ` ${te}까지` : ts ? ` ${ts}부터` : '');
+    return sp(a,true,ts)+' - '+sp(e,e.getFullYear()!==a.getFullYear(),te);
   }
   if(okE) return sp(e,true,te)+'까지';
   if(okA) return sp(a,true,ts)+'부터';
@@ -759,7 +778,7 @@ function renderData(){
   const i = state.info, c = state.copy || ruleCopy(i);
   const lb = modeLabels(i);
   const st=schedOf(i);
-  const rows = [['신청',fmtApply(i)],[lb.date,st==='single'?fmtDate(i):''],[lb.place,i.place],['대상',targetText(i)]].filter(r=>r[1]);
+  const rows = [['신청',fmtApply(i)],[lb.date,st==='single'?fmtDate(i):st==='sessions'?sessSpan(i):''],[lb.place,i.place],['대상',targetText(i)]].filter(r=>r[1]);
   const go = (FEATURE_GO && state.goBtn!==false && (state.linkUrl||i.url||'').trim()) ? (String(state.goText||'').trim() || '신청 바로가기') : '';
   return {art:artKind(), go, mode:modeText(i), benefits:benefitList(i), headline:c.headline, pre:(i.kicker||'').trim(), post:(i.subtitle||'').trim(), sub:c.sub, bullets:(c.bullets||[]).filter(Boolean), cta:go||c.cta||'', category:i.category, host:i.host, contact:(i.contact||'').trim(), url:(i.url||'').trim(), rows, when:whenOf(i), sched:st, sessions:st==='sessions'?sessData(i):[], steps:st==='steps'?(i.steps||[]).filter(x=>(x.label||'').trim()).map(x=>({label:x.label.trim(),when:fmtLead(x.when,schedYear(i))})):[]};
 }
@@ -777,6 +796,17 @@ function sessData(i){
     const per=kd!=='list'?'':(x.pStart?rangeText(new Date(x.pStart+'T00:00:00'),x.pEnd?new Date(x.pEnd+'T00:00:00'):null):fmtLead(pt.period,yr));
     return {dt:ok?dt:null, dateText:ok?mdw(dt):'', period:per, time:pt.time, title:(OLD_TITLE.test((x.title||'').trim())?'':(x.title||'').trim())||'주제 미정', who:(x.who||'').trim(), note:(x.note||'').trim(), group:(x.group||'').trim()};
   }).sort((a,b)=>(a.dt?a.dt.getTime():9e15)-(b.dt?b.dt.getTime():9e15));
+}
+/* 다일형 운영 기간: 캘린더용 날짜와 회차용 기간 중 가장 이른 날 - 가장 늦은 날 */
+function sessSpan(i){
+  const ds=[];
+  (i.sessions||[]).forEach(x=>{ if(!x) return; const k=sessKind(x);
+    if(k==='cal'&&x.date) ds.push(x.date);
+    if(k==='list'){ if(x.pStart) ds.push(x.pStart); if(x.pEnd) ds.push(x.pEnd); } });
+  const v=ds.map(d=>new Date(d+'T00:00:00')).filter(d=>!isNaN(d)).sort((a,b)=>a-b);
+  if(!v.length) return '';
+  const a=v[0], e=v[v.length-1];
+  return a.getTime()===e.getTime() ? dayStr(a,true) : dayStr(a,true)+' - '+dayStr(e,e.getFullYear()!==a.getFullYear());
 }
 /* 날짜 강조형용: 시작일을 크게 쓸 숫자·요일·시간으로 */
 function whenOf(i){
@@ -3465,6 +3495,7 @@ function draw(canvas,themeId,layoutId,scale=1,size){
   CUR.off = (state.offsets||{})[layoutId+'|'+f.shape] || null; CUR.d = L.d;
   CUR.boxes = canvas.id==='preview' ? [] : null;
   try{ if(L.isL && LAND_FN[layoutId]) LAND_FN[layoutId](L); else LAYOUT_FN[layoutId](L); }catch(e){ console.error(e); }
+  if(state.bw && !canvas.dataset.theme) toGray(canvas);
   if(canvas.id==='preview'){ PV.boxes=CUR.boxes||[]; drawOverlay(); }
   CUR.off=null; CUR.boxes=null;
 }
@@ -4210,7 +4241,7 @@ $('#btnPng').addEventListener('click',async()=>{
   const opt = EXPORT_SIZES[state.format].find(o=>o.id===state.exportSize) || EXPORT_SIZES[state.format][0];
   const b=$('#btnPng'); b.disabled=true; const old=b.textContent; b.innerHTML='<span class="spin" aria-hidden="true"></span> 만드는 중…';
   let blob; try{ blob = await exportBlob(opt.w/FMT[state.format].w, opt); } finally { b.disabled=false; b.textContent=old; }
-  const suffix = opt.id==='hi'?'_고화질':opt.id==='screen'?'_화면용':'';
+  const suffix = (opt.id==='hi'?'_고화질':opt.id==='screen'?'_화면용':'')+(state.bw?'_흑백':'');
   if(!downloadsP) downloadsP = (window.claude&&claude.use) ? claude.use('downloads').catch(()=>null) : Promise.resolve(null);
   const dl = await downloadsP;
   if(dl){
@@ -4220,7 +4251,9 @@ $('#btnPng').addEventListener('click',async()=>{
   $('#modalImg').src = URL.createObjectURL(blob); $('#modal').classList.add('on');
   autoSaveAfter('이미지를 만들었습니다');
 });
-$('#modalClose').addEventListener('click',()=>{ $('#modal').classList.remove('on'); $('#modalImg').hidden=false; $('#modalCode').hidden=true; $('#modalTitle').textContent='이미지를 길게 누르거나 오른쪽 클릭해 저장하세요'; });
+$('#modalClose').addEventListener('click',()=>{ $('#modal').classList.remove('on'); $('#modalImg').hidden=false; $('#modalCode').hidden=true; $('#modalTitle').innerHTML=SAVE_HELP; });
+const SAVE_HELP='<b>* 저장방법</b><ol><li>이미지를 길게 누른 상태에서 원하는 곳에 드래그하여 저장</li><li>오른쪽 마우스를 클릭해서 저장</li></ol>';
+$('#modalTitle').innerHTML=SAVE_HELP;
 
 /* ============ 보관함 (사용자별 저장) ============ */
 const store = {col:null, ready:null};
@@ -4278,6 +4311,7 @@ async function saveDesign(auto=false){
   return res;
 }
 $('#btnSave').addEventListener('click',()=>saveDesign());
+$('#bwMode').addEventListener('change',e=>{ state.bw=e.target.checked; renderAll(); toast(state.bw?'흑백 인쇄용으로 바꿨습니다. 미리보기와 내려받는 이미지가 흑백이 됩니다.':'컬러로 되돌렸습니다.'); });
 /* 내려받기가 끝나면 보관함에도 저장(같은 디자인은 덮어쓰기)하고 한 줄 알림으로 합친다 */
 async function autoSaveAfter(msg){ const r=await saveDesign(true); toast(r&&r.ok ? `${msg} · ${r.msg}` : `${msg}. ${r?r.msg:''}`, 4200); }
 

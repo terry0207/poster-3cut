@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>포스터 자판기 · 2분 시연 영상</title>
+<meta name="description" content="정보만 입력하면 3분 컷! 동서대학교 교수학습개발센터 홍보물 메이커 '포스터 자판기' 시연 영상">
+<meta property="og:type" content="video.other">
+<meta property="og:title" content="포스터 자판기 · 2분 시연 영상">
+<meta property="og:description" content="정보만 입력하면 3분 컷! 디자인을 몰라도 포스터가 완성돼요.">
+<meta property="og:image" content="https://terry0207.github.io/poster-3cut/demo/thumb.jpg">
+<meta property="og:video" content="https://terry0207.github.io/poster-3cut/demo/%ED%8F%AC%EC%8A%A4%ED%84%B0%EC%9E%90%ED%8C%90%EA%B8%B0_%EC%8B%9C%EC%97%B0%EC%98%81%EC%83%81.mp4">
+<style>
+  :root{--bg:#0f2547;--ink:#fff;--muted:#b8c4d8;--accent:#f2b134;--red:#ce0037;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.14)}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 50% -10%,#1d3e72 0%,var(--bg) 60%);color:var(--ink);
+       font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;line-height:1.5}
+  .wrap{max-width:1040px;margin:0 auto;padding:32px 20px 48px}
+  header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+  .logo{background:var(--red);color:#fff;font-weight:800;font-size:13px;border-radius:8px;padding:6px 8px;letter-spacing:.02em}
+  header b{font-size:18px}
+  header span{color:var(--muted);font-size:13px}
+  h1{font-size:clamp(26px,4.4vw,40px);line-height:1.25;margin:0 0 6px;letter-spacing:-.01em}
+  h1 em{font-style:normal;color:var(--accent)}
+  .lead{color:var(--muted);margin:0 0 22px;font-size:15px}
+  .player{border-radius:16px;overflow:hidden;background:#000;box-shadow:0 18px 50px rgba(0,0,0,.45);border:1px solid var(--line)}
+  video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 26px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:10px;font-weight:700;font-size:14px;text-decoration:none;color:#fff;border:1px solid var(--line);background:var(--card)}
+  .btn.main{background:linear-gradient(135deg,#ce0037 0%,#ff5a36 100%);border-color:transparent;box-shadow:0 6px 18px rgba(206,0,55,.35)}
+  .btn:hover{filter:brightness(1.08)}
+  h2{font-size:16px;margin:0 0 10px;color:var(--muted);font-weight:700}
+  ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+  li button{width:100%;text-align:left;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:#fff;font:inherit;font-size:14px;cursor:pointer}
+  li button:hover,li button.on{border-color:var(--accent);background:rgba(242,177,52,.12)}
+  li time{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:800;min-width:38px}
+  footer{margin-top:30px;color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><span class="logo">DSU</span><b>포스터 자판기</b><span>· 동서대학교 교수학습개발센터</span></header>
+  <h1>정보만 입력하면, <em>3분 컷!</em></h1>
+  <p class="lead">디자인을 몰라도 정보만 입력하면 홍보 포스터가 완성돼요. 2분 시연 영상으로 만드는 과정을 확인해 보세요.</p>
+
+  <div class="player">
+    <video id="v" controls playsinline preload="metadata" poster="thumb.jpg">
+      <source src="%ED%8F%AC%EC%8A%A4%ED%84%B0%EC%9E%90%ED%8C%90%EA%B8%B0_%EC%8B%9C%EC%97%B0%EC%98%81%EC%83%81.mp4" type="video/mp4">
+      이 브라우저에서는 영상을 재생할 수 없습니다. 아래 '영상 내려받기'를 눌러 주세요.
+    </video>
+  </div>
+
+  <div class="row">
+    <a class="btn main" href="../">포스터 자판기 바로 써 보기</a>
+    <a class="btn" href="%ED%8F%AC%EC%8A%A4%ED%84%B0%EC%9E%90%ED%8C%90%EA%B8%B0_%EC%8B%9C%EC%97%B0%EC%98%81%EC%83%81.mp4" download>영상 내려받기 (16MB)</a>
+  </div>
+
+  <h2>장면 바로가기</h2>
+  <ol id="ch">
+    <li><button data-t="0"><time>0:00</time>인트로</button></li>
+    <li><button data-t="15.7"><time>0:15</time>① 정보 입력</button></li>
+    <li><button data-t="30.4"><time>0:30</time>다일형 · 단계형</button></li>
+    <li><button data-t="42.2"><time>0:42</time>② 디자인 추천</button></li>
+    <li><button data-t="54.1"><time>0:54</time>주제 맞춤 그림</button></li>
+    <li><button data-t="66.5"><time>1:06</time>③ 배치 시안</button></li>
+    <li><button data-t="73.7"><time>1:13</time>④ 수정 · 저장</button></li>
+    <li><button data-t="81.5"><time>1:21</time>사용자화 (위치 조정)</button></li>
+    <li><button data-t="92.1"><time>1:32</time>제작 시간 · 내려받기</button></li>
+    <li><button data-t="100.9"><time>1:40</time>형식 바꾸기 · 카드뉴스</button></li>
+    <li><button data-t="108.5"><time>1:48</time>보관함에서 재사용</button></li>
+  </ol>
+
+  <footer>© 동서대학교 교수학습개발센터 · 포스터 자판기</footer>
+</div>
+<script>
+  const v = document.getElementById('v'), btns = [...document.querySelectorAll('#ch button')];
+  btns.forEach(b => b.addEventListener('click', () => { v.currentTime = +b.dataset.t; v.play(); v.scrollIntoView({behavior:'smooth', block:'center'}); }));
+  v.addEventListener('timeupdate', () => { let cur = 0; btns.forEach((b, i) => { if (v.currentTime >= +b.dataset.t) cur = i; }); btns.forEach((b, i) => b.classList.toggle('on', i === cur)); });
+</script>
+</body>
+</html>

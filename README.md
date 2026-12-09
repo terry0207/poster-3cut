@@ -5,6 +5,7 @@
 ## 구성
 
 - `index.html` — "포스터 자판기" 웹앱 (구 DSU 3분 컷 포스터) (단일 HTML 파일, 브라우저에서 바로 열기)
+- `demo/index.html` — 시연 영상 페이지 (GitHub Pages: https://terry0207.github.io/poster-3cut/demo/)
 - `demo/포스터자판기_시연영상.mp4` — 2분 시연 영상 (정보 입력 → 디자인 추천 → 배치 시안 → 수정·저장, 다일형·단계형, 형식 변경, 보관함)
 - `design/project/` — Claude Design에서 만든 앱 화면 시안
   - `Main` 홈 · `Input` 정보 입력(1/4) · `Recommend` 디자인 추천(2/4) · `Layout` 배치 시안(3/4) · `Edit` 다듬기(4/4) · `Library` 보관함

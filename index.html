@@ -552,7 +552,7 @@ function recSchedIds(i){
   const all=SCHED_LAYOUTS[schedOf(i)].map(l=>l.id);
   /* 본문 두 종류(캘린더·회차표 / 진행·목록)가 고루 섞이게: 기본 2종 + 변형 2종(각 본문에서 하나씩) */
   const h=hashStr((i.title||'')+'#S'), va=all.slice(2,6), vb=all.slice(6,10);
-  const ids=[all[0], all[1], va[h%va.length], vb[(h>>3)%vb.length]];
+  const ids=[all[0], all[1], va[h%va.length], vb[(h>>>3)%vb.length]].filter(Boolean);
   if(all.includes(state.layoutId) && !ids.includes(state.layoutId)) ids[3]=state.layoutId;
   return ids;
 }

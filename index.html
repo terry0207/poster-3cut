@@ -57,11 +57,18 @@ button,input,select,textarea{font:inherit;color:inherit}
 .dept{font-size:12px;color:var(--muted);padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .work{display:flex;flex-direction:column;min-width:0;min-height:0}
 .topbar{height:64px;flex:none;display:flex;align-items:center;gap:12px;padding:0 24px;background:var(--surface);border-bottom:1px solid var(--line)}
-.top-actions{margin-left:auto;display:flex;gap:8px}
+.top-actions{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;flex:none;padding:6px 8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px rgba(10,20,40,.08)}
+.top-actions[hidden]{display:none}
 .top-actions .btn{height:40px;border-radius:10px}
 .sizesel{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:600}
 .sizesel select{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:0 8px;font-size:13px;color:var(--ink)}
 .btn.dark{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+/* 눈에 띄는 버튼: 보관함에 저장(빨강→주황), 사용자화(보라→파랑) */
+.btn.grad{background:linear-gradient(135deg,#ce0037 0%,#ff5a36 100%);border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(206,0,55,.32)}
+.btn.grad:hover{filter:brightness(1.06)}
+#btnCustom{background:linear-gradient(135deg,#5b4bff 0%,#2f8bff 100%);border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(70,90,255,.3)}
+#btnCustom:hover{filter:brightness(1.06)}
+#btnCustom[aria-pressed="true"]{background:linear-gradient(135deg,#2f1fd6 0%,#1063d6 100%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 4px 14px rgba(70,90,255,.3)}
 .main{flex:1;display:grid;grid-template-columns:minmax(380px,520px) minmax(0,1fr);min-height:0}
 .panel{background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .steps{display:flex;align-items:center;gap:4px;overflow-x:auto;min-width:0}
@@ -214,7 +221,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .item .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .empty{color:var(--muted);font-size:13px;border:1px dashed var(--line);border-radius:10px;padding:20px;text-align:center}
 .stage{position:relative;background:var(--stage);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;min-height:0;min-width:0}
-.stage canvas{max-width:100%;max-height:calc(100% - 40px);width:auto;height:auto;box-shadow:0 10px 30px rgba(10,20,40,.18);border-radius:4px;background:#fff}
+.stage canvas{max-width:100%;max-height:calc(100% - 110px);width:auto;height:auto;box-shadow:0 10px 30px rgba(10,20,40,.18);border-radius:4px;background:#fff}
 .stage .cap{color:var(--muted);font-size:12.5px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:9}
 .toast.on{opacity:1}
@@ -279,11 +286,6 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <button data-step="3"><span class="n">3</span>배치 시안</button>
         <button data-step="4"><span class="n">4</span>수정·저장</button>
       </nav>
-      <div class="top-actions" id="topActions">
-        <label class="sizesel"><span>크기</span><select id="exportSize" aria-label="내려받기 크기"></select></label>
-        <button class="btn" id="btnPng" title="Ctrl+E">이미지 내려받기</button>
-        <button class="btn dark" id="btnSave" title="Ctrl+S">보관함에 저장</button>
-      </div>
     </div>
   <div class="main">
     <section class="panel">
@@ -443,6 +445,11 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       </div>
     </section>
     <section class="stage" aria-label="미리보기">
+      <div class="top-actions" id="topActions">
+        <label class="sizesel"><span>크기</span><select id="exportSize" aria-label="내려받기 크기"></select></label>
+        <button class="btn" id="btnPng" title="Ctrl+E">이미지 내려받기</button>
+        <button class="btn grad" id="btnSave" title="Ctrl+S">보관함에 저장</button>
+      </div>
       <canvas id="preview" width="1080" height="1528" aria-label="홍보물 미리보기"></canvas>
       <canvas id="overlay" aria-hidden="true"></canvas>
       <div class="cap"><span id="capTheme"></span><span id="capLayout"></span><span id="capSize"></span><span id="capArt"></span></div>
@@ -753,7 +760,7 @@ function sessData(i){
   return (i.sessions||[]).filter(x=>x && (x.date||x.period||(x.title||'').trim())).map(x=>{
     const kd=sessKind(x), dt=(kd==='cal'&&x.date)?new Date(x.date+'T00:00:00'):null, ok=dt&&!isNaN(dt), pt=splitPeriod(x);
     const per=kd!=='list'?'':(x.pStart?rangeText(new Date(x.pStart+'T00:00:00'),x.pEnd?new Date(x.pEnd+'T00:00:00'):null):fmtLead(pt.period,yr));
-    return {dt:ok?dt:null, dateText:ok?mdw(dt):'', period:per, time:pt.time, title:(x.title||'').trim(), who:(x.who||'').trim(), note:(x.note||'').trim(), group:(x.group||'').trim()};
+    return {dt:ok?dt:null, dateText:ok?mdw(dt):'', period:per, time:pt.time, title:(OLD_TITLE.test((x.title||'').trim())?'':(x.title||'').trim())||'주제 미정', who:(x.who||'').trim(), note:(x.note||'').trim(), group:(x.group||'').trim()};
   }).sort((a,b)=>(a.dt?a.dt.getTime():9e15)-(b.dt?b.dt.getTime():9e15));
 }
 /* 날짜 강조형용: 시작일을 크게 쓸 숫자·요일·시간으로 */
@@ -2370,7 +2377,7 @@ function photoBlockRaw(L,x,y,w,h){
 
 
 /* ---- 사용자화: 요소 래퍼 (위치 이동값 적용 + 미리보기 상자 기록) ---- */
-const ELS = {sched:'일정표',tag:'분류 태그',date:'날짜',headline:'메인 문구',sub:'보조 문구',benefits:'혜택',bullets:'핵심 항목',art:'그림·사진',info:'안내',qr:'QR코드',footer:'로고·부서'};
+const ELS = {cal:'달력',sched:'일정표',tag:'분류 태그',date:'날짜',headline:'메인 문구',sub:'보조 문구',benefits:'혜택',bullets:'핵심 항목',art:'그림·사진',info:'안내',qr:'QR코드',footer:'로고·부서'};
 function tag(L,x,y,align,fill,color){
   const {ctx,d}=L; const items=[d.category,d.mode].filter(Boolean); if(!items.length) return 0;
   const s=28*L.fs, h=s+24; setFont(ctx,s,BODY,700); const total=items.reduce((a,t)=>a+ctx.measureText(t).width+44,0)+12*(items.length-1);
@@ -2820,12 +2827,12 @@ const LAYOUT_FN = {
     const cwid=cw*0.54, sx=P+cwid+34, sw=cw-cwid-34, minSz=17*L.fs;
     const tryPick=(y0,av,ms)=>{ for(const f of [0.52,0.46,0.4,0.35,0.3,0.26]){
         const ch=cal(L,P,y0,cwid,av*f,{draw:false,minCell:21}); if(!ch) continue;
-        const tH=sessTable(L,P,0,cw,av-ch-26,{draw:false,minSz:ms,compact:true}); if(tH) return {f,ch,tH,ms}; } return null; };
+        const tH=sessTable(L,P,0,cw,av-ch-18,{draw:false,minSz:ms,compact:true}); if(tH) return {f,ch,tH,ms}; } return null; };
     let hr=isP?0.4:0.42, pick=null;
-    if(isP && d.sessions.length){ for(const r of [0.4,0.34,0.28,0.22,0.18]){ const y0=schedHead(L,P,P,cw,(rowY-P)*r,{dry:true})+30; pick=tryPick(y0,rowY-36-y0,minSz); if(pick){ hr=r; break; } }
-      if(!pick){ const r=0.22, y0=schedHead(L,P,P,cw,(rowY-P)*r,{dry:true})+30; pick=tryPick(y0,rowY-36-y0,15*L.fs); if(pick) hr=r; } }
-    let y=schedHead(L,P,P,cw,(rowY-P)*hr)+(isP?30:22);
-    const avail=rowY-(isP?36:26)-y;
+    if(isP && d.sessions.length){ for(const r of [0.46,0.4,0.34,0.28,0.22,0.18]){ const y0=schedHead(L,P,P,cw,(rowY-P)*r,{dry:true})+22; pick=tryPick(y0,rowY-22-y0,minSz); if(pick){ hr=r; break; } }
+      if(!pick){ const r=0.22, y0=schedHead(L,P,P,cw,(rowY-P)*r,{dry:true})+22; pick=tryPick(y0,rowY-22-y0,15*L.fs); if(pick) hr=r; } }
+    let y=schedHead(L,P,P,cw,(rowY-P)*hr)+(isP?22:18);
+    const avail=rowY-(isP?22:18)-y;
     if(!d.sessions.length){ schedEmpty(L,P,y,cw,avail,'1단계에서 회차 일정을 입력하세요'); infoBox(L,P,cw,rowY,m,ip); return; }
     if(isP){
       /* 혜택은 제목 아래(위쪽)에 두고, 달력 옆에는 핵심 항목만 */
@@ -2836,10 +2843,10 @@ const LAYOUT_FN = {
         if(d.bullets.length && y+pick.ch-yy>=60){
           /* 주요 내용: 달력과 같은 높이의 테두리 상자 안, 세로 가운데 */
           const bxH=y+pick.ch-yy, pd=24, iw=sw-pd*2, ih=bxH-pd*2;
-          boxPanel(L,sx,yy,sw,bxH);
-          const bh=bullets(L,sx+pd,0,iw,ih,{size:24,draw:false}); bullets(L,sx+pd,yy+pd+Math.max(0,(ih-bh)/2),iw,ih,{size:24,color:t.fg,mark:t.accent,draw:true}); }
+          const bh=bullets(L,sx+pd,0,iw,ih,{size:24,draw:false});
+          withEl(ctx,'bullets',{x:sx,y:yy,w:sw,h:bxH},()=>{ boxPanel(L,sx,yy,sw,bxH); bulletsRaw(L,sx+pd,yy+pd+Math.max(0,(ih-bh)/2),iw,ih,{size:24,color:t.fg,mark:t.accent,draw:true}); }); }
         else if((L.photo||d.art) && y+pick.ch-yy>=120){ const sa=Math.min(sw,y+pick.ch-yy), ay=yy+(y+pick.ch-yy-sa)/2; if(L.photo) photoBlock(L,sx+(sw-sa)/2,ay,sa,sa); else drawArt(ctx,d.art,sx+(sw-sa)/2,ay,sa,artPal(t,false)); }
-        sessTable(L,P,y+pick.ch+26,cw,avail-pick.ch-26,{draw:true,minSz:pick.ms,compact:true});
+        sessTable(L,P,y+pick.ch+18,cw,avail-pick.ch-18,{draw:true,minSz:pick.ms,compact:true});
       } else {
         const ch=cal(L,P,y,cwid,avail,{draw:false});
         if(!ch){ const tH=sessTable(L,P,0,cw,avail,{draw:false}); if(tH) sessTable(L,P,y,cw,avail,{draw:true}); }
@@ -2870,11 +2877,11 @@ const LAYOUT_FN = {
     const cw=W-2*P, bottom=footer(L,'left',t.fg,t.dark,t.logo);
     const {m,rowY,ip}=schedInfo(L,cw,bottom);
     let y=schedHead(L,P,P,cw,(rowY-P)*(isP?0.4:0.42))+(isP?34:22);
-    const avail=rowY-(isP?36:26)-y;
+    const avail=rowY-(isP?22:18)-y;
     if(!d.sessions.length){ schedEmpty(L,P,y,cw,avail,'1단계에서 회차 일정을 입력하세요'); infoBox(L,P,cw,rowY,m,ip); return; }
     const tH=sessTable(L,P,0,cw,avail,{draw:false,size:isP?30:24});
     if(tH){ sessTable(L,P,y,cw,avail,{draw:true,size:isP?30:24}); y+=tH+28; }
-    schedRest(L,P,y,cw,rowY-(isP?36:26)-y);
+    schedRest(L,P,y,cw,rowY-(isP?22:18)-y);
     infoBox(L,P,cw,rowY,m,ip);
   },
   /* 단계 진행형: 가로 단계 + 아래 핵심 항목·그림 */
@@ -2883,11 +2890,11 @@ const LAYOUT_FN = {
     const cw=W-2*P, bottom=footer(L,'left',t.fg,t.dark,t.logo);
     const {m,rowY,ip}=schedInfo(L,cw,bottom);
     let y=schedHead(L,P,P,cw,(rowY-P)*(isP?0.4:0.42))+(isP?40:24);
-    const avail=rowY-(isP?36:26)-y;
+    const avail=rowY-(isP?22:18)-y;
     if(!d.steps.length){ schedEmpty(L,P,y,cw,avail,'1단계에서 진행 단계를 입력하세요'); infoBox(L,P,cw,rowY,m,ip); return; }
     const fh=flowRow(L,P,y,cw,avail*(isP?0.42:0.62),{draw:true}); y+=fh+(isP?40:24);
     ctx.save(); ctx.globalAlpha=0.2; ctx.fillStyle=t.fg; ctx.fillRect(P,y-(isP?20:12),cw,2); ctx.restore();
-    schedRest(L,P,y,cw,rowY-(isP?36:26)-y);
+    schedRest(L,P,y,cw,rowY-(isP?22:18)-y);
     infoBox(L,P,cw,rowY,m,ip);
   },
   /* 단계 목록형: 세로 단계 목록 + 오른쪽 그림 */
@@ -2896,13 +2903,13 @@ const LAYOUT_FN = {
     const cw=W-2*P, bottom=footer(L,'left',t.fg,t.dark,t.logo);
     const {m,rowY,ip}=schedInfo(L,cw,bottom);
     let y=schedHead(L,P,P,cw,(rowY-P)*(isP?0.4:0.42))+(isP?40:24);
-    const avail=rowY-(isP?36:26)-y;
+    const avail=rowY-(isP?22:18)-y;
     if(!d.steps.length){ schedEmpty(L,P,y,cw,avail,'1단계에서 진행 단계를 입력하세요'); infoBox(L,P,cw,rowY,m,ip); return; }
     const sa=(L.photo||d.art) && !isP ? Math.min(avail,cw*0.3,300) : 0;
     const lw=cw-(sa?sa+40:0), lh=flowList(L,P,0,lw,isP?avail*0.6:avail,{draw:false});
     flowList(L,P,y+(isP?0:(avail-lh)/2),lw,isP?avail*0.6:avail,{draw:true});
     if(sa){ if(L.photo) photoBlock(L,P+cw-sa,y+(avail-sa)/2,sa,sa); else drawArt(ctx,d.art,P+cw-sa,y+(avail-sa)/2,sa,artPal(t,false)); }
-    if(isP){ y+=lh+40; ctx.save(); ctx.globalAlpha=0.2; ctx.fillStyle=t.fg; ctx.fillRect(P,y-20,cw,2); ctx.restore(); schedRest(L,P,y,cw,rowY-36-y); }
+    if(isP){ y+=lh+40; ctx.save(); ctx.globalAlpha=0.2; ctx.fillStyle=t.fg; ctx.fillRect(P,y-20,cw,2); ctx.restore(); schedRest(L,P,y,cw,rowY-22-y); }
     infoBox(L,P,cw,rowY,m,ip);
   },
   timeline(L){
@@ -2956,7 +2963,7 @@ function infoD(L,x,w,rowY,m,fg){ const t=L.t; fg=fg||t.fg; info(L,x,rowY+(m.rowH
 function boxPanel(L,x,y,w,h){ const {ctx,t}=L; ctx.fillStyle=t.panel; rr(ctx,x,y,w,h,22); ctx.fill();
   ctx.save(); ctx.strokeStyle=t.accent; ctx.globalAlpha=0.75; ctx.lineWidth=2.5; rr(ctx,x+1.25,y+1.25,w-2.5,h-2.5,21); ctx.stroke(); ctx.restore(); }
 /* 신청·운영·장소·대상 + QR을 테두리 상자 안에. rowY는 상자 윗변 */
-function schedInfo(L,cw,bottom){ const ip=L.isP?26:24, m=infoM(L,cw-ip*2-(L.isP?0:24),L.isP?170:124,L.isP?27:22); return {m,ip,rowY:bottom-m.rowH-ip*2-(L.isP?10:6)}; }
+function schedInfo(L,cw,bottom){ const ip=L.isP?20:20, m=infoM(L,cw-ip*2-(L.isP?0:24),L.isP?146:118,L.isP?26:22); return {m,ip,rowY:bottom-m.rowH-ip*2-(L.isP?4:4)}; }
 function infoBox(L,x,w,rowY,m,ip){ boxPanel(L,x,rowY,w,m.rowH+ip*2); const sh=L.isP?0:12; infoD(L,x+ip,w-ip*2-sh*2,rowY+ip,m); }  /* 가로형은 QR 아래 글자가 QR보다 넓어 안쪽으로 조금 더 */
 /* 위쪽 머리(태그·3단 제목·보조 문구·혜택)를 maxH 안에 맞춰 그리고, 다음 y를 돌려준다 */
 function schedHead(L,x,y,w,maxH,opt){
@@ -3019,7 +3026,7 @@ function calRaw(L,x,y,w,h,o){
   }
   return H2;
 }
-function cal(L,x,y,w,h,o){ if(!o.draw) return calRaw(L,x,y,w,h,o); const hh=calRaw(L,x,y,w,h,{...o,draw:false}); return hh?withEl(L.ctx,'sched',{x,y,w,h:hh},()=>calRaw(L,x,y,w,h,o)):0; }
+function cal(L,x,y,w,h,o){ if(!o.draw) return calRaw(L,x,y,w,h,o); const hh=calRaw(L,x,y,w,h,{...o,draw:false}); return hh?withEl(L.ctx,'cal',{x,y,w,h:hh},()=>calRaw(L,x,y,w,h,o)):0; }
 /* 달력 옆 회차 목록: 날짜 알약 + 주제 + 시간·강사 */
 function calSideRaw(L,x,y,w,h,o){
   const {ctx,d,t}=L, ss=d.sessions; if(!ss.length) return 0;
@@ -3495,11 +3502,14 @@ const SCHED_HINT={single:'당일형 — 하루 열리는 행사',
   steps:'단계형 — 모집→선정→활동 순서도'};
 const DEL_SVG='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 function isoDate(x){ return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`; }
+/* 회차 주제 칸 예시(placeholder). 쓰기 시작하면 사라진다 */
+const TITLE_EX=['생성형 AI 활용 수업 설계','학습자 참여형 토론 수업','플립러닝 콘텐츠 제작','과정중심 평가와 피드백','수업 컨설팅 사례 나눔','프로젝트 기반 수업 운영','에듀테크 도구 실습','우수 수업 사례 공유'];
+const OLD_TITLE=/^\d+회차 주제를 입력하세요$/;
 function sampleSessions(){
   let base=state.info.date?new Date(state.info.date+'T00:00:00'):new Date(); if(isNaN(base)) base=new Date();
   const at=k=>{ const x=new Date(base); x.setDate(x.getDate()+7*k); return isoDate(x); };
   const tt=(state.info.timeStart&&state.info.timeEnd)?`${state.info.timeStart}-${state.info.timeEnd}`:'13:00-15:00';
-  return [1,2,3].map(n=>({date:at(n-1),time:tt,title:`${n}회차 주제를 입력하세요`,who:'',note:''}));
+  return [1,2,3].map(n=>({date:at(n-1),time:tt,title:'',who:'',note:''}));
 }
 function sampleSteps(){ return [{label:'신청 접수',when:'9/23-9/29'},{label:'선발 발표',when:'9/30'},{label:'오리엔테이션',when:'10/15'},{label:'활동 기간',when:'10월-12월'},{label:'수료·시상',when:'12월 중'}]; }
 function schedChanged(){ fixLayoutForSched(); if(state.step===3) buildLayoutCards(); schedule(); }
@@ -3597,7 +3607,8 @@ function renderSessRows(){
     const up=k=>v=>{ s[k]=v; schedule(); };
     const gap=()=>document.createElement('span');
     const group=mkIn(s.group,'구분 (선택) 예: 대면 특강 · 온라인 콘텐츠',`${i+1}회차 구분`,'',up('group')); group.className='span2'; group.setAttribute('list','sessGroupList');
-    const title=mkIn(s.title,'주제',`${i+1}회차 주제`,'',up('title')); title.className='span2';
+    if(OLD_TITLE.test(s.title||'')) s.title='';
+    const title=mkIn(s.title,`주제 예: ${TITLE_EX[i%TITLE_EX.length]}`,`${i+1}회차 주제`,'',up('title')); title.className='span2';
     /* 캘린더용: 날짜 하나를 골라 달력에 표시. 회차용: 기간(또는 날짜 글자)을 적고 달력에는 표시하지 않음. 시간은 늘 따로 */
     { const sp0=splitPeriod(s); if(!s.period && sp0.period && !s.date){ s.period=sp0.period; s.time=sp0.time; } }
     s.kind=sessKind(s);

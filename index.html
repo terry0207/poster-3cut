@@ -740,6 +740,20 @@ const BG_LIB=[
   {id:'p_campdock',name:'호숫가 캠프',tone:'light',kind:'photo',cats:['캠프','비교과']},
   {id:'p_campdawn',name:'새벽 캠프',tone:'light',kind:'photo',cats:['캠프']},
   {id:'p_terrace',name:'잔디 계단 캠퍼스',tone:'light',kind:'photo',cats:['학생 모집','대학 행사','행정 안내']},
+  {id:'s_gate',name:'정문 조형물',tone:'light',kind:'photo',grp:'school',cats:['학생 모집','대학 행사','행정 안내']},
+  {id:'s_blossomwalk',name:'벚꽃길 산책',tone:'light',kind:'photo',grp:'school',cats:['비교과','대학 행사','학생 모집']},
+  {id:'s_blossomview2',name:'벚꽃길 전망',tone:'light',kind:'photo',grp:'school',cats:['학생 모집','행정 안내']},
+  {id:'s_minseoklib',name:'민석도서관',tone:'light',kind:'photo',grp:'school',cats:['학술행사','행정 안내']},
+  {id:'s_libfront',name:'도서관 전경',tone:'light',kind:'photo',grp:'school',cats:['학술행사','행정 안내']},
+  {id:'s_blossompath',name:'벚꽃 산책로',tone:'light',kind:'photo',grp:'school',cats:['비교과','대학 행사']},
+  {id:'s_lawnlaptop',name:'잔디밭 팀 과제',tone:'light',kind:'photo',grp:'school',cats:['워크숍','비교과','취업·진로']},
+  {id:'s_designlawn',name:'디자인대학 잔디밭',tone:'light',kind:'photo',grp:'school',cats:['학생 모집','비교과']},
+  {id:'s_lawnsmile',name:'잔디밭 웃음',tone:'light',kind:'photo',grp:'school',cats:['비교과','학생 모집','캠프']},
+  {id:'s_newsroom',name:'방송 뉴스룸',tone:'light',kind:'photo',grp:'school',cats:['워크숍','취업·진로','견학']},
+  {id:'s_tvstudio',name:'방송 스튜디오',tone:'dark',kind:'photo',grp:'school',cats:['워크숍','취업·진로','특강']},
+  {id:'s_aerial',name:'캠퍼스 전경',tone:'light',kind:'photo',grp:'school',cats:['학생 모집','대학 행사','행정 안내']},
+  {id:'s_fieldtower',name:'운동장과 본관',tone:'light',kind:'photo',grp:'school',cats:['대학 행사','학생 모집']},
+  {id:'s_fieldblossom',name:'벚꽃 운동장',tone:'light',kind:'photo',grp:'school',cats:['대학 행사','캠프','비교과']},
   {id:'tech',name:'네온 테크',tone:'dark',grp:'tech',cats:["학생 모집", "취업·진로", "특강", "워크숍"]},
   {id:'waves',name:'디지털 물결',tone:'dark',grp:'tech',cats:["특강", "워크숍", "학술행사"]},
   {id:'hexgrid',name:'헥사 그리드',tone:'dark',grp:'tech',cats:["학생 모집", "특강", "워크숍"]},
@@ -4423,7 +4437,7 @@ function bgRecIds(items,cat,n=3){
 function buildBgLib(){
   const box=$('#bgLib'); if(!box) return; box.textContent='';
   const cat=state.info.category||'', cur=state.bgImg||'none';
-  const groups=[{key:'photo',name:'실사 사진',items:BG_LIB.filter(b=>b.kind==='photo')},...[['tech','3D 테크'],['light','3D 빛·우주'],['pastel','3D 파스텔']].map(([k,n])=>({key:k,name:n,items:BG_LIB.filter(b=>b.grp===k)}))];
+  const groups=[{key:'school',name:'학교 사진',items:BG_LIB.filter(b=>b.grp==='school')},{key:'photo',name:'실사 사진',items:BG_LIB.filter(b=>b.kind==='photo'&&b.grp!=='school')},...[['tech','3D 테크'],['light','3D 빛·우주'],['pastel','3D 파스텔']].map(([k,n])=>({key:k,name:n,items:BG_LIB.filter(b=>b.grp===k)}))];
   const tabs=document.createElement('div'); tabs.className='bgtabs'; box.appendChild(tabs);
   const none=document.createElement('button'); none.type='button'; none.textContent='없음'; none.className=cur==='none'?'on':''; none.setAttribute('aria-pressed',String(cur==='none'));
   none.addEventListener('click',()=>{ state.bgImg='none'; bgOpen=null; buildBgLib(); renderAll(); }); tabs.appendChild(none);

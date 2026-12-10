@@ -366,7 +366,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
             <div class="chips" id="targetChips"></div>
             <div class="benefit-sub" id="targetEtcRow" hidden><input id="f-targetEtc" maxlength="30" placeholder="예: 지역 주민, 고교생, 협약기관 재직자" style="border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 10px"></div>
           </div>
-          <div class="field"><label id="lbl-content">주요 내용 <span class="hint">- 한 칸이 한 항목이에요. Enter 를 누르면 같은 칸에서 한 줄 아래로(두 줄까지) · 포스터에 핵심 항목으로 들어갑니다.</span></label>
+          <div class="field"><label id="lbl-content">주요 내용 <span class="hint">- 한 칸이 한 항목이에요. Enter 한 번이면 같은 칸 둘째 줄, 한 번 더 누르면 다음 항목으로 · 포스터에 핵심 항목으로 들어갑니다.</span></label>
             <div class="lines" id="contentList" role="group" aria-labelledby="lbl-content"></div>
             <button type="button" class="btn sm addlogo" id="contentAdd">+ 줄 추가</button>
           </div>
@@ -436,7 +436,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           </div>
           <div class="field"><label for="e-kicker">머리말(선택) <span class="hint">- 비워두면 포스터에서 빠집니다</span></label><div class="inx"><input id="e-kicker" maxlength="40" placeholder="예: 2026학년도" data-title3="kicker"><button type="button" class="del" data-clear3="kicker" aria-label="머리말 지우기" title="머리말 지우기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div><div class="field"><label for="e-headline">주제목 <span class="hint">메인 문구</span></label><input id="e-headline" maxlength="40"></div><div class="field"><label for="e-subtitle">소제목(선택) <span class="hint">- 비워두면 포스터에서 빠집니다</span></label><div class="inx"><input id="e-subtitle" maxlength="40" placeholder="예: (Edu-Kit/Edu-Master 교수법 특강)" data-title3="subtitle"><button type="button" class="del" data-clear3="subtitle" aria-label="소제목 지우기" title="소제목 지우기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
           <div class="field"><label for="e-sub">보조 문구</label><input id="e-sub" maxlength="80"></div>
-          <div class="field"><label id="lbl-bullets">핵심 항목 <span class="hint">한 칸이 한 항목 · Enter 로 두 줄까지</span></label>
+          <div class="field"><label id="lbl-bullets">핵심 항목 <span class="hint">한 칸이 한 항목 · Enter 한 번 둘째 줄, 한 번 더 다음 항목</span></label>
             <div class="lines" id="bulletList" role="group" aria-labelledby="lbl-bullets"></div>
             <button type="button" class="btn sm addlogo" id="bulletAdd">+ 줄 추가</button>
           </div>
@@ -3816,7 +3816,7 @@ function makeLineList({box,addBtn,label,placeholders,min,max,maxLength,onChange}
       const row=document.createElement('div'); row.className='line-row';
       const n=document.createElement('span'); n.className='num'; n.textContent=i+1; n.setAttribute('aria-hidden','true');
       /* 한 칸 = 한 항목. Enter 는 같은 칸 안에서 한 줄 아래로 (두 줄까지). 다음 항목은 그 칸을 눌러서 */
-      const inp=document.createElement('textarea'); inp.rows=1; inp.value=v; inp.maxLength=maxLength+2; inp.setAttribute('aria-label',`${label} ${i+1}번 (Enter로 두 줄까지)`);
+      const inp=document.createElement('textarea'); inp.rows=1; inp.value=v; inp.maxLength=maxLength+2; inp.setAttribute('aria-label',`${label} ${i+1}번 (Enter 한 번: 둘째 줄, 한 번 더: 다음 항목)`);
       inp.placeholder = placeholders[i] || '내용을 입력하세요';
       /* 내용만큼 높이 (field-sizing 을 못 쓰는 브라우저만 직접 맞춤, 숨은 화면에서는 건너뜀) */
       const fit=()=>{ if(CSS.supports && CSS.supports('field-sizing','content')) return; if(!inp.offsetParent) return; inp.style.height='auto'; inp.style.height=inp.scrollHeight+2+'px'; };
@@ -3827,7 +3827,15 @@ function makeLineList({box,addBtn,label,placeholders,min,max,maxLength,onChange}
       });
       inp.addEventListener('keydown',e=>{
         if(e.isComposing) return;
-        if(e.key==='Enter' && inp.value.includes('\n')) e.preventDefault();   // 이미 두 줄이면 더 내려가지 않음
+        if(e.key==='Enter'){
+          /* 첫 줄을 쓰고 Enter → 같은 칸 두 번째 줄. 두 번째 줄에서 Enter(비었든 썼든) → 다음 항목으로 */
+          if(inp.value.trim() && !inp.value.includes('\n')) return;
+          e.preventDefault();
+          const v=inp.value.replace(/\n\s*$/,''); if(v!==inp.value){ inp.value=v; rows[i]=v; emit(); }
+          const nx=box.querySelectorAll('textarea')[i+1];
+          if(nx){ nx.focus(); nx.setSelectionRange(nx.value.length,nx.value.length); }
+          else if(rows.length<max){ rows.push(''); render(rows.length-1); }
+        }
         else if(e.key==='Backspace' && !inp.value && rows.length>1){ e.preventDefault(); del(i,true); }
       });
       requestAnimationFrame(fit);

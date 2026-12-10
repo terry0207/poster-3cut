@@ -2653,6 +2653,8 @@ function drawFit(ctx,f,x,y,align,color){
   return withEl(ctx,(CUR.d && f.text===CUR.d.headline)?'headline':'sub',{x:bx,y,w,h:f.h},()=>drawFitRaw(ctx,f,x,y,align,color));
 }
 function benefits(L,x,y,w,align,o){ if(!o.draw) return benefitsRaw(L,x,y,w,align,o); const h=benefitsRaw(L,x,y,w,align,{...o,draw:false}); return withEl(L.ctx,'benefits',{x,y,w,h},()=>benefitsRaw(L,x,y,w,align,o)); }
+/* 오른쪽 그림(세로 가운데)과 핵심 항목 묶음의 가운데를 맞춘다 */
+function bulletsMid(L,x,y,w,mid,o){ const bh=bullets(L,x,0,w,mid,{...o,draw:false}); return bullets(L,x,y+Math.max(0,(mid-bh)/2),w,mid,o); }
 function bullets(L,x,y,w,maxH,o){ if(!o.draw) return bulletsRaw(L,x,y,w,maxH,o); const h=bulletsRaw(L,x,y,w,maxH,{...o,draw:false}); return withEl(L.ctx,'bullets',{x,y,w,h},()=>bulletsRaw(L,x,y,w,maxH,o)); }
 function info(L,x,y,w,o){ if(!o.draw) return infoRaw(L,x,y,w,o); const h=infoRaw(L,x,y,w,{...o,draw:false}); return withEl(L.ctx,'info',{x,y,w,h},()=>infoRaw(L,x,y,w,o)); }
 function infoCenter(L,cx,y,w,o){ if(!o.draw) return infoCenterRaw(L,cx,y,w,o); const h=infoCenterRaw(L,cx,y,w,{...o,draw:false}); return withEl(L.ctx,'info',{x:cx-w/2,y,w,h},()=>infoCenterRaw(L,cx,y,w,o)); }
@@ -2702,7 +2704,7 @@ const LAYOUT_FN = {
     const sa = sideArtSize(L,mid,cw);
     if(sa){
       if(L.photo) photoBlock(L,P+cw-sa,y+(mid-sa)/2,sa,sa); else drawArt(ctx,d.art,P+cw-sa,y+(mid-sa)/2,sa,artPal(t,false));
-      if(d.bullets.length) bullets(L,P,y+Math.max(0,(mid-sa)/2),cw-sa-28,mid,{size:34,color:t.fg,mark:t.accent,draw:true});
+      if(d.bullets.length) bulletsMid(L,P,y,cw-sa-28,mid,{size:34,color:t.fg,mark:t.accent,draw:true});
     } else {
       if(d.bullets.length && mid>(isP?120:40)){ const bh2=bullets(L,P,y,cw,L.photo?Math.max(Math.min(mid*0.4,260),Math.min(mid,isP?140:80)):mid,{size:isP?34:27,color:t.fg,mark:t.accent,draw:true}); y+=bh2+36; mid=by-36-y; }
       if(L.photo && mid>150) photoBlock(L,P,y,cw,mid);
@@ -2766,7 +2768,7 @@ const LAYOUT_FN = {
     const sa = sideArtSize(L,mid,tw);
     if(sa){
       if(L.photo) photoBlock(L,W-P-sa,y+(mid-sa)/2,sa,sa); else drawArt(ctx,d.art,W-P-sa,y+(mid-sa)/2,sa,artPal(t,false));
-      if(d.bullets.length) bullets(L,tx,y+Math.max(0,(mid-sa)/2),tw-sa-28,mid,{size:isP?33:29,color:t.fg,mark:t.accent,draw:true});
+      if(d.bullets.length) bulletsMid(L,tx,y,tw-sa-28,mid,{size:isP?33:29,color:t.fg,mark:t.accent,draw:true});
     } else {
       if(d.bullets.length && mid>(isP?100:50)){ const b=bullets(L,tx,y,tw,L.photo?Math.min(mid*0.45,300):mid,{size:isP?33:29,color:t.fg,mark:t.accent,draw:true}); y+=b+34; mid=by-70-y; }
       if(L.photo && mid>150) photoBlock(L,tx,y,tw,mid);
@@ -2977,7 +2979,7 @@ const LAYOUT_FN = {
     const mid=stubY-28-y;
     const sa=(isP && (L.photo||d.art) && mid>=160) ? Math.min(mid,iw*0.4,320) : 0;
     if(sa){ if(L.photo) photoBlock(L,x+iw-sa,y+(mid-sa)/2,sa,sa); else drawArt(ctx,d.art,x+iw-sa,y+(mid-sa)/2,sa,artPal(t,false)); }
-    if(d.bullets.length && mid>30) bullets(L,x,y+(sa?Math.max(0,(mid-sa)/2):0),iw-(sa?sa+24:0),mid,{size:isP?30:24,color:t.fg,mark:t.accent,draw:true});
+    if(d.bullets.length && mid>30) (sa?bulletsMid:bullets)(L,x,y,iw-(sa?sa+24:0),mid,{size:isP?30:24,color:t.fg,mark:t.accent,draw:true});
     const sy=stubY+pad, sh=stubH-pad*2;
     info(L,x,sy+(sh-ih)/2,infoW,{size:isP?28:23,draw:true,label:t.accent===t.fg?t.fg:t.accent,color:t.fg});
     if(qr) qrBlock(L,x+iw-qr,sy+(sh-qh)/2,qr,'#111111','#ffffff',t.fg);
@@ -3086,7 +3088,7 @@ const LAYOUT_FN = {
     const mid=rowY-36-y;
     const sa=sideArtSize(L,mid,cw);
     if(sa){ if(L.photo) photoBlock(L,P+cw-sa,y+(mid-sa)/2,sa,sa); else drawArt(ctx,d.art,P+cw-sa,y+(mid-sa)/2,sa,artPal(t,false)); }
-    if(d.bullets.length && mid>30) bullets(L,P,y+(sa?Math.max(0,(mid-sa)/2):0),cw-(sa?sa+28:0),mid,{size:isP?31:25,color:t.fg,mark:t.accent,draw:true});
+    if(d.bullets.length && mid>30) (sa?bulletsMid:bullets)(L,P,y,cw-(sa?sa+28:0),mid,{size:isP?31:25,color:t.fg,mark:t.accent,draw:true});
     infoD(L,P,cw,rowY,m);
   },
   /* 타임라인형: 핵심 항목을 번호 붙은 세로 흐름으로 */
@@ -3201,7 +3203,7 @@ const LAYOUT_FN = {
     const mid=rowY-40-y;
     const sa=((L.photo||d.art) && mid>=200) ? Math.min(mid,cw*(isP?0.4:0.34),isP?440:340) : 0;
     if(sa){ if(L.photo) photoBlock(L,P+cw-sa,y+(mid-sa)/2,sa,sa); else drawArt(ctx,d.art,P+cw-sa,y+(mid-sa)/2,sa,artPal(t,false)); }
-    if(d.bullets.length && mid>30){ const o={size:isP?32:26,color:t.fg,mark:t.accent,markFg:t.accentFg,draw:true}; const th=timeList(L,P,0,cw-(sa?sa+30:0),mid,{...o,draw:false}); timeList(L,P,y+Math.max(0,(mid-th)/2)*0.5,cw-(sa?sa+30:0),mid,o); }
+    if(d.bullets.length && mid>30){ const o={size:isP?32:26,color:t.fg,mark:t.accent,markFg:t.accentFg,draw:true}; const th=timeList(L,P,0,cw-(sa?sa+30:0),mid,{...o,draw:false}); timeList(L,P,y+Math.max(0,(mid-th)/2)*(sa?1:0.5),cw-(sa?sa+30:0),mid,o); }
     infoD(L,P,cw,rowY,m);
   },
   /* 카드 그리드형: 메인 문구 옆에 그림, 아래에 핵심 항목을 번호 카드로 */
@@ -3241,7 +3243,7 @@ function nlBody(L,x,y,w,yEnd,al,o={}){
   if(sa){ if(L.photo) photoBlock(L,x+w-sa,y+(mid-sa)/2,sa,sa); else drawArt(ctx,d.art,x+w-sa,y+(mid-sa)/2,sa,artPal(t,false)); }
   if(d.bullets.length){ const bw=w-(sa?sa+28:0), bs=isP?31:25;
     const bh2=bullets(L,x,0,bw,mid,{size:bs,center:al==='center',draw:false});
-    bullets(L,x,y+Math.max(0,mid-bh2)*(o.vc??0.5),bw,mid,{size:bs,center:al==='center',color:o.fg||t.fg,mark:t.accent,draw:true}); }
+    bullets(L,x,y+Math.max(0,mid-bh2)*(sa?0.5:(o.vc??0.5)),bw,mid,{size:bs,center:al==='center',color:o.fg||t.fg,mark:t.accent,draw:true}); }
 }
 const NEW_LAYOUTS = {
   /* 컬러바형: 왼쪽 가장자리에 색 띠, 내용은 왼쪽 정렬 */

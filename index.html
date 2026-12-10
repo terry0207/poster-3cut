@@ -924,13 +924,15 @@ function targetText(i){
 }
 function lines(t){ return String(t||'').split('\n').map(s=>s.trim()).filter(Boolean); }
 const INBR='\u2028';   /* 주요 내용 한 칸 안의 줄바꿈 (칸 구분 \n 과 따로) */
+/* 예전 기본 문구로 저장된 포스터도 새 문구로 */
+function ctaFix(t){ return t==='QR로 신청하세요' ? '바로 신청하기' : t; }
 function ruleCopy(i){
   const items = lines(i.content).map(x=>x.split(INBR).map(y=>y.trim()).filter(Boolean).join('\n'));
   return {
     headline: i.title || '프로그램명을 입력하세요',
     sub: targetText(i) ? `${targetText(i)} 누구나 참여 가능한 프로그램` : `${i.host||'우리 대학'}이 준비한 프로그램`,
     bullets: items.slice(0,6),
-    cta: 'QR로 신청하세요'
+    cta: '바로 신청하기'
   };
 }
 function ruleRecs(i){
@@ -948,7 +950,7 @@ function renderData(){
   const st=schedOf(i);
   const rows = [['신청',fmtApply(i)],[lb.date,st==='single'?fmtDate(i):st==='sessions'?sessSpan(i):''],[lb.place,i.place],['대상',targetText(i)]].filter(r=>r[1]);
   const go = (FEATURE_GO && state.goBtn!==false && (state.linkUrl||i.url||'').trim()) ? (String(state.goText||'').trim() || '신청 바로가기') : '';
-  return {art:artKind(), go, mode:modeText(i), benefits:benefitList(i), headline:c.headline, pre:(i.kicker||'').trim(), post:(i.subtitle||'').trim(), sub:c.sub, bullets:(c.bullets||[]).filter(Boolean), cta:go||c.cta||'', category:i.category, host:i.host, contact:(i.contact||'').trim(), url:(i.url||'').trim(), rows, when:whenOf(i), sched:st, sessions:st==='sessions'?sessData(i):[], steps:st==='steps'?(i.steps||[]).filter(x=>(x.label||'').trim()).map(x=>({label:x.label.trim(),when:fmtLead(x.when,schedYear(i))})):[]};
+  return {art:artKind(), go, mode:modeText(i), benefits:benefitList(i), headline:c.headline, pre:(i.kicker||'').trim(), post:(i.subtitle||'').trim(), sub:c.sub, bullets:(c.bullets||[]).filter(Boolean), cta:go||ctaFix(c.cta)||'', category:i.category, host:i.host, contact:(i.contact||'').trim(), url:(i.url||'').trim(), rows, when:whenOf(i), sched:st, sessions:st==='sessions'?sessData(i):[], steps:st==='steps'?(i.steps||[]).filter(x=>(x.label||'').trim()).map(x=>({label:x.label.trim(),when:fmtLead(x.when,schedYear(i))})):[]};
 }
 /* 기간과 시간: 예전처럼 시간 칸 앞에 기간이 붙어 있으면 떼어 낸다 */
 function splitPeriod(x){ let period=normTime(x.period), time=normTime(x.time);
@@ -4232,7 +4234,7 @@ ${ART_TOPICS.map(a=>`- ${a.id}: ${a.name}`).join('\n')}
 - headline: 18자 이내. 프로그램명을 살리되 눈에 띄게. 날짜·장소는 넣지 않음.
 - sub: 36자 이내 한 문장. 참여해야 할 이유가 드러나게.
 - bullets: 주요 내용의 줄 수만큼(최대 6개), 각 22자 이내. 사실만 쓰고 없는 내용을 지어내지 않음. 혜택은 포스터에 따로 표시되므로 bullets에 반복하지 않음.
-- cta: 10자 이내 (예: QR로 신청하세요).
+- cta: 10자 이내 (예: 바로 신청하기).
 - artTopic: 배경 그림 목록에서 프로그램 주제를 가장 잘 보여주는 id 하나.
 - layout: 배치 목록에서 이 프로그램에 가장 어울리는 id 하나.
 - recommendations: 서로 다른 템플릿 6개, 가장 어울리는 순서. reason은 28자 이내.`;
@@ -4415,7 +4417,7 @@ function buildBgLib(){
 function fillEditor(){
   const c = state.copy || ruleCopy(state.info); state.copy = c;
   ['kicker','subtitle'].forEach(k=>{ const el=$('#e-'+k); if(el) el.value=state.info[k]||''; });
-  $('#e-headline').value=c.headline||''; $('#e-sub').value=c.sub||''; bulletList.set(c.bullets||[]); $('#e-cta').value=c.cta||'';
+  $('#e-headline').value=c.headline||''; $('#e-sub').value=c.sub||''; bulletList.set(c.bullets||[]); $('#e-cta').value=ctaFix(c.cta)||'';
   $('#e-link').value=state.linkUrl||''; syncLinkHint();
   $('#e-goOn').checked = state.goBtn!==false; $('#goTextField').hidden = state.goBtn===false; $('#e-goText').value = state.goText||'';
   $('#e-scale').value=Math.round(state.fontScale*100); $('#scaleVal').textContent=Math.round(state.fontScale*100)+'%';

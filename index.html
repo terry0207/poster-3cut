@@ -4265,6 +4265,15 @@ document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',(
 
 /* ============ 4단계: 수정·저장 ============ */
 let bgOpen=null; /* 펼친 분류 (저장하지 않음) */
+/* 배경 추천: 묶음마다 3개. 분류가 직접 맞는 배경 우선(앞에 적힌 분류일수록 높게), 모자라면 가까운 분류로 채움 */
+const BG_REL={'대학 행사':['비교과','학생 모집'],'학생 모집':['대학 행사','취업·진로'],'비교과':['캠프','대학 행사'],'특강':['학술행사','워크숍'],'학술행사':['특강','행정 안내'],'취업·진로':['학생 모집','워크숍'],'견학':['캠프','취업·진로'],'워크숍':['특강','비교과'],'캠프':['견학','비교과'],'행정 안내':['학술행사','취업·진로']};
+function bgRecIds(items,cat,n=3){
+  if(!cat) return [];
+  const rel=BG_REL[cat]||[];
+  const score=b=>{ const c=b.cats||[]; const i=c.indexOf(cat); if(i>=0) return 100-10*i-c.length; /* 같은 점수면 분류가 적은(전문) 배경 우선 */
+    let best=0; rel.forEach((r,k)=>{ const j=c.indexOf(r); if(j>=0) best=Math.max(best,50-10*k-j-c.length*0.1); }); return best; };
+  return items.map((b,i)=>({id:b.id,s:score(b),i})).sort((a,b)=>b.s-a.s||a.i-b.i).slice(0,n).map(x=>x.id);
+}
 function buildBgLib(){
   const box=$('#bgLib'); if(!box) return; box.textContent='';
   const cat=state.info.category||'', cur=state.bgImg||'none';
@@ -4275,7 +4284,7 @@ function buildBgLib(){
   groups.forEach(g=>{
     const t=document.createElement('button'); t.type='button'; t.setAttribute('aria-expanded',String(bgOpen===g.key));
     if(g.items.some(b=>b.id===cur)) t.className='on';
-    const rec=g.items.filter(b=>b.cats&&b.cats.includes(cat)).length;
+    const rec=bgRecIds(g.items,cat).length;
     t.append(g.name+' ');
     const sm=document.createElement('small'); sm.textContent=g.items.length+'종'+(rec?' · 추천 '+rec:''); t.appendChild(sm);
     const car=document.createElement('span'); car.className='car'; car.textContent='▼'; t.appendChild(car);
@@ -4284,12 +4293,12 @@ function buildBgLib(){
   });
   const sel=BG_LIB.find(b=>b.id===cur);
   if(sel){ const c=document.createElement('div'); c.className='bgcur'; c.textContent='선택한 배경: '+sel.name; box.appendChild(c); }
-  const g=groups.find(x=>x.key===bgOpen); if(!g) return;
+  const g=groups.find(x=>x.key===bgOpen); if(!g) return; const recs=bgRecIds(g.items,cat);
   const grid=document.createElement('div'); grid.className='bglib'; box.appendChild(grid);
-  [...g.items].sort((a,b)=>(b.cats&&b.cats.includes(cat)?1:0)-(a.cats&&a.cats.includes(cat)?1:0)).forEach(b=>{
+  [...g.items].sort((a,b)=>{ const ra=recs.indexOf(a.id), rb=recs.indexOf(b.id); return (ra<0?99:ra)-(rb<0?99:rb); }).forEach(b=>{
     const btn=document.createElement('button'); btn.type='button'; btn.setAttribute('aria-pressed',String(cur===b.id)); btn.title=b.name;
     const im=document.createElement('img'); im.src='bg/'+b.id+'_t.jpg'; im.alt=''; btn.appendChild(im);
-    if(b.cats && b.cats.includes(cat)){ const e=document.createElement('em'); e.textContent='추천'; btn.appendChild(e); }
+    if(recs.includes(b.id)){ const e=document.createElement('em'); e.textContent='추천'; btn.appendChild(e); }
     const sp=document.createElement('span'); sp.textContent=b.name; btn.appendChild(sp);
     btn.addEventListener('click',()=>{ state.bgImg=b.id; loadBg(b.id); if(state.bw) toast('흑백 인쇄용이 켜져 있어 배경이 보이지 않습니다. 흑백 인쇄용을 끄면 보여요.');
       buildBgLib(); renderAll(); });

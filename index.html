@@ -4548,16 +4548,20 @@ $('#btnAllLayouts').addEventListener('click',()=>{ state.showAllLayouts=!state.s
 function buildLayoutCards(){
   const box=$('#layoutCards'); box.textContent=''; fixLayoutForSched();
   const single=schedOf()==='single', rec=single?recLayoutIds(state.info):recSchedIds(state.info);
-  const list=state.showAllLayouts?activeLayouts():rec.map(id=>activeLayouts().find(l=>l.id===id)).filter(Boolean);
-  $('#layLead').textContent = single ? `문구·주제 그림·로고·QR코드를 자동으로 배치한 시안 ${LAYOUTS.length}종 중 ${rec.length}종을 추천했습니다. 포스터를 선택하면, 오른쪽에서 크게 볼 수 있고 두 번 누르면 바로 다음 단계로 넘어갑니다.`
-    : `${schedOf()==='sessions'?'다일형':'단계형'}에 맞는 시안 ${activeLayouts().length}종 중 ${rec.length}종을 추천했습니다. 포스터를 선택하면, 오른쪽에서 크게 볼 수 있고 두 번 누르면 바로 다음 단계로 넘어갑니다.`;
+  let list=state.showAllLayouts?activeLayouts():rec.map(id=>activeLayouts().find(l=>l.id===id)).filter(Boolean);
+  /* 2단계에서 고른 디자인의 지금 배치를 맨 앞에: 디자인은 그대로 두고 배치만 바꾸는 단계 */
+  const curL=activeLayouts().find(l=>l.id===state.layoutId);
+  if(curL){ list=[curL,...list.filter(l=>l.id!==curL.id)]; if(!state.showAllLayouts) list=list.slice(0,6); }
+  const bi=BG_LIB.find(b=>b.id===state.bgImg), dName=themeById(state.themeId).name+(bi?' + '+bgGrpOf(bi).name+' '+bi.name:'');
+  $('#layLead').textContent = `고른 디자인(${dName})의 색·배경은 그대로 두고 배치만 바꿉니다. ` + (single ? `문구·주제 그림·로고·QR코드를 자동으로 배치한 시안 ${LAYOUTS.length}종 중 ${rec.length}종을 추천했습니다. 포스터를 선택하면, 오른쪽에서 크게 볼 수 있고 두 번 누르면 바로 다음 단계로 넘어갑니다.`
+    : `${schedOf()==='sessions'?'다일형':'단계형'}에 맞는 시안 ${activeLayouts().length}종 중 ${rec.length}종을 추천했습니다. 포스터를 선택하면, 오른쪽에서 크게 볼 수 있고 두 번 누르면 바로 다음 단계로 넘어갑니다.`);
   $('#btnAllLayouts').hidden=false;
   $('#btnAllLayouts').textContent = state.showAllLayouts ? '추천만 보기' : `배치 전체 보기 (${activeLayouts().length}종)`;
   list.forEach((l,li)=>{
     const card=document.createElement('button'); card.className='card'; card.type='button'; card.setAttribute('aria-pressed',String(state.layoutId===l.id));
     const cv=document.createElement('canvas'); cv.dataset.layout=l.id; card.appendChild(cv);
     const b=document.createElement('b'); b.textContent=l.name;
-    if(!state.showAllLayouts && li===0){ const bd=document.createElement('span'); bd.className='badge'; bd.textContent='추천 1순위'; b.appendChild(bd); }
+    { const lab = (curL&&l.id===curL.id) ? '지금 배치' : (!state.showAllLayouts && l.id===rec[0]) ? '추천' : ''; if(lab){ const bd=document.createElement('span'); bd.className='badge'; bd.textContent=lab; b.appendChild(bd); } }
     if((USAGE.combos[state.themeId+'|'+l.id]||0)>=2){ const bd=document.createElement('span'); bd.className='badge used'; bd.textContent='최근 많이 쓰임'; b.appendChild(bd); }
     card.appendChild(b);
     if(l.id==='photo'||l.id==='split'||l.id==='side'||l.id==='circle'){ const s=document.createElement('span'); s.textContent = state.photo ? '첨부한 사진을 크게 씁니다' : '사진을 첨부하면 더 돋보입니다'; card.appendChild(s); }

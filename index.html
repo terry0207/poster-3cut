@@ -701,6 +701,10 @@ const BG_LIB=[
   {id:'whitecircuit',name:'화이트 회로',tone:'light',grp:'tech',cats:["행정 안내", "취업·진로"]},
   {id:'lineart',name:'라인 물결',tone:'light',grp:'tech',cats:["행정 안내", "학술행사"]},
   {id:'dotwave',name:'도트 웨이브',tone:'light',grp:'tech',cats:["행정 안내", "비교과"]},
+  {id:'radar',name:'레이더',tone:'dark',grp:'tech',cats:["학술행사", "견학"]},
+  {id:'chart',name:'데이터 차트',tone:'dark',grp:'tech',cats:["취업·진로", "학술행사", "행정 안내"]},
+  {id:'server',name:'서버룸',tone:'dark',grp:'tech',cats:["워크숍", "견학"]},
+  {id:'isolight',name:'아이소 블록',tone:'light',grp:'tech',cats:["행정 안내", "학생 모집"]},
   {id:'stage',name:'무대 조명',tone:'dark',grp:'light',cats:["대학 행사", "특강"]},
   {id:'spheres',name:'3D 구슬',tone:'dark',grp:'light',cats:["대학 행사", "비교과", "캠프"]},
   {id:'city',name:'야경 보케',tone:'dark',grp:'light',cats:["대학 행사", "견학"]},
@@ -717,6 +721,10 @@ const BG_LIB=[
   {id:'dusk',name:'노을',tone:'dark',grp:'light',cats:["캠프", "견학"]},
   {id:'fireflies',name:'반딧불 숲',tone:'dark',grp:'light',cats:["캠프"]},
   {id:'spotlight',name:'스포트라이트',tone:'dark',grp:'light',cats:["특강", "대학 행사"]},
+  {id:'nebula',name:'성운',tone:'dark',grp:'light',cats:["학술행사", "비교과"]},
+  {id:'meteor',name:'별똥별',tone:'dark',grp:'light',cats:["캠프", "비교과"]},
+  {id:'eclipse',name:'일식',tone:'dark',grp:'light',cats:["특강", "학술행사"]},
+  {id:'lighttrail',name:'빛의 궤적',tone:'dark',grp:'light',cats:["대학 행사", "학생 모집"]},
   {id:'paper',name:'종이 레이어',tone:'light',grp:'pastel',cats:["행정 안내", "비교과", "워크숍"]},
   {id:'blocks',name:'3D 블록',tone:'light',grp:'pastel',cats:["행정 안내", "취업·진로", "학생 모집"]},
   {id:'glass',name:'글라스',tone:'light',grp:'pastel',cats:["행정 안내", "취업·진로"]},
@@ -734,7 +742,9 @@ const BG_LIB=[
   {id:'lowpoly',name:'로우폴리',tone:'light',grp:'pastel',cats:["행정 안내", "학술행사"]},
   {id:'leaves',name:'나뭇잎',tone:'light',grp:'pastel',cats:["캠프", "비교과"]},
   {id:'seaside',name:'바닷가',tone:'light',grp:'pastel',cats:["캠프", "견학"]},
-  {id:'holo',name:'홀로그램',tone:'light',grp:'pastel',cats:["학생 모집", "비교과"]}
+  {id:'holo',name:'홀로그램',tone:'light',grp:'pastel',cats:["학생 모집", "비교과"]},
+  {id:'rainbow',name:'무지개',tone:'light',grp:'pastel',cats:["비교과", "대학 행사"]},
+  {id:'paperplanes',name:'종이비행기',tone:'light',grp:'pastel',cats:["학생 모집", "취업·진로"]}
 ];
 const BG_IMG={};
 function bgItem(){ return state.bw ? null : BG_LIB.find(b=>b.id===state.bgImg)||null; }

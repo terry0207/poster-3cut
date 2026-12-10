@@ -408,7 +408,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <!-- 2. 디자인 추천 -->
         <div class="view" id="v2">
           <div class="vhead"><h2>어울리는 디자인을 고르세요</h2><button type="button" class="btn sm backbtn" data-back="1" aria-label="이전 단계(정보 입력)로 돌아가기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg> 이전 단계</button></div>
-          <p class="lead" id="recLead">프로그램 분류에 맞춰 템플릿 20종 중 6종을 추천했습니다. 포스터를 선택하면, 오른쪽에서 크게 볼 수 있고 두 번 누르면 바로 다음 단계로 넘어갑니다.</p>
+          <p class="lead" id="recLead">프로그램 분류에 맞춰 템플릿 3종과 주제에 맞는 실사 사진 3종을 추천했습니다. 포스터를 선택하면, 오른쪽에서 크게 볼 수 있고 두 번 누르면 바로 다음 단계로 넘어갑니다.</p>
           <div id="recNote" class="note" hidden></div>
           <button class="btn sm" id="btnAllThemes" style="align-self:flex-start">템플릿 전체 보기</button>
           <div class="cards" id="recCards"></div>
@@ -3767,7 +3767,10 @@ function draw(canvas,themeId,layoutId,scale=1,size){
   canvas.width = size ? size.w : Math.round(f.w*scale); canvas.height = size ? size.h : Math.round(f.h*scale);
   const ctx=canvas.getContext('2d'); ctx.setTransform(canvas.width/f.w,0,0,canvas.height/f.h,0,0);
   /* 2단계 템플릿 카드는 템플릿 원래 색으로, 나머지는 고른 색 조합·글꼴을 입혀서 */
-  const L=makeL(ctx,f.w,f.h,renderData(),styleTheme(themeById(themeId),!canvas.dataset.theme),layoutId);
+  let th=styleTheme(themeById(themeId),!canvas.dataset.theme);
+  /* 2단계 실사 추천 카드: 그 카드의 사진을 배경으로 */
+  if(canvas.dataset.bg){ const b=BG_LIB.find(x=>x.id===canvas.dataset.bg); const img=b&&BG_IMG[b.id]; if(img && img!=='loading') th=bgPal(th,b,img); else if(b) loadBg(b.id); }
+  const L=makeL(ctx,f.w,f.h,renderData(),th,layoutId);
   CUR.t = L.t;
   CUR.off = (state.offsets||{})[layoutId+'|'+f.shape] || null; CUR.d = L.d;
   CUR.boxes = canvas.id==='preview' ? [] : null;
@@ -4280,7 +4283,7 @@ async function computeRec(){
   }
 }
 function applyRec(res){
-  if(res.ai){ state.copy=res.copy; state.recs=res.recs; state.aiArt=res.art; state.copyAuto=false; state.copyEdit={}; $('#recLead').textContent='AI가 프로그램 주제를 분석해 템플릿 20종 중 6종을 추천했습니다. 포스터를 선택하면, 오른쪽에서 크게 볼 수 있고 두 번 누르면 바로 다음 단계로 넘어갑니다.'; }
+  if(res.ai){ state.copy=res.copy; state.recs=res.recs; state.aiArt=res.art; state.copyAuto=false; state.copyEdit={}; $('#recLead').textContent='AI가 프로그램 주제를 분석해 템플릿 3종과 주제에 맞는 실사 사진 3종을 추천했습니다. 포스터를 선택하면, 오른쪽에서 크게 볼 수 있고 두 번 누르면 바로 다음 단계로 넘어갑니다.'; }
   else { useRules(); state.aiArt=null; }
   /* 추천 1순위 템플릿 + 주제에 맞는 배치를 바로 적용 */
   let layout=res.layout||null;
@@ -4315,7 +4318,7 @@ function onTitleChanged(){
     renderAll(); toast('프로그램명이 바뀌어 디자인 추천을 다시 적용했습니다.',3200);
   },1200);
 }
-function useRules(){ state.copy=ruleCopy(state.info); state.recs=ruleRecs(state.info); state.copyAuto=true; state.copyEdit={}; $('#recLead').textContent='프로그램 분류에 맞춰 템플릿 20종 중 6종을 추천했습니다. 포스터를 선택하면, 오른쪽에서 크게 볼 수 있고 두 번 누르면 바로 다음 단계로 넘어갑니다.'; }
+function useRules(){ state.copy=ruleCopy(state.info); state.recs=ruleRecs(state.info); state.copyAuto=true; state.copyEdit={}; $('#recLead').textContent='프로그램 분류에 맞춰 템플릿 3종과 주제에 맞는 실사 사진 3종을 추천했습니다. 포스터를 선택하면, 오른쪽에서 크게 볼 수 있고 두 번 누르면 바로 다음 단계로 넘어갑니다.'; }
 /* 1단계 입력을 포스터 문구에 실시간 반영. 4단계에서 직접 고친 항목(메인 문구·핵심 항목)만 그대로 둔다 */
 function syncCopy(){
   if(state.copyAuto){ state.copy=ruleCopy(state.info); return; }
@@ -4328,22 +4331,38 @@ $('#btnReuse').addEventListener('click',()=>{ state.copy=ruleCopy(state.info); s
 
 /* ============ 2단계: 템플릿 추천 ============ */
 function currentRecIds(){ return state.showAllThemes ? THEMES.map(t=>t.id) : (state.recs.length?state.recs:ruleRecs(state.info)).map(r=>r.themeId); }
+/* 디자인 추천 실사 사진: 프로그램 분류에 맞는 사진 3장 (4단계 배경 추천과 같은 규칙) */
+function recPhotoIds(){ const ph=BG_LIB.filter(b=>b.kind==='photo'); const cat=state.info.category||''; return (cat?bgRecIds(ph,cat,3):ph.slice(0,3).map(b=>b.id)); }
 function buildRecCards(){
   const box=$('#recCards'); box.textContent='';
   const recs = state.recs.length?state.recs:ruleRecs(state.info);
-  const ids = currentRecIds();
+  const ids = state.showAllThemes ? currentRecIds() : currentRecIds().slice(0,3);
+  const noBg = !state.bgImg || state.bgImg==='none';
+  const mk=(canvasSet,name,tip,pressed,pick,badges)=>{
+    const card=document.createElement('button'); card.className='card'; card.type='button'; card.setAttribute('aria-pressed',String(pressed));
+    const cv=document.createElement('canvas'); canvasSet(cv); card.appendChild(cv);
+    const b=document.createElement('b'); b.textContent=name; badges.forEach(([txt,cls])=>{ const bd=document.createElement('span'); bd.className='badge'+(cls?' '+cls:''); bd.textContent=txt; b.appendChild(bd); });
+    card.appendChild(b);
+    const s=document.createElement('span'); s.textContent=tip; card.appendChild(s); card.title=name+' · '+tip;
+    card.addEventListener('click',()=>{ pick(); markPicked(box,card); syncPicks(); buildBgLib(); renderAll(); });
+    card.addEventListener('dblclick',()=>{ pick(); buildBgLib(); go(3); });
+    box.appendChild(card);
+  };
   ids.forEach(id=>{
     const t=themeById(id); const r=recs.find(x=>x.themeId===id); const idx=recs.indexOf(r);
-    const card=document.createElement('button'); card.className='card'; card.type='button'; card.setAttribute('aria-pressed',String(state.themeId===id));
-    const cv=document.createElement('canvas'); cv.dataset.theme=id; card.appendChild(cv);
-    const b=document.createElement('b'); b.textContent=t.name; if(idx===0){ const bd=document.createElement('span'); bd.className='badge'; bd.textContent='추천 1순위'; b.appendChild(bd);}
-    if((USAGE.themes[id]||0)>=3){ const bd=document.createElement('span'); bd.className='badge used'; bd.textContent='최근 많이 쓰임'; b.appendChild(bd); }
-    card.appendChild(b);
-    const s=document.createElement('span'); s.textContent = r ? r.reason : t.mood; card.appendChild(s); card.title=t.name+' · '+s.textContent;
-    card.addEventListener('click',()=>{ state.themeId=id; state.palette='auto'; markPicked(box,card); syncPicks(); renderAll(); });
-    card.addEventListener('dblclick',()=>{ state.themeId=id; state.palette='auto'; go(3); });
-    box.appendChild(card);
+    const bd=[]; if(idx===0) bd.push(['추천 1순위']); if((USAGE.themes[id]||0)>=3) bd.push(['최근 많이 쓰임','used']);
+    mk(cv=>{ cv.dataset.theme=id; }, t.name, r?r.reason:t.mood, state.themeId===id && noBg,
+       ()=>{ state.themeId=id; state.palette='auto'; state.bgImg='none'; }, bd);
   });
+  if(!state.showAllThemes){
+    /* 실사 카드는 추천 1순위 템플릿의 강조색·글꼴에 사진을 배경으로 */
+    const base=ids[0];
+    recPhotoIds().forEach(pid=>{
+      const ph=BG_LIB.find(x=>x.id===pid); if(!ph) return; loadBg(pid);
+      mk(cv=>{ cv.dataset.theme=base; cv.dataset.bg=pid; }, ph.name, '실사 사진 배경 · 화면 게시·SNS 공유용', state.bgImg===pid,
+         ()=>{ state.themeId=base; state.palette='auto'; state.bgImg=pid; loadBg(pid); }, [['실사']]);
+    });
+  }
   syncPicks();
   $('#btnAllThemes').textContent = state.showAllThemes ? '추천만 보기' : `템플릿 전체 보기 (${THEMES.length}종)`;
 }
@@ -4378,7 +4397,7 @@ function buildLayoutCards(){
 function markPicked(box,card){ box.querySelectorAll('.card').forEach(c=>c.setAttribute('aria-pressed',String(c===card))); }
 function syncPicks(){
   const p2=$('#pick2'), p3=$('#pick3');
-  if(p2) p2.textContent=themeById(state.themeId).name;
+  if(p2){ const bi=BG_LIB.find(b=>b.id===state.bgImg); p2.textContent=themeById(state.themeId).name+(bi?' + 실사 '+bi.name:''); }
   if(p3) p3.textContent=layoutName(state.layoutId);
 }
 document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.next)));

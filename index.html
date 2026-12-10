@@ -451,7 +451,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
             <span class="hint" id="linkHint"></span>
           </fieldset>
           <div class="field"><label for="e-scale">글자 크기 <span id="scaleVal">100%</span></label><input id="e-scale" type="range" min="80" max="120" step="5" value="100"></div>
-          <div class="field"><label>템플릿</label><div class="chips" id="themeChips"></div></div>
+          <div class="field"><label>템플릿 1 (기본 배경)</label><div class="chips" id="themeChips"></div></div>
+          <div class="field"><label>템플릿 2 (입체 배경) <span class="hint">- 화면 게시·SNS 공유용이에요. 인쇄하면 흐릿할 수 있고, 흑백 인쇄용을 켜면 배경이 빠져요.</span></label><div id="bgLib"></div></div>
           <div class="field"><label>색 조합 <span class="hint">템플릿은 그대로 두고 색만 바꿉니다</span></label><div class="chips" id="palChips"></div></div>
           <div class="field"><label>제목 글꼴</label><div class="chips" id="fontChips"></div></div>
           <div class="field"><label>제목 꾸밈</label><div class="chips" id="decoChips"></div></div>
@@ -459,7 +460,6 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           <div class="field"><label>그림 스타일</label><div class="chips" id="artStyleChips"></div></div>
           <div class="field"><label>배경 그림 <span class="hint">사진을 첨부하면 사진이 우선합니다</span></label><div class="chips" id="artChips"></div></div>
           <div class="field"><label>배경 문양</label><div class="chips" id="patChips"></div></div>
-          <div class="field"><label>입체 배경 <span class="hint">- 화면 게시·SNS 공유용이에요. 인쇄하면 흐릿할 수 있고, 흑백 인쇄용을 켜면 배경이 빠져요.</span></label><div id="bgLib"></div></div>
           <div class="field" id="photoFxField"><label>사진 효과</label><div class="chips" id="fxChips"></div><label style="margin-top:6px">사진 모양 <span class="hint">상단 타이틀형·좌측 정렬형에서 적용</span></label><div class="chips" id="shapeChips"></div></div>
           <div class="field"><label>형식</label><div class="seg fmtseg" id="fmtSeg2"></div></div>
         </div>
@@ -724,6 +724,7 @@ const BG_LIB=[
   {id:'p_meeting',name:'프로젝트 회의',tone:'light',kind:'photo',cats:['워크숍','취업·진로']},
   {id:'p_campdock',name:'호숫가 캠프',tone:'light',kind:'photo',cats:['캠프','비교과']},
   {id:'p_campdawn',name:'새벽 캠프',tone:'light',kind:'photo',cats:['캠프']},
+  {id:'p_terrace',name:'잔디 계단 캠퍼스',tone:'light',kind:'photo',cats:['학생 모집','대학 행사','행정 안내']},
   {id:'tech',name:'네온 테크',tone:'dark',grp:'tech',cats:["학생 모집", "취업·진로", "특강", "워크숍"]},
   {id:'waves',name:'디지털 물결',tone:'dark',grp:'tech',cats:["특강", "워크숍", "학술행사"]},
   {id:'hexgrid',name:'헥사 그리드',tone:'dark',grp:'tech',cats:["학생 모집", "특강", "워크숍"]},

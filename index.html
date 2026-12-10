@@ -1018,7 +1018,7 @@ function fit(ctx,text,fam,w,maxW,size,min,maxLines,lh=1.2){
   const s=f.size, part=(t,sz,max)=>{ setFont(ctx,sz,BODY,700); let ls=wrap(ctx,t,maxW); if(ls.length>max){ ls=ls.slice(0,max); ls[max-1]=ls[max-1].replace(/.$/,'…'); } return {lines:ls,size:sz,lh:sz*1.2,h:(ls.length-1)*sz*1.2+sz*1.1}; };
   f.main=f.h;
   if(d.pre){ f.pre=part(d.pre,Math.max(22,Math.min(56,s*0.36)),2); f.preGap=Math.max(2,s*0.04); f.h+=f.pre.h+f.preGap; }
-  if(d.post){ f.post=part(d.post,Math.max(22,Math.min(60,s*0.4)),2); f.postGap=Math.max(0,s*0.02); f.h+=f.post.h+f.postGap; }
+  if(d.post){ f.post=part(d.post,Math.max(20,Math.min(46,s*0.3)),2); f.postGap=Math.max(0,s*0.02); f.postAfter=Math.max(14,s*0.24); f.h+=f.post.h+f.postGap+f.postAfter; }
   setFont(ctx,s,fam,w); return f;
 }
 function fitBase(ctx,text,fam,w,maxW,size,min,maxLines,lh=1.2){
@@ -1110,24 +1110,36 @@ function tagRaw(L,x,y,align,fill,color){
   });
   return h;
 }
-function brand(L,x,y,align,color,pill,variant){
-  const {ctx,d}=L; const ts=28;
-  ctx.imageSmoothingQuality='high';
-  /* 로고 여러 개: 학교 로고(배경에 맞춘 색) + 추가 로고들. 어두운 배경이면 추가 로고는 흰 바탕 위에 */
-  const items = brandItems(L,variant);
-  const lh = brandH(L);
-  /* 주관 부서(굵게) 아래에 문의 연락처를 한 줄로 */
-  const cs=ts*0.82, ct = d.contact ? '문의 '+d.contact : '';
+/* 하단 띠 배치 계산: 로고가 많아 주관 부서·연락처와 한 줄에 안 들어가면
+   로고를 한 줄, 주관 부서·연락처를 그 아래 한 줄로 나눈다 (글자와 로고가 겹치지 않게) */
+function brandPlan(L,variant,pill){
+  const {ctx,d}=L; const ts=28, cs=ts*0.82, ct = d.contact ? '문의 '+d.contact : '';
   setFont(ctx,ts,BODY,700); const hw = d.host ? ctx.measureText(d.host).width : 0;
   setFont(ctx,cs,BODY,500); const cw2 = ct ? ctx.measureText(ct).width : 0;
   const tw = Math.max(hw,cw2);
-  if(!items.length && !tw) return 0;
-  const lgap=36, gap = items.length&&tw?44:0;
+  const items = brandItems(L,variant), full=(L.fullW||L.W)-2*L.P;
+  let lgap=36; const gap = items.length&&tw?44:0;
   items.forEach(it=>{ it.pad = (pill && !it.school) ? 12 : 0; it.w = Math.min(it.school?380:240, it.img.width*(it.h/it.img.height)); });
-  let lw = items.reduce((a,it)=>a+it.w+it.pad*2,0) + lgap*Math.max(0,items.length-1);
-  const maxLw = (L.fullW||L.W)-2*L.P-gap-tw;
-  if(lw>maxLw && lw>0){ const f=Math.max(0.5,maxLw/lw); items.forEach(it=>{ it.w*=f; it.h*=f; it.pad*=f; }); lw*=f; }
-  const total = lw+gap+tw;
+  /* 줄 나눔 판단은 흰 바탕(여백 12) 기준으로 해서 brandH와 그리기가 늘 같은 결정을 내리게 */
+  const need = items.reduce((a,it)=>a+it.w+(it.school?0:24),0) + lgap*Math.max(0,items.length-1);
+  const one = full-gap-tw;
+  let two=false, f=1;
+  if(need>one){ f=one/need; if(f<0.8 && tw && items.length){ two=true; f=Math.min(1,full/need); } }
+  if(f<1){ items.forEach(it=>{ it.w*=f; it.h*=f; it.pad*=f; }); lgap*=f; }
+  const lw = items.reduce((a,it)=>a+it.w+it.pad*2,0) + lgap*Math.max(0,items.length-1);
+  const logoH = items.length ? Math.max(...items.map(it=>it.h)) : 0;
+  const rowGap=18, textH=ts*1.25, tline = hw + (hw&&cw2?24:0) + cw2;
+  return {items,lgap,gap,lw,tw,hw,cw2,ct,ts,cs,two,logoH,rowGap,textH,tline,h: two ? logoH+rowGap+textH : 0};
+}
+function brand(L,x,y,align,color,pill,variant){
+  const {ctx,d}=L;
+  ctx.imageSmoothingQuality='high';
+  /* 로고 여러 개: 학교 로고(배경에 맞춘 색) + 추가 로고들. 어두운 배경이면 추가 로고는 흰 바탕 위에 */
+  const pl = brandPlan(L,variant,pill);
+  const {items,lgap,gap,lw,tw,hw,cw2,ct,ts,cs} = pl;
+  const lh = pl.two ? pl.logoH : brandH(L);
+  if(!items.length && !tw) return 0;
+  const total = pl.two ? lw : lw+gap+tw;
   let bx = align==='center'?x-total/2:align==='right'?x-total:x;
   let cx=bx;
   items.forEach((it,k)=>{
@@ -1137,6 +1149,15 @@ function brand(L,x,y,align,color,pill,variant){
     cx += it.w+it.pad*2;
     if(k<items.length-1){ ctx.save(); ctx.globalAlpha=0.25; ctx.fillStyle=color; ctx.fillRect(cx+lgap/2-1,y+lh*0.2,2,lh*0.6); ctx.restore(); cx+=lgap; }
   });
+  if(pl.two){
+    /* 둘째 줄: 주관 부서 · 문의 연락처 */
+    const ty = y+lh+pl.rowGap+pl.textH/2;
+    let tx = align==='center' ? x-pl.tline/2 : align==='right' ? x-pl.tline : x;
+    ctx.fillStyle=color; ctx.textAlign='left'; ctx.textBaseline='middle';
+    if(hw){ setFont(ctx,ts,BODY,700); ctx.fillText(d.host,tx,ty); tx+=hw+(cw2?24:0); }
+    if(cw2){ setFont(ctx,cs,BODY,500); ctx.save(); ctx.globalAlpha=0.85; ctx.fillText(ct,tx,ty); ctx.restore(); }
+    return pl.h;
+  }
   if(tw){
     const tx=bx+lw+gap, two = hw && cw2;
     if(items.length){ ctx.save(); ctx.globalAlpha=0.35; ctx.fillStyle=color; ctx.fillRect(tx-gap/2-1,y+lh*0.12,2,lh*0.76); ctx.restore(); }
@@ -1154,7 +1175,7 @@ function brandItems(L,variant){
   (state.logos||[]).forEach(l=>{ if(l.img) out.push({img:l.img,h:base*0.82,school:false}); });
   return out;
 }
-function brandH(L){ const it=brandItems(L,'color'); if(it.length) return Math.max(...it.map(x=>x.h)); return (L.d.host||L.d.contact)?56:0; }
+function brandH(L){ const pl=brandPlan(L,'color',true); if(pl.two) return pl.h; const it=brandItems(L,'color'); if(it.length) return Math.max(...it.map(x=>x.h)); return (L.d.host||L.d.contact)?56:0; }
 function footerRaw(L,align,color,pill,variant){
   const {ctx,H,P}=L, W=L.fullW||L.W; const h=brandH(L); if(!h) return H-P;   // 하단 띠는 가로형에서도 전체 폭
   const y=H-P-h;
@@ -2814,7 +2835,8 @@ const LAYOUT_FN = {
     const tagH0=(d.category||d.mode)?28*fs+24+26:0, bar=14+(isP?14:10)+(isP?32:22);
     const sb0=d.sub?fit(ctx,d.sub,BODY,500,cw,(isP?36:30)*fs,22,2,1.35):null, bn0=benefits(L,P,0,cw,'left',{draw:false,size:isP?30:25});
     const fixed=P+tagH0+bar+(sb0?sb0.h+(isP?26:18):0)+(bn0?bn0+(isP?32:20):0);
-    const bNeed=d.bullets.length?bullets(L,P,0,cw,9999,{size:(isP?32:26)*0.85,draw:false}):0;
+    const sa0=((isP||L.isL) && (L.photo||d.art)) ? Math.min(cw*0.34,L.isL?400:320)+28 : 0;
+    const bNeed=d.bullets.length?bullets(L,P,0,cw-sa0,9999,{size:isP?32:26,draw:false}):0;
     let hsz=(isP?184:124)*fs, hl=fit(ctx,d.headline,t.display,t.dw,cw,hsz,48,4,1.08);
     while(hsz>(isP?96:64) && rowY0-36-(fixed+hl.h)<bNeed){ hsz-=8; hl=fit(ctx,d.headline,t.display,t.dw,cw,hsz,48,4,1.08); }
     let y=P; y+=tag(L,P,y,'left',t.accent,t.accentFg)+26;
@@ -2827,7 +2849,7 @@ const LAYOUT_FN = {
     const rowH=Math.max(ih,qh), rowY=bottom-rowH, mid=rowY-36-y;
     const sa=((isP||L.isL) && (L.photo||d.art) && mid>=170) ? Math.min(mid,cw*0.34,L.isL?400:320) : 0;
     if(sa){ if(L.photo) photoBlock(L,P+cw-sa,y+(mid-sa)/2,sa,sa); else drawArt(ctx,d.art,P+cw-sa,y+(mid-sa)/2,sa,artPal(t,false)); }
-    if(d.bullets.length && mid>34) bullets(L,P,y+(sa?Math.max(0,(mid-sa)/2):0),cw-(sa?sa+28:0),mid,{size:isP?32:26,color:t.fg,mark:t.accent,draw:true});
+    if(d.bullets.length && mid>34){ const bw=cw-(sa?sa+28:0), bh=bullets(L,P,0,bw,mid,{size:isP?32:26,draw:false}); bullets(L,P,y+(sa?Math.max(0,(mid-bh)/2):0),bw,mid,{size:isP?32:26,color:t.fg,mark:t.accent,draw:true}); }
     info(L,P,rowY+(rowH-ih)/2,infoW,{size:isP?30:25,draw:true,label:t.accent===t.fg?t.fg:t.accent,color:t.fg});
     if(qr) qrBlock(L,W-P-qr,rowY,qr,'#111111','#ffffff',t.fg);
   },

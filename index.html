@@ -803,7 +803,7 @@ const isHex=c=>/^#[0-9a-f]{6}$/i.test(c||'');
 /* 배경 위 글자색: 어두운 배경이면 흰 글자 + 밝힌 강조색, 밝은 배경이면 검은 글자 + 진한 강조색 */
 function bgPal(t,b,img){
   if(b.tone==='dark'){ const acc=isHex(t.accent)?(t.dark?t.accent:mixHex(t.accent,'#ffffff',0.45)):'#7fd8ff';
-    return {...t,bg:['#0a0d1a','#0a0d1a'],fg:'#ffffff',sub:'#dfe4f2',accent:acc,accentFg:'#10131c',panel:'rgba(10,13,26,0.55)',dark:true,logo:'white',logoAccent:'black',bgPhoto:img,bgTone:'dark'}; }
+    return {...t,bg:['#0a0d1a','#0a0d1a'],fg:'#ffffff',sub:'#dfe4f2',accent:acc,accentFg:'#10131c',panel:'rgba(10,13,26,0.55)',dark:true,logo:'white',logoAccent:'black',bgPhoto:img,bgTone:'dark',bgKind:b.kind||''}; }
   const acc=isHex(t.accent)?(t.dark?mixHex(t.accent,'#000000',0.45):t.accent):'#2747d6';
   return {...t,bg:['#f4f6fb','#f4f6fb'],fg:'#15181f',sub:'#3d4352',accent:acc,accentFg:'#ffffff',panel:'rgba(255,255,255,0.78)',dark:false,logo:'color',logoAccent:'white',bgPhoto:img,bgTone:'light',bgKind:b.kind||''};
 }
@@ -1103,7 +1103,7 @@ function bg(L){ if(L.noBg) return; const {ctx,t}=L, W=L.fullW||L.W, H=L.H;
   if(t.bgPhoto){ const im=t.bgPhoto, sc=Math.max(W/im.width,H/im.height), iw=im.width*sc, ih=im.height*sc;
     ctx.drawImage(im,(W-iw)/2,(H-ih)/2,iw,ih);
     /* 글자가 잘 읽히도록 위·아래를 살짝 가리는 막(스크림) */
-    const c=t.bgTone==='dark'?'8,10,22':'255,255,255', a=t.bgTone==='dark'?[0.5,0.18,0.62]:(t.bgKind==='photo'?[0.5,0.3,0.55]:[0.55,0.12,0.6]);
+    const c=t.bgTone==='dark'?'8,10,22':'255,255,255', a=t.bgTone==='dark'?(t.bgKind==='photo'?[0.55,0.34,0.76]:[0.5,0.18,0.62]):(t.bgKind==='photo'?[0.5,0.3,0.55]:[0.55,0.12,0.6]);
     const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,`rgba(${c},${a[0]})`); g.addColorStop(0.45,`rgba(${c},${a[1]})`); g.addColorStop(1,`rgba(${c},${a[2]})`);
     ctx.fillStyle=g; ctx.fillRect(0,0,W,H); return; }
   const g=ctx.createLinearGradient(0,0,W*0.5,H); g.addColorStop(0,t.bg[0]); g.addColorStop(1,t.bg[1]); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
@@ -3292,6 +3292,10 @@ const NEW_LAYOUTS = {
     let y=P;
     if(vh){
       if(L.photo) photoBlock(L,P,y,cw,vh);
+      else if(t.bgPhoto && t.bgKind==='photo') withEl(ctx,'art',{x:P,y,w:cw,h:vh},()=>{
+        /* 실사 배경: 위 칸은 같은 사진을 어둡게 하지 않고 보여 주는 창 */
+        cover(ctx,t.bgPhoto,P,y,cw,vh,26);
+        ctx.save(); ctx.strokeStyle='rgba(255,255,255,0.35)'; ctx.lineWidth=2; rr(ctx,P+1,y+1,cw-2,vh-2,25); ctx.stroke(); ctx.restore(); });
       else { ctx.fillStyle=t.accent; rr(ctx,P,y,cw,vh,26); ctx.fill(); pattern(L,P,y,cw,vh,true);
         const a=vh*0.86; drawArt(ctx,d.art,P+(cw-a)/2,y+(vh-a)/2,a,artPal(t,true)); }
       y+=vh+gap;

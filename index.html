@@ -685,16 +685,56 @@ const BG_LIB=[
   {id:'p_award',name:'시상식',tone:'dark',kind:'photo',cats:['학술행사','대학 행사']},
   {id:'p_camp',name:'캠프',tone:'light',kind:'photo',cats:['캠프','견학']},
   {id:'p_festival',name:'축제 무대',tone:'dark',kind:'photo',cats:['대학 행사']},
-  {id:'tech',name:'네온 테크',tone:'dark',cats:['학생 모집','취업·진로','특강','워크숍']},
-  {id:'stage',name:'무대 조명',tone:'dark',cats:['대학 행사','특강']},
-  {id:'waves',name:'디지털 물결',tone:'dark',cats:['특강','워크숍','학술행사']},
-  {id:'spheres',name:'3D 구슬',tone:'dark',cats:['대학 행사','비교과','캠프']},
-  {id:'city',name:'야경 보케',tone:'dark',cats:['대학 행사','견학']},
-  {id:'space',name:'우주',tone:'dark',cats:['학술행사','학생 모집']},
-  {id:'aurora',name:'오로라',tone:'dark',cats:['캠프','견학','비교과']},
-  {id:'gold',name:'골드 파티클',tone:'dark',cats:['학술행사','대학 행사']},
-  {id:'paper',name:'종이 레이어',tone:'light',cats:['행정 안내','비교과','워크숍']},
-  {id:'blocks',name:'3D 블록',tone:'light',cats:['행정 안내','취업·진로','학생 모집']}
+  {id:'tech',name:'네온 테크',tone:'dark',grp:'tech',cats:["학생 모집", "취업·진로", "특강", "워크숍"]},
+  {id:'waves',name:'디지털 물결',tone:'dark',grp:'tech',cats:["특강", "워크숍", "학술행사"]},
+  {id:'hexgrid',name:'헥사 그리드',tone:'dark',grp:'tech',cats:["학생 모집", "특강", "워크숍"]},
+  {id:'circuit',name:'회로 기판',tone:'dark',grp:'tech',cats:["워크숍", "취업·진로"]},
+  {id:'network',name:'네트워크',tone:'dark',grp:'tech',cats:["학술행사", "특강"]},
+  {id:'isocity',name:'데이터 시티',tone:'dark',grp:'tech',cats:["취업·진로", "학생 모집"]},
+  {id:'chip',name:'AI 칩',tone:'dark',grp:'tech',cats:["워크숍", "특강"]},
+  {id:'globe',name:'홀로 지구본',tone:'dark',grp:'tech',cats:["학술행사", "견학"]},
+  {id:'neontubes',name:'네온 사인',tone:'dark',grp:'tech',cats:["대학 행사", "비교과"]},
+  {id:'particles',name:'파티클 흐름',tone:'dark',grp:'tech',cats:["특강", "학술행사"]},
+  {id:'terrain',name:'와이어 지형',tone:'dark',grp:'tech',cats:["학생 모집", "비교과"]},
+  {id:'neural',name:'뉴럴 구체',tone:'dark',grp:'tech',cats:["특강", "학술행사", "워크숍"]},
+  {id:'blueprint',name:'설계 도면',tone:'light',grp:'tech',cats:["행정 안내", "워크숍"]},
+  {id:'whitecircuit',name:'화이트 회로',tone:'light',grp:'tech',cats:["행정 안내", "취업·진로"]},
+  {id:'lineart',name:'라인 물결',tone:'light',grp:'tech',cats:["행정 안내", "학술행사"]},
+  {id:'dotwave',name:'도트 웨이브',tone:'light',grp:'tech',cats:["행정 안내", "비교과"]},
+  {id:'stage',name:'무대 조명',tone:'dark',grp:'light',cats:["대학 행사", "특강"]},
+  {id:'spheres',name:'3D 구슬',tone:'dark',grp:'light',cats:["대학 행사", "비교과", "캠프"]},
+  {id:'city',name:'야경 보케',tone:'dark',grp:'light',cats:["대학 행사", "견학"]},
+  {id:'space',name:'우주',tone:'dark',grp:'light',cats:["학술행사", "학생 모집"]},
+  {id:'aurora',name:'오로라',tone:'dark',grp:'light',cats:["캠프", "견학", "비교과"]},
+  {id:'gold',name:'골드 파티클',tone:'dark',grp:'light',cats:["학술행사", "대학 행사"]},
+  {id:'rings',name:'네온 링',tone:'dark',grp:'light',cats:["대학 행사", "학생 모집"]},
+  {id:'crystal',name:'크리스털',tone:'dark',grp:'light',cats:["학술행사", "대학 행사"]},
+  {id:'galaxy',name:'은하',tone:'dark',grp:'light',cats:["학술행사", "캠프"]},
+  {id:'moon',name:'달',tone:'dark',grp:'light',cats:["캠프", "비교과"]},
+  {id:'fireworks',name:'불꽃놀이',tone:'dark',grp:'light',cats:["대학 행사"]},
+  {id:'ocean',name:'바닷속',tone:'dark',grp:'light',cats:["캠프", "견학"]},
+  {id:'lanterns',name:'풍등',tone:'dark',grp:'light',cats:["대학 행사", "비교과"]},
+  {id:'dusk',name:'노을',tone:'dark',grp:'light',cats:["캠프", "견학"]},
+  {id:'fireflies',name:'반딧불 숲',tone:'dark',grp:'light',cats:["캠프"]},
+  {id:'spotlight',name:'스포트라이트',tone:'dark',grp:'light',cats:["특강", "대학 행사"]},
+  {id:'paper',name:'종이 레이어',tone:'light',grp:'pastel',cats:["행정 안내", "비교과", "워크숍"]},
+  {id:'blocks',name:'3D 블록',tone:'light',grp:'pastel',cats:["행정 안내", "취업·진로", "학생 모집"]},
+  {id:'glass',name:'글라스',tone:'light',grp:'pastel',cats:["행정 안내", "취업·진로"]},
+  {id:'ribbons',name:'리본',tone:'light',grp:'pastel',cats:["대학 행사", "비교과"]},
+  {id:'podium',name:'파스텔 포디움',tone:'light',grp:'pastel',cats:["학생 모집", "취업·진로"]},
+  {id:'mesh',name:'파스텔 그라데이션',tone:'light',grp:'pastel',cats:["비교과", "행정 안내"]},
+  {id:'mountain',name:'새벽 산',tone:'light',grp:'pastel',cats:["캠프", "견학"]},
+  {id:'confetti',name:'꽃가루',tone:'light',grp:'pastel',cats:["대학 행사", "학생 모집"]},
+  {id:'bubbles',name:'비눗방울',tone:'light',grp:'pastel',cats:["비교과"]},
+  {id:'clouds',name:'구름',tone:'light',grp:'pastel',cats:["비교과", "행정 안내"]},
+  {id:'arches',name:'아치',tone:'light',grp:'pastel',cats:["견학", "비교과"]},
+  {id:'stairs',name:'계단',tone:'light',grp:'pastel',cats:["취업·진로", "학생 모집"]},
+  {id:'petals',name:'꽃잎',tone:'light',grp:'pastel',cats:["대학 행사", "학생 모집"]},
+  {id:'balloons',name:'풍선',tone:'light',grp:'pastel',cats:["대학 행사", "비교과"]},
+  {id:'lowpoly',name:'로우폴리',tone:'light',grp:'pastel',cats:["행정 안내", "학술행사"]},
+  {id:'leaves',name:'나뭇잎',tone:'light',grp:'pastel',cats:["캠프", "비교과"]},
+  {id:'seaside',name:'바닷가',tone:'light',grp:'pastel',cats:["캠프", "견학"]},
+  {id:'holo',name:'홀로그램',tone:'light',grp:'pastel',cats:["학생 모집", "비교과"]}
 ];
 const BG_IMG={};
 function bgItem(){ return state.bw ? null : BG_LIB.find(b=>b.id===state.bgImg)||null; }
@@ -4218,7 +4258,7 @@ let bgOpen=null; /* 펼친 분류 (저장하지 않음) */
 function buildBgLib(){
   const box=$('#bgLib'); if(!box) return; box.textContent='';
   const cat=state.info.category||'', cur=state.bgImg||'none';
-  const groups=[{key:'photo',name:'실사 사진',items:BG_LIB.filter(b=>b.kind==='photo')},{key:'gfx',name:'3D 그래픽',items:BG_LIB.filter(b=>b.kind!=='photo')}];
+  const groups=[{key:'photo',name:'실사 사진',items:BG_LIB.filter(b=>b.kind==='photo')},...[['tech','3D 테크'],['light','3D 빛·우주'],['pastel','3D 파스텔']].map(([k,n])=>({key:k,name:n,items:BG_LIB.filter(b=>b.grp===k)}))];
   const tabs=document.createElement('div'); tabs.className='bgtabs'; box.appendChild(tabs);
   const none=document.createElement('button'); none.type='button'; none.textContent='없음'; none.className=cur==='none'?'on':''; none.setAttribute('aria-pressed',String(cur==='none'));
   none.addEventListener('click',()=>{ state.bgImg='none'; bgOpen=null; buildBgLib(); renderAll(); }); tabs.appendChild(none);

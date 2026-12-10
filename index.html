@@ -415,7 +415,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <!-- 2. 디자인 추천 -->
         <div class="view" id="v2">
           <div class="vhead"><h2>어울리는 디자인을 고르세요</h2></div>
-          <p class="lead" id="recLead">프로그램 분류에 맞춰 배경과 배치가 서로 다른 템플릿 20종 중 3종과 주제에 맞는 실사 사진 3종을 추천했습니다. 포스터를 선택하면, 오른쪽에서 크게 볼 수 있고 두 번 누르면 바로 다음 단계로 넘어갑니다.</p>
+          <p class="lead" id="recLead">프로그램 분류에 맞춰 배경과 배치가 서로 다른 템플릿 20종 중 3종과 주제에 맞는 배경(학교 사진·실사 사진·3D) 3종을 추천했습니다. 포스터를 선택하면, 오른쪽에서 크게 볼 수 있고 두 번 누르면 바로 다음 단계로 넘어갑니다.</p>
           <div id="recNote" class="note" hidden></div>
           <button class="btn sm" id="btnAllThemes" style="align-self:flex-start">템플릿 전체 보기</button>
           <div class="cards" id="recCards"></div>
@@ -4427,7 +4427,7 @@ async function computeRec(){
   }
 }
 function applyRec(res){
-  if(res.ai){ state.copy=res.copy; state.recs=res.recs; state.aiArt=res.art; state.copyAuto=false; state.copyEdit={}; $('#recLead').textContent='AI가 프로그램 주제를 분석해 배경과 배치가 서로 다른 템플릿 20종 중 3종과 주제에 맞는 실사 사진 3종을 추천했습니다. 포스터를 선택하면, 오른쪽에서 크게 볼 수 있고 두 번 누르면 바로 다음 단계로 넘어갑니다.'; }
+  if(res.ai){ state.copy=res.copy; state.recs=res.recs; state.aiArt=res.art; state.copyAuto=false; state.copyEdit={}; $('#recLead').textContent='AI가 프로그램 주제를 분석해 배경과 배치가 서로 다른 템플릿 20종 중 3종과 주제에 맞는 배경(학교 사진·실사 사진·3D) 3종을 추천했습니다. 포스터를 선택하면, 오른쪽에서 크게 볼 수 있고 두 번 누르면 바로 다음 단계로 넘어갑니다.'; }
   else { useRules(); state.aiArt=null; }
   /* 추천 1순위 템플릿 + 주제에 맞는 배치를 바로 적용 */
   let layout=res.layout||null;
@@ -4462,7 +4462,7 @@ function onTitleChanged(){
     renderAll(); toast('프로그램명이 바뀌어 디자인 추천을 다시 적용했습니다.',3200);
   },1200);
 }
-function useRules(){ state.copy=ruleCopy(state.info); state.recs=ruleRecs(state.info); state.copyAuto=true; state.copyEdit={}; $('#recLead').textContent='프로그램 분류에 맞춰 배경과 배치가 서로 다른 템플릿 20종 중 3종과 주제에 맞는 실사 사진 3종을 추천했습니다. 포스터를 선택하면, 오른쪽에서 크게 볼 수 있고 두 번 누르면 바로 다음 단계로 넘어갑니다.'; }
+function useRules(){ state.copy=ruleCopy(state.info); state.recs=ruleRecs(state.info); state.copyAuto=true; state.copyEdit={}; $('#recLead').textContent='프로그램 분류에 맞춰 배경과 배치가 서로 다른 템플릿 20종 중 3종과 주제에 맞는 배경(학교 사진·실사 사진·3D) 3종을 추천했습니다. 포스터를 선택하면, 오른쪽에서 크게 볼 수 있고 두 번 누르면 바로 다음 단계로 넘어갑니다.'; }
 /* 1단계 입력을 포스터 문구에 실시간 반영. 4단계에서 직접 고친 항목(메인 문구·핵심 항목)만 그대로 둔다 */
 function syncCopy(){
   if(state.copyAuto){ state.copy=ruleCopy(state.info); return; }
@@ -4476,7 +4476,21 @@ $('#btnReuse').addEventListener('click',()=>{ state.copy=ruleCopy(state.info); s
 /* ============ 2단계: 템플릿 추천 ============ */
 function currentRecIds(){ return state.showAllThemes ? THEMES.map(t=>t.id) : (state.recs.length?state.recs:ruleRecs(state.info)).map(r=>r.themeId); }
 /* 디자인 추천 실사 사진: 프로그램 분류에 맞는 사진 3장 (4단계 배경 추천과 같은 규칙) */
-function recPhotoIds(){ const ph=BG_LIB.filter(b=>b.kind==='photo'); const cat=state.info.category||''; return (cat?bgRecIds(ph,cat,3):ph.slice(0,3).map(b=>b.id)); }
+/* 디자인 추천 배경: 학교 사진·실사 사진·3D 배경을 고루. 추천 보기는 하나씩(템플릿 3 + 배경 3), 전체 보기는 7·7·6(템플릿 20 + 배경 20).
+   프로그램 분류에 맞는 배경 우선(4단계 배경 추천과 같은 규칙), 분류가 없으면 프로그램명에 따라 돌려 고른다 */
+const BG_GRPS=[{key:'school',name:'학교',tip:'학교 사진 배경',f:b=>b.grp==='school'},{key:'photo',name:'실사',tip:'실사 사진 배경',f:b=>b.kind==='photo'&&b.grp!=='school'},{key:'3d',name:'3D',tip:'3D 배경',f:b=>!b.kind}];
+function bgGrpOf(b){ return BG_GRPS.find(g=>g.f(b))||BG_GRPS[1]; }
+function recBgIds(full){
+  const cat=state.info.category||'', ns=full?[7,7,6]:[1,1,1], out=[];
+  BG_GRPS.forEach((g,gi)=>{ const items=BG_LIB.filter(g.f); const n=ns[gi];
+    const ids=cat?bgRecIds(items,cat,n):rotateBy(items.map(b=>b.id),hashStr((state.info.title||'')+'#B'+g.key)).slice(0,n);
+    ids.forEach(id=>out.push(id)); });
+  if(!full) return out;
+  /* 전체 보기: 학교·실사·3D가 번갈아 나오게 */
+  const by=BG_GRPS.map(g=>out.filter(id=>g.f(BG_LIB.find(b=>b.id===id)))), mix=[];
+  for(let i=0;i<7;i++) by.forEach(a=>{ if(a[i]) mix.push(a[i]); });
+  return mix;
+}
 function buildRecCards(){
   const box=$('#recCards'); box.textContent='';
   const recs = state.recs.length?state.recs:ruleRecs(state.info);
@@ -4492,23 +4506,24 @@ function buildRecCards(){
     card.addEventListener('dblclick',()=>{ pick(); buildBgLib(); go(3); });
     box.appendChild(card);
   };
-  ids.forEach(id=>{
+  /* 배경 카드: 추천 1순위 템플릿의 강조색·글꼴에 배경을 깐다 */
+  const base=ids[0];
+  const bgCard=pid=>{
+    const ph=BG_LIB.find(x=>x.id===pid); if(!ph) return; loadBg(pid); const g=bgGrpOf(ph);
+    mk(cv=>{ cv.dataset.theme=base; cv.dataset.bg=pid; }, ph.name, g.tip+' · 화면 게시·SNS 공유용', state.bgImg===pid,
+       ()=>{ state.themeId=base; state.palette='auto'; state.bgImg=pid; loadBg(pid); }, [[g.name]]);
+  };
+  const bgs=recBgIds(state.showAllThemes);
+  ids.forEach((id,ii)=>{
+    if(state.showAllThemes && ii>0 && bgs[ii-1]) bgCard(bgs[ii-1]);   /* 전체 보기: 템플릿과 배경을 번갈아 */
     const t=themeById(id); const r=recs.find(x=>x.themeId===id); const idx=recs.indexOf(r);
     const bd=[]; if(idx===0) bd.push(['추천 1순위']); if((USAGE.themes[id]||0)>=3) bd.push(['최근 많이 쓰임','used']);
     mk(cv=>{ cv.dataset.theme=id; cv.dataset.tpl='1'; }, t.name, r?r.reason:t.mood, state.themeId===id && noBg,
        ()=>{ if(state.themeId!==id) state.layoutId=pairLayout(id); state.themeId=id; state.palette='auto'; state.bgImg='none'; }, bd);
   });
-  if(!state.showAllThemes){
-    /* 실사 카드는 추천 1순위 템플릿의 강조색·글꼴에 사진을 배경으로 */
-    const base=ids[0];
-    recPhotoIds().forEach(pid=>{
-      const ph=BG_LIB.find(x=>x.id===pid); if(!ph) return; loadBg(pid);
-      mk(cv=>{ cv.dataset.theme=base; cv.dataset.bg=pid; }, ph.name, '실사 사진 배경 · 화면 게시·SNS 공유용', state.bgImg===pid,
-         ()=>{ state.themeId=base; state.palette='auto'; state.bgImg=pid; loadBg(pid); }, [['실사']]);
-    });
-  }
+  if(state.showAllThemes) bgs.slice(ids.length-1).forEach(bgCard); else bgs.forEach(bgCard);
   syncPicks();
-  $('#btnAllThemes').textContent = state.showAllThemes ? '추천만 보기' : `템플릿 전체 보기 (${THEMES.length}종)`;
+  $('#btnAllThemes').textContent = state.showAllThemes ? '추천만 보기' : `전체 보기 (템플릿 ${THEMES.length}종 + 배경 ${recBgIds(true).length}종)`;
 }
 $('#btnAllThemes').addEventListener('click',()=>{ state.showAllThemes=!state.showAllThemes; buildRecCards(); renderAll(); });
 $('#btnAllLayouts').addEventListener('click',()=>{ state.showAllLayouts=!state.showAllLayouts; buildLayoutCards(); renderAll(); });
@@ -4541,7 +4556,7 @@ function buildLayoutCards(){
 function markPicked(box,card){ box.querySelectorAll('.card').forEach(c=>c.setAttribute('aria-pressed',String(c===card))); }
 function syncPicks(){
   const p2=$('#pick2'), p3=$('#pick3');
-  if(p2){ const bi=BG_LIB.find(b=>b.id===state.bgImg); p2.textContent=themeById(state.themeId).name+(bi?' + 실사 '+bi.name:''); }
+  if(p2){ const bi=BG_LIB.find(b=>b.id===state.bgImg); p2.textContent=themeById(state.themeId).name+(bi?' + '+bgGrpOf(bi).name+' '+bi.name:''); }
   if(p3) p3.textContent=layoutName(state.layoutId);
 }
 document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.next)));

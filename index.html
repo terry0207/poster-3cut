@@ -331,6 +331,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           </div>
           <div class="field"><label>운영방식 <span class="hint">- 함께 운영되면 여러 개를 선택하세요.</span></label>
             <div class="chips" id="modeChips"></div>
+            <div class="benefit-sub" id="modeEtcRow" hidden><input id="f-modeEtc" maxlength="20" aria-label="기타 운영방식" placeholder="예: 유튜브 라이브, 현장 실습, 견학" style="border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 10px"></div>
           </div>
           <fieldset class="group">
             <legend>신청 기간</legend>
@@ -840,18 +841,19 @@ const state = {
 const $ = s => document.querySelector(s);
 const toastEl = $('#toast'); let toastT;
 function toast(msg, ms=2600){ toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(()=>toastEl.classList.remove('on'), ms); }
-const MODES = [{id:'offline',name:'대면'},{id:'zoom',name:'온라인(ZOOM)'},{id:'vod',name:'온라인(콘텐츠 시청)'}];
+const MODES = [{id:'offline',name:'대면'},{id:'zoom',name:'온라인(ZOOM)'},{id:'vod',name:'온라인(콘텐츠 시청)'},{id:'etc',name:'기타'}];
 function normModes(m){ const ok=(Array.isArray(m)?m:[]).filter(x=>MODES.some(q=>q.id===x)); return ok.length?MODES.map(q=>q.id).filter(id=>ok.includes(id)):['offline']; }
-function modeText(i){ return normModes(i.modes).map(id=>MODES.find(q=>q.id===id).name).join(' + '); }
+/* 기타는 입력한 글로 표시 (비어 있으면 '기타') */
+function modeText(i){ return normModes(i.modes).map(id=>id==='etc' ? (String(i.modeEtc||'').trim()||'기타') : MODES.find(q=>q.id===id).name).join(' + '); }
 /* 방식에 따라 칸 이름이 바뀜: 대면이 있으면 장소, ZOOM은 접속, 콘텐츠 시청은 시청 */
 function modeLabels(i){
   const m=normModes(i.modes), vodOnly = m.length===1 && m[0]==='vod';
   const hasEnd = vodOnly && i.endDate && i.endDate!==i.date;
   return {
     date: '운영',
-    place: m.includes('offline') ? '장소' : m.includes('zoom') ? '접속' : '시청',
-    placeForm: m.includes('offline') ? '장소' : m.includes('zoom') ? 'ZOOM 접속 안내' : '시청 방법',
-    placeHint: m.includes('offline') ? '' : m.includes('zoom') ? '예: 신청자에게 ZOOM 링크 개별 안내' : '예: 학습관리시스템(LMS)에서 시청',
+    place: m.includes('offline') ? '장소' : m.includes('zoom') ? '접속' : m.includes('vod') ? '시청' : '장소',
+    placeForm: m.includes('offline') ? '장소' : m.includes('zoom') ? 'ZOOM 접속 안내' : m.includes('vod') ? '시청 방법' : '장소·방법',
+    placeHint: m.includes('offline') ? '' : m.includes('zoom') ? '예: 신청자에게 ZOOM 링크 개별 안내' : m.includes('vod') ? '예: 학습관리시스템(LMS)에서 시청' : '예: 신청자에게 개별 안내',
     vodOnly
   };
 }
@@ -3878,6 +3880,7 @@ function syncTargets(){
   $('#f-targetEtc').value = state.info.targetEtc||'';
 }
 $('#f-targetEtc').addEventListener('input',e=>{ state.info.targetEtc=e.target.value; syncCopy(); schedule(); });
+$('#f-modeEtc').addEventListener('input',e=>{ state.info.modeEtc=e.target.value; syncCopy(); schedule(); });
 function syncModes(){
   const m = state.info.modes = normModes(state.info.modes);
   const box=$('#modeChips'); box.textContent='';
@@ -3885,8 +3888,11 @@ function syncModes(){
     b.addEventListener('click',()=>{ const cur=normModes(state.info.modes);
       if(cur.includes(q.id)){ if(cur.length===1){ toast('운영 방식은 하나 이상 골라야 합니다.'); return; } state.info.modes=cur.filter(x=>x!==q.id); }
       else state.info.modes=[...cur,q.id];
-      syncModes(); syncCopy(); schedule(); });
+      syncModes(); syncCopy(); schedule();
+      if(q.id==='etc' && state.info.modes.includes('etc')) $('#f-modeEtc').focus(); });
     box.appendChild(b); });
+  $('#modeEtcRow').hidden = !m.includes('etc');
+  $('#f-modeEtc').value = state.info.modeEtc||'';
   const lb=modeLabels(state.info);
   $('#timeHint').textContent = $('#timeHint2').textContent = lb.vodOnly ? '선택' : '';
   $('#lbl-place').textContent = lb.placeForm;
@@ -4719,7 +4725,7 @@ async function openDesign(it,reuse){
 function newDesign(){
   const keep = {host:state.info.host||'', contact:state.info.contact||''};
   state.info = { title:'', category:CATS[0], host:keep.host, date:'', endDate:'', timeStart:'', timeEnd:'', place:'', targets:['재학생'], targetEtc:'',
-    content:'', contact:keep.contact, url:'', benefits:{pointOn:false, points:1, customOn:false, custom:[]}, modes:['offline'],
+    content:'', contact:keep.contact, url:'', benefits:{pointOn:false, points:1, customOn:false, custom:[]}, modes:['offline'], modeEtc:'',
     applyStart:'', applyStartTime:'', applyEnd:'', applyTime:'', schedType:'single', sessions:[], steps:[] };
   clearTimeout(reRecT); reRecTok++; $('#recNote').hidden=true;
   Object.assign(state, { editingId:null, reuse:false, copyAuto:true, copyEdit:{}, recs:[], recDone:false, recTitle:'', showAllThemes:false, showAllLayouts:false, themeId:'campus', layoutId:'top', format:'poster', fontScale:1,

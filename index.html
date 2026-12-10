@@ -1176,6 +1176,23 @@ const THEME_LAYOUT = {campus:'top',sky:'hero',coral:'circle',mono:'minimal',fore
 function pairLayout(id){ const l=THEME_LAYOUT[id]; if(!l || schedOf()!=='single' || state.photo) return state.layoutId; if(l==='date' && !state.info.date) return 'top'; return l; }
 /* 2단계 카드에 그릴 배치: 지금 고른 템플릿은 지금 배치 그대로(오른쪽 미리보기와 같게), 나머지는 짝 배치 */
 function cardLayout(id){ return id===state.themeId ? state.layoutId : pairLayout(id); }
+/* 그림 상단형 위 칸(사진 없을 때): 강조색 그라데이션 + 빛 원·고리·점 격자 + 오른쪽에 큰 그림 */
+function heroBanner(L,x,y,w,h){
+  const {ctx,d,t}=L, A=isHex(t.accent)?t.accent:'#2747d6', A2=mixHex(A,'#ffffff',0.38), A3=mixHex(A,'#000000',0.22);
+  ctx.save(); rr(ctx,x,y,w,h,26); ctx.clip();
+  const g=ctx.createLinearGradient(x,y,x+w,y+h); g.addColorStop(0,A3); g.addColorStop(0.55,A); g.addColorStop(1,A2); ctx.fillStyle=g; ctx.fillRect(x,y,w,h);
+  const c=(cx,cy,r,a)=>{ ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fillStyle=`rgba(255,255,255,${a})`; ctx.fill(); };
+  c(x+w*0.78,y+h*0.5,h*0.62,0.14); c(x+w*0.78,y+h*0.5,h*0.44,0.12); c(x+w*0.08,y+h*1.05,h*0.5,0.1); c(x+w*0.46,y-h*0.2,h*0.34,0.08);
+  ctx.strokeStyle='rgba(255,255,255,0.28)'; ctx.lineWidth=3; [0.78,0.98].forEach(k=>{ ctx.beginPath(); ctx.arc(x+w*0.78,y+h*0.5,h*k,0,Math.PI*2); ctx.stroke(); });
+  /* 왼쪽: 점 격자와 사선 빛줄기 */
+  ctx.fillStyle='rgba(255,255,255,0.35)'; const sp=h*0.085;
+  for(let i=0;i<6;i++) for(let j=0;j<4;j++){ ctx.beginPath(); ctx.arc(x+w*0.07+i*sp,y+h*0.2+j*sp,Math.max(2.5,h*0.012),0,Math.PI*2); ctx.fill(); }
+  ctx.strokeStyle='rgba(255,255,255,0.22)'; ctx.lineWidth=Math.max(6,h*0.03); ctx.lineCap='round';
+  [[0.3,0.82,0.5,0.62],[0.36,0.92,0.52,0.76]].forEach(([x1,y1,x2,y2])=>{ ctx.beginPath(); ctx.moveTo(x+w*x1,y+h*y1); ctx.lineTo(x+w*x2,y+h*y2); ctx.stroke(); });
+  pattern(L,x,y,w,h,true);
+  ctx.restore();
+  if(d.art){ const a=h*0.92; drawArt(ctx,d.art,x+w*0.78-a/2,y+(h-a)/2,a,artPal(t,true)); }
+}
 function themeDeco(L){
   if(state.bw) return; const {ctx,t}=L, W=L.fullW||L.W, H=L.H, kind=THEME_DECO[t.id]; if(!kind) return;
   const A=t.accent, F=t.fg, D=t.dark, k=D?1:0.8, U=Math.min(W,H);
@@ -3440,8 +3457,7 @@ const NEW_LAYOUTS = {
         /* 실사 배경: 위 칸은 같은 사진을 어둡게 하지 않고 보여 주는 창 */
         cover(ctx,t.bgPhoto,P,y,cw,vh,26);
         ctx.save(); ctx.strokeStyle='rgba(255,255,255,0.35)'; ctx.lineWidth=2; rr(ctx,P+1,y+1,cw-2,vh-2,25); ctx.stroke(); ctx.restore(); });
-      else { ctx.fillStyle=t.accent; rr(ctx,P,y,cw,vh,26); ctx.fill(); pattern(L,P,y,cw,vh,true);
-        const a=vh*0.86; drawArt(ctx,d.art,P+(cw-a)/2,y+(vh-a)/2,a,artPal(t,true)); }
+      else withEl(ctx,'art',{x:P,y,w:cw,h:vh},()=>heroBanner(L,P,y,cw,vh));
       y+=vh+gap;
     }
     y=nlHeadDraw(L,h,P,y,'left')+gap;

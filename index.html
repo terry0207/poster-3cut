@@ -331,7 +331,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           </div>
           <div class="field"><label>운영방식 <span class="hint">- 함께 운영되면 여러 개를 선택하세요.</span></label>
             <div class="chips" id="modeChips"></div>
-            <div class="benefit-sub" id="modeEtcRow" hidden><input id="f-modeEtc" maxlength="20" aria-label="기타 운영방식" placeholder="예: 유튜브 라이브, 현장 실습, 견학" style="border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 10px"></div>
+            <div class="benefit-sub" id="modeEtcRow" hidden><input id="f-modeEtc" maxlength="20" aria-label="운영방식 직접 입력" placeholder="예: 유튜브 라이브, 현장 실습, 견학" style="border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 10px"></div>
           </div>
           <fieldset class="group">
             <legend>신청 기간</legend>
@@ -841,9 +841,9 @@ const state = {
 const $ = s => document.querySelector(s);
 const toastEl = $('#toast'); let toastT;
 function toast(msg, ms=2600){ toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(()=>toastEl.classList.remove('on'), ms); }
-const MODES = [{id:'offline',name:'대면'},{id:'zoom',name:'온라인(ZOOM)'},{id:'vod',name:'온라인(콘텐츠 시청)'},{id:'etc',name:'기타'}];
+const MODES = [{id:'offline',name:'대면'},{id:'zoom',name:'온라인(ZOOM)'},{id:'vod',name:'온라인(콘텐츠 시청)'},{id:'etc',name:'직접 입력'}];
 function normModes(m){ const ok=(Array.isArray(m)?m:[]).filter(x=>MODES.some(q=>q.id===x)); return ok.length?MODES.map(q=>q.id).filter(id=>ok.includes(id)):['offline']; }
-/* 기타는 입력한 글로 표시 (비어 있으면 '기타') */
+/* 직접 입력은 입력한 글로 표시 (비어 있으면 '기타') */
 function modeText(i){ return normModes(i.modes).map(id=>id==='etc' ? (String(i.modeEtc||'').trim()||'기타') : MODES.find(q=>q.id===id).name).join(' + '); }
 /* 방식에 따라 칸 이름이 바뀜: 대면이 있으면 장소, ZOOM은 접속, 콘텐츠 시청은 시청 */
 function modeLabels(i){
@@ -3870,7 +3870,7 @@ function fillForm(){ syncSched(); state.info.contact=fmtPhone(state.info.contact
 function syncTargets(){
   const sel = state.info.targets = normTargets(state.info.targets);
   const box=$('#targetChips'); box.textContent='';
-  TARGETS.forEach(name=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=name; b.setAttribute('aria-pressed',String(sel.includes(name)));
+  TARGETS.forEach(name=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=name==='기타'?'직접 입력':name; b.setAttribute('aria-pressed',String(sel.includes(name)));
     b.addEventListener('click',()=>{ const cur=normTargets(state.info.targets);
       state.info.targets = cur.includes(name) ? cur.filter(x=>x!==name) : [...cur,name];
       syncTargets(); syncCopy(); schedule();

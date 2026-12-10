@@ -415,7 +415,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <!-- 2. 디자인 추천 -->
         <div class="view" id="v2">
           <div class="vhead"><h2>어울리는 디자인을 고르세요</h2></div>
-          <p class="lead" id="recLead">프로그램 분류에 맞춰 템플릿 3종과 주제에 맞는 실사 사진 3종을 추천했습니다. 포스터를 선택하면, 오른쪽에서 크게 볼 수 있고 두 번 누르면 바로 다음 단계로 넘어갑니다.</p>
+          <p class="lead" id="recLead">프로그램 분류에 맞춰 배경과 배치가 서로 다른 템플릿 20종 중 3종과 주제에 맞는 실사 사진 3종을 추천했습니다. 포스터를 선택하면, 오른쪽에서 크게 볼 수 있고 두 번 누르면 바로 다음 단계로 넘어갑니다.</p>
           <div id="recNote" class="note" hidden></div>
           <button class="btn sm" id="btnAllThemes" style="align-self:flex-start">템플릿 전체 보기</button>
           <div class="cards" id="recCards"></div>
@@ -1163,7 +1163,94 @@ function bg(L){ if(L.noBg) return; const {ctx,t}=L, W=L.fullW||L.W, H=L.H;
     const c=t.bgTone==='dark'?'8,10,22':'255,255,255', a=t.bgTone==='dark'?(t.bgKind==='photo'?[0.55,0.34,0.76]:[0.5,0.18,0.62]):(t.bgKind==='photo'?[0.5,0.3,0.55]:[0.55,0.12,0.6]);
     const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,`rgba(${c},${a[0]})`); g.addColorStop(0.45,`rgba(${c},${a[1]})`); g.addColorStop(1,`rgba(${c},${a[2]})`);
     ctx.fillStyle=g; ctx.fillRect(0,0,W,H); return; }
-  const g=ctx.createLinearGradient(0,0,W*0.5,H); g.addColorStop(0,t.bg[0]); g.addColorStop(1,t.bg[1]); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
+  const g=ctx.createLinearGradient(0,0,W*0.5,H); g.addColorStop(0,t.bg[0]); g.addColorStop(1,t.bg[1]); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); themeDeco(L); }
+/* ============ 템플릿 고유 배경 구성: 20종이 색만 다른 것이 아니라 배경 짜임새부터 다르게 ============ */
+const THEME_DECO = {campus:'arches',sky:'blobs',coral:'sunrise',mono:'swiss',forest:'hills',dsured:'diag',night:'neongrid',lavender:'pills',
+  ocean:'swell',peach:'quarters',mint:'stripes',charcoal:'gilt',sunny:'rays',berry:'rings',paper:'tape',cobalt:'blocks',
+  terracotta:'colonnade',sakura:'bokeh',slate:'chevron',dusk:'retro'};
+/* 템플릿마다 짝이 되는 배치: 2단계에서 20종이 배치 시안처럼 서로 다른 짜임새로 보이게 (3단계에서 바꿀 수 있음) */
+const THEME_LAYOUT = {campus:'top',sky:'hero',coral:'circle',mono:'minimal',forest:'side',dsured:'diagonal',night:'grid',lavender:'boxed',
+  ocean:'split',peach:'corner',mint:'stripe',charcoal:'frame',sunny:'ticket',berry:'band',paper:'left',cobalt:'bigtype',
+  terracotta:'timeline',sakura:'photo',slate:'date',dusk:'center'};
+/* 짝 배치를 쓸 수 있을 때만: 하루 행사이고 첨부 사진이 없을 때. 날짜형은 날짜가 있어야 한다 */
+function pairLayout(id){ const l=THEME_LAYOUT[id]; if(!l || schedOf()!=='single' || state.photo) return state.layoutId; if(l==='date' && !state.info.date) return 'top'; return l; }
+/* 2단계 카드에 그릴 배치: 지금 고른 템플릿은 지금 배치 그대로(오른쪽 미리보기와 같게), 나머지는 짝 배치 */
+function cardLayout(id){ return id===state.themeId ? state.layoutId : pairLayout(id); }
+function themeDeco(L){
+  if(state.bw) return; const {ctx,t}=L, W=L.fullW||L.W, H=L.H, kind=THEME_DECO[t.id]; if(!kind) return;
+  const A=t.accent, F=t.fg, D=t.dark, k=D?1:0.8, U=Math.min(W,H);
+  const lit=a=>D?`rgba(255,255,255,${a})`:hexA(F,a*0.55);       /* 바탕보다 밝은/진한 톤 */
+  const shade=a=>D?`rgba(0,0,0,${a})`:`rgba(255,255,255,${a*1.6})`;
+  ctx.save(); ctx.beginPath(); ctx.rect(0,0,W,H); ctx.clip();
+  const circ=(x,y,r,fill)=>{ ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle=fill; ctx.fill(); };
+  const ring=(x,y,r,col,lw)=>{ ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.stroke(); };
+  if(kind==='arches'){ /* 아래에서 솟는 아치 겹 */
+    for(let i=6;i>=1;i--){ ctx.beginPath(); const r=W*0.16*i; ctx.arc(W*0.5,H+W*0.06,r,Math.PI,0); ctx.fillStyle=i%2?lit(0.1):shade(0.12); ctx.fill(); }
+    ring(W*0.5,H+W*0.06,W*0.16*6+10,hexA(A,0.6*k),5);
+  } else if(kind==='blobs'){ /* 부드러운 색 번짐 */
+    [[W*0.92,H*0.1,U*0.75,A,0.5],[W*0.02,H*0.5,U*0.6,'#5fb2ff',0.45],[W*0.7,H*0.98,U*0.7,A,0.35]].forEach(([x,y,r,c,a])=>{
+      const g=ctx.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,hexA(c,a*k)); g.addColorStop(1,hexA(c,0)); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); });
+  } else if(kind==='sunrise'){ /* 아래쪽 큰 해와 빛살 */
+    const cx=W*0.5, cy=H*1.02;
+    for(let i=0;i<24;i++){ if(i%2) continue; const a1=Math.PI+i*Math.PI/24, a2=a1+Math.PI/24; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(a1)*H*1.4,cy+Math.sin(a1)*H*1.4); ctx.lineTo(cx+Math.cos(a2)*H*1.4,cy+Math.sin(a2)*H*1.4); ctx.closePath(); ctx.fillStyle='rgba(255,255,255,0.18)'; ctx.fill(); }
+    circ(cx,cy,W*0.46,'rgba(255,236,190,0.45)'); circ(cx,cy,W*0.32,'rgba(255,250,230,0.45)');
+  } else if(kind==='swiss'){ /* 스위스 타이포 포스터: 큰 원 윤곽 + 굵은 막대 */
+    ring(W*0.86,H*0.2,W*0.36,hexA(A,0.85),Math.max(6,W*0.012));
+    ctx.fillStyle=hexA(F,0.9); ctx.fillRect(0,H*0.012,W*0.42,Math.max(10,H*0.008));
+    ctx.fillStyle=hexA(A,0.9); ctx.fillRect(W-Math.max(14,W*0.018),H*0.55,Math.max(14,W*0.018),H*0.45);
+  } else if(kind==='hills'){ /* 겹겹 능선 */
+    for(let k2=0;k2<4;k2++){ ctx.beginPath(); ctx.moveTo(0,H); const base=H*(0.74+k2*0.07);
+      for(let x=0;x<=W;x+=W/60){ ctx.lineTo(x,base-Math.sin(x/W*Math.PI*(1.4+k2*0.5)+k2*1.7)*H*(0.05-k2*0.008)-Math.sin(x/W*Math.PI*5+k2)*H*0.01); }
+      ctx.lineTo(W,H); ctx.closePath(); ctx.fillStyle=k2===0?hexA(A,0.16):shade(0.12+k2*0.05); ctx.fill(); }
+  } else if(kind==='diag'){ /* 굵은 사선 띠 */
+    [[0.55,0.16,lit(0.10)],[0.78,0.07,shade(0.16)],[0.92,0.03,hexA(A,0.55)]].forEach(([o,wd,c])=>{ ctx.beginPath(); ctx.moveTo(W*o,0); ctx.lineTo(W*(o+wd),0); ctx.lineTo(W*(o+wd)-H*0.55,H); ctx.lineTo(W*o-H*0.55,H); ctx.closePath(); ctx.fillStyle=c; ctx.fill(); });
+  } else if(kind==='neongrid'){ /* 원근 네온 바닥 격자 */
+    const hz=H*0.7, cx=W*0.5; ctx.strokeStyle=hexA(A,0.32); ctx.lineWidth=2;
+    for(let i=-12;i<=12;i++){ ctx.beginPath(); ctx.moveTo(cx+i*W*0.02,hz); ctx.lineTo(cx+i*W*0.2,H); ctx.stroke(); }
+    for(let j=1;j<=9;j++){ const y=hz+(H-hz)*Math.pow(j/9,2); ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+    const g=ctx.createLinearGradient(0,hz-H*0.08,0,hz+4); g.addColorStop(0,hexA(A,0)); g.addColorStop(1,hexA(A,0.35)); ctx.fillStyle=g; ctx.fillRect(0,hz-H*0.08,W,H*0.08+4);
+  } else if(kind==='pills'){ /* 기울어진 캡슐 */
+    [[0.86,0.08,0.4,-35,A,0.32],[0.04,0.6,0.3,-35,A,0.2],[0.97,0.52,0.24,-35,A,0.24],[0.24,0.97,0.34,-35,A,0.26]].forEach(([x,y,l,r,c,a])=>{
+      ctx.save(); ctx.translate(W*x,H*y); ctx.rotate(r*Math.PI/180); const len=W*l, th=len*0.32; rr(ctx,-len/2,-th/2,len,th,th/2); ctx.fillStyle=hexA(c,a); ctx.fill(); ctx.restore(); });
+  } else if(kind==='swell'){ /* 채워진 물결 층 */
+    for(let k2=0;k2<4;k2++){ ctx.beginPath(); ctx.moveTo(0,H); const base=H*(0.78+k2*0.06);
+      for(let x=0;x<=W;x+=W/80) ctx.lineTo(x,base+Math.sin(x/W*Math.PI*3+k2*1.3)*H*0.022);
+      ctx.lineTo(W,H); ctx.closePath(); ctx.fillStyle=k2===1?hexA(A,0.22):lit(0.05+k2*0.025); ctx.fill(); }
+  } else if(kind==='quarters'){ /* 모서리 사분원 */
+    circ(W,0,W*0.52,hexA(A,0.22)); circ(W,0,W*0.32,hexA(A,0.22)); circ(0,H,W*0.46,hexA(A,0.2)); circ(0,H,W*0.22,shade(0.5));
+  } else if(kind==='stripes'){ /* 세로 줄무늬 */
+    const n=9; for(let i=0;i<n;i++){ if(i%2) continue; ctx.fillStyle=hexA(A,0.06+0.02*(i%3)); ctx.fillRect(W*i/n,0,W/n,H); }
+    ctx.fillStyle=hexA(A,0.5); ctx.fillRect(0,H-Math.max(10,H*0.008),W,Math.max(10,H*0.008));
+  } else if(kind==='gilt'){ /* 금빛 이중 테두리와 모서리 장식 */
+    const m=U*0.035; ctx.strokeStyle=hexA(A,0.8); ctx.lineWidth=3; ctx.strokeRect(m,m,W-2*m,H-2*m); ctx.lineWidth=1.2; ctx.strokeRect(m+12,m+12,W-2*m-24,H-2*m-24);
+    [[m,m,1,1],[W-m,m,-1,1],[m,H-m,1,-1],[W-m,H-m,-1,-1]].forEach(([x,y,sx,sy])=>{ ctx.beginPath(); ctx.moveTo(x+sx*U*0.09,y); ctx.quadraticCurveTo(x+sx*U*0.02,y+sy*U*0.02,x,y+sy*U*0.09); ctx.lineWidth=3; ctx.stroke(); });
+  } else if(kind==='rays'){ /* 위에서 퍼지는 햇살 */
+    const cx=W*0.5, cy=-H*0.05; for(let i=0;i<36;i++){ if(i%2) continue; const a1=i*Math.PI*2/36, a2=a1+Math.PI*2/36; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(a1)*H*1.6,cy+Math.sin(a1)*H*1.6); ctx.lineTo(cx+Math.cos(a2)*H*1.6,cy+Math.sin(a2)*H*1.6); ctx.closePath(); ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.fill(); }
+    circ(cx,cy,W*0.22,hexA(A,0.2));
+  } else if(kind==='rings'){ /* 겹친 큰 원 윤곽 */
+    [[0.82,0.16,0.42],[1.02,0.34,0.36],[0.1,0.86,0.34],[-0.05,0.7,0.26]].forEach(([x,y,r],i)=>ring(W*x,H*y,W*r,i%2?lit(0.12):hexA(A,0.45),Math.max(4,W*0.008)));
+    circ(W*0.82,H*0.16,W*0.12,hexA(A,0.18));
+  } else if(kind==='tape'){ /* 종이 조각과 마스킹테이프 */
+    [[0.84,0.1,0.34,0.2,8,'#ffffff',0.5],[0.12,0.9,0.36,0.16,-6,'#ffffff',0.45],[0.8,0.04,0.16,0.04,-14,A,0.35],[0.06,0.82,0.16,0.04,22,A,0.35]].forEach(([x,y,w2,h2,r,c,a])=>{
+      ctx.save(); ctx.translate(W*x,H*y); ctx.rotate(r*Math.PI/180); ctx.fillStyle=hexA(c,a); ctx.fillRect(-W*w2/2,-H*h2/2,W*w2,H*h2); ctx.restore(); });
+  } else if(kind==='blocks'){ /* 큼직한 색 블록 구성 */
+    ctx.fillStyle=shade(0.28); ctx.fillRect(W*0.62,0,W*0.38,H*0.22); ctx.fillStyle=hexA(A,0.9); ctx.fillRect(W*0.62,H*0.22,W*0.14,H*0.035);
+    ctx.fillStyle=lit(0.14); ctx.fillRect(0,H*0.8,W*0.3,H*0.2); ctx.fillStyle=shade(0.12); ctx.fillRect(W*0.3,H*0.92,W*0.7,H*0.08);
+  } else if(kind==='colonnade'){ /* 아래쪽 아치 창 열 */
+    const n=5, cw=W/n, top=H*0.72; for(let i=0;i<n;i++){ const x=i*cw+cw*0.16, w2=cw*0.68; ctx.beginPath(); ctx.moveTo(x,H); ctx.lineTo(x,top+w2/2); ctx.arc(x+w2/2,top+w2/2,w2/2,Math.PI,0); ctx.lineTo(x+w2,H); ctx.closePath(); ctx.fillStyle=i%2?shade(0.18):hexA(A,0.2); ctx.fill(); }
+  } else if(kind==='bokeh'){ /* 흩날리는 둥근 빛 */
+    const pts=[[0.9,0.08,0.13],[0.75,0.2,0.06],[0.97,0.3,0.08],[0.62,0.06,0.04],[0.06,0.5,0.07],[0.15,0.9,0.12],[0.35,0.97,0.06],[0.02,0.75,0.05],[0.88,0.92,0.07]];
+    pts.forEach(([x,y,r],i)=>circ(W*x,H*y,W*r,hexA(i%3?A:'#ffffff',i%3?0.2:0.6)));
+  } else if(kind==='chevron'){ /* 오른쪽 큰 꺾쇠 띠 */
+    for(let i=0;i<3;i++){ const o=W*(0.7+i*0.1), th=W*0.05; ctx.beginPath(); ctx.moveTo(o,0); ctx.lineTo(o+th,0); ctx.lineTo(o+th+W*0.2,H*0.5); ctx.lineTo(o+th,H); ctx.lineTo(o,H); ctx.lineTo(o+W*0.2,H*0.5); ctx.closePath(); ctx.fillStyle=i===1?hexA(A,0.22):hexA(F,0.06); ctx.fill(); }
+  } else if(kind==='retro'){ /* 레트로 노을: 줄 그은 해 + 지평선 */
+    const cx=W*0.5, cy=H*0.84, r=W*0.34; ctx.save(); ctx.beginPath(); ctx.arc(cx,cy,r,Math.PI,0); ctx.closePath(); ctx.clip();
+    const g=ctx.createLinearGradient(0,cy-r,0,cy); g.addColorStop(0,hexA(A,0.55)); g.addColorStop(1,'rgba(255,80,140,0.35)'); ctx.fillStyle=g; ctx.fillRect(cx-r,cy-r,2*r,r);
+    ctx.fillStyle=hexA(t.bg[0],0.9); for(let i=0;i<6;i++){ const hh=4+i*3; ctx.fillRect(cx-r,cy-r*0.5+i*r*0.09,2*r,hh); } ctx.restore();
+    ctx.fillStyle=shade(0.25); ctx.fillRect(0,cy,W,H-cy); ctx.strokeStyle=hexA(A,0.3); ctx.lineWidth=2; for(let j=1;j<6;j++){ const y=cy+(H-cy)*Math.pow(j/6,1.8); ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+  }
+  ctx.restore();
+}
 /* 분류 태그(채움) + 운영 방식 태그(테두리)를 한 줄로 */
 function tagRaw(L,x,y,align,fill,color){
   const {ctx,d}=L; const items=[]; if(d.category) items.push({t:d.category,solid:true}); if(d.mode) items.push({t:d.mode,solid:false});
@@ -3851,7 +3938,7 @@ async function renderAll(){
   $('#capSize').textContent = '형식 · '+FMT[state.format].name;
   $('#sideDept').textContent = state.info.host||'';
   $('#capArt').textContent = '배경 그림 · '+(L_art()||'없음');
-  if(state.step===2) document.querySelectorAll('#recCards canvas').forEach(c=>draw(c,c.dataset.theme,state.layoutId));
+  if(state.step===2) document.querySelectorAll('#recCards canvas').forEach(c=>draw(c,c.dataset.theme,c.dataset.tpl?cardLayout(c.dataset.theme):state.layoutId));
   if(state.step===3) document.querySelectorAll('#layoutCards canvas').forEach(c=>draw(c,state.themeId,c.dataset.layout));
 }
 
@@ -4340,7 +4427,7 @@ async function computeRec(){
   }
 }
 function applyRec(res){
-  if(res.ai){ state.copy=res.copy; state.recs=res.recs; state.aiArt=res.art; state.copyAuto=false; state.copyEdit={}; $('#recLead').textContent='AI가 프로그램 주제를 분석해 템플릿 3종과 주제에 맞는 실사 사진 3종을 추천했습니다. 포스터를 선택하면, 오른쪽에서 크게 볼 수 있고 두 번 누르면 바로 다음 단계로 넘어갑니다.'; }
+  if(res.ai){ state.copy=res.copy; state.recs=res.recs; state.aiArt=res.art; state.copyAuto=false; state.copyEdit={}; $('#recLead').textContent='AI가 프로그램 주제를 분석해 배경과 배치가 서로 다른 템플릿 20종 중 3종과 주제에 맞는 실사 사진 3종을 추천했습니다. 포스터를 선택하면, 오른쪽에서 크게 볼 수 있고 두 번 누르면 바로 다음 단계로 넘어갑니다.'; }
   else { useRules(); state.aiArt=null; }
   /* 추천 1순위 템플릿 + 주제에 맞는 배치를 바로 적용 */
   let layout=res.layout||null;
@@ -4375,7 +4462,7 @@ function onTitleChanged(){
     renderAll(); toast('프로그램명이 바뀌어 디자인 추천을 다시 적용했습니다.',3200);
   },1200);
 }
-function useRules(){ state.copy=ruleCopy(state.info); state.recs=ruleRecs(state.info); state.copyAuto=true; state.copyEdit={}; $('#recLead').textContent='프로그램 분류에 맞춰 템플릿 3종과 주제에 맞는 실사 사진 3종을 추천했습니다. 포스터를 선택하면, 오른쪽에서 크게 볼 수 있고 두 번 누르면 바로 다음 단계로 넘어갑니다.'; }
+function useRules(){ state.copy=ruleCopy(state.info); state.recs=ruleRecs(state.info); state.copyAuto=true; state.copyEdit={}; $('#recLead').textContent='프로그램 분류에 맞춰 배경과 배치가 서로 다른 템플릿 20종 중 3종과 주제에 맞는 실사 사진 3종을 추천했습니다. 포스터를 선택하면, 오른쪽에서 크게 볼 수 있고 두 번 누르면 바로 다음 단계로 넘어갑니다.'; }
 /* 1단계 입력을 포스터 문구에 실시간 반영. 4단계에서 직접 고친 항목(메인 문구·핵심 항목)만 그대로 둔다 */
 function syncCopy(){
   if(state.copyAuto){ state.copy=ruleCopy(state.info); return; }
@@ -4408,8 +4495,8 @@ function buildRecCards(){
   ids.forEach(id=>{
     const t=themeById(id); const r=recs.find(x=>x.themeId===id); const idx=recs.indexOf(r);
     const bd=[]; if(idx===0) bd.push(['추천 1순위']); if((USAGE.themes[id]||0)>=3) bd.push(['최근 많이 쓰임','used']);
-    mk(cv=>{ cv.dataset.theme=id; }, t.name, r?r.reason:t.mood, state.themeId===id && noBg,
-       ()=>{ state.themeId=id; state.palette='auto'; state.bgImg='none'; }, bd);
+    mk(cv=>{ cv.dataset.theme=id; cv.dataset.tpl='1'; }, t.name, r?r.reason:t.mood, state.themeId===id && noBg,
+       ()=>{ if(state.themeId!==id) state.layoutId=pairLayout(id); state.themeId=id; state.palette='auto'; state.bgImg='none'; }, bd);
   });
   if(!state.showAllThemes){
     /* 실사 카드는 추천 1순위 템플릿의 강조색·글꼴에 사진을 배경으로 */

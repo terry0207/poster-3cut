@@ -208,6 +208,14 @@ h2{font-size:19px;margin:0;letter-spacing:-.01em;text-wrap:balance}
 .badge{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:99px;background:var(--accent);color:var(--accent-ink);margin-left:4px;vertical-align:1px}
 .card .badge.used,.badge.used{background:var(--line);color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
+.bglib{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.bglib button{position:relative;border:2px solid var(--line);border-radius:8px;padding:0;overflow:hidden;background:var(--bg);cursor:pointer;aspect-ratio:1/1;font:inherit}
+.bglib button img{width:100%;height:100%;object-fit:cover;display:block}
+.bglib button span{position:absolute;left:0;right:0;bottom:0;font-size:11px;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65));padding:10px 4px 3px;text-align:center}
+.bglib button.none span{position:static;color:var(--muted);background:none;padding:0}
+.bglib button.none{display:flex;align-items:center;justify-content:center}
+.bglib button[aria-pressed="true"]{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
+.bglib button em{position:absolute;top:3px;left:3px;font-style:normal;font-size:10px;font-weight:800;background:var(--brand);color:#fff;border-radius:4px;padding:1px 4px}
 .chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 10px;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .chip i{width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.15)}
 .chip[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--surface);font-weight:600}
@@ -441,6 +449,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           <div class="field"><label>그림 스타일</label><div class="chips" id="artStyleChips"></div></div>
           <div class="field"><label>배경 그림 <span class="hint">사진을 첨부하면 사진이 우선합니다</span></label><div class="chips" id="artChips"></div></div>
           <div class="field"><label>배경 문양</label><div class="chips" id="patChips"></div></div>
+          <div class="field"><label>입체 배경 <span class="hint">화면·SNS용. 흑백 인쇄용을 켜면 배경 없이 인쇄됩니다</span></label><div class="bglib" id="bgLib"></div></div>
           <div class="field" id="photoFxField"><label>사진 효과</label><div class="chips" id="fxChips"></div><label style="margin-top:6px">사진 모양 <span class="hint">상단 타이틀형·좌측 정렬형에서 적용</span></label><div class="chips" id="shapeChips"></div></div>
           <div class="field"><label>형식</label><div class="seg fmtseg" id="fmtSeg2"></div></div>
         </div>
@@ -654,12 +663,39 @@ const FONTS = [
 const DECOS = [{id:'none',name:'기본'},{id:'marker',name:'형광펜'},{id:'underline',name:'밑줄'},{id:'shadow',name:'그림자'},{id:'outline',name:'외곽선'},{id:'grad',name:'그라데이션'}];
 /* 흑백 인쇄용 색: 흰 바탕 + 검은 글자 + 진회색 강조 (흑백 프린터에서도 대비가 분명하고 토너를 아낀다) */
 const BW_PAL={bg:['#ffffff','#ffffff'],fg:'#111111',sub:'#3a3a3a',accent:'#262626',accentFg:'#ffffff',panel:'#f0f0f0',dark:false,logo:'color',logoAccent:'white'};
+/* 입체 배경 라이브러리: bg/ 폴더의 이미지(정사각형, 형식에 맞게 가운데를 잘라 씀). tone=dark면 흰 글자, light면 검은 글자 */
+const BG_LIB=[
+  {id:'tech',name:'네온 테크',tone:'dark',cats:['학생 모집','취업·진로','특강','워크숍']},
+  {id:'stage',name:'무대 조명',tone:'dark',cats:['대학 행사','특강']},
+  {id:'waves',name:'디지털 물결',tone:'dark',cats:['특강','워크숍','학술행사']},
+  {id:'spheres',name:'3D 구슬',tone:'dark',cats:['대학 행사','비교과','캠프']},
+  {id:'city',name:'야경 보케',tone:'dark',cats:['대학 행사','견학']},
+  {id:'space',name:'우주',tone:'dark',cats:['학술행사','학생 모집']},
+  {id:'aurora',name:'오로라',tone:'dark',cats:['캠프','견학','비교과']},
+  {id:'gold',name:'골드 파티클',tone:'dark',cats:['학술행사','대학 행사']},
+  {id:'paper',name:'종이 레이어',tone:'light',cats:['행정 안내','비교과','워크숍']},
+  {id:'blocks',name:'3D 블록',tone:'light',cats:['행정 안내','취업·진로','학생 모집']}
+];
+const BG_IMG={};
+function bgItem(){ return state.bw ? null : BG_LIB.find(b=>b.id===state.bgImg)||null; }
+function loadBg(id){ const b=BG_LIB.find(x=>x.id===id); if(!b || BG_IMG[id]) return; BG_IMG[id]='loading';
+  const im=new Image(); im.onload=()=>{ BG_IMG[id]=im; renderAll(); }; im.onerror=()=>{ delete BG_IMG[id]; toast('배경 이미지를 불러오지 못했습니다.'); }; im.src='bg/'+id+'.jpg'; }
+function mixHex(a,b,k){ const x=parseInt(a.slice(1),16), y=parseInt(b.slice(1),16); const c=(s)=>Math.round(((x>>s)&255)*(1-k)+((y>>s)&255)*k); return '#'+[16,8,0].map(s=>c(s).toString(16).padStart(2,'0')).join(''); }
+const isHex=c=>/^#[0-9a-f]{6}$/i.test(c||'');
+/* 배경 위 글자색: 어두운 배경이면 흰 글자 + 밝힌 강조색, 밝은 배경이면 검은 글자 + 진한 강조색 */
+function bgPal(t,b,img){
+  if(b.tone==='dark'){ const acc=isHex(t.accent)?(t.dark?t.accent:mixHex(t.accent,'#ffffff',0.45)):'#7fd8ff';
+    return {...t,bg:['#0a0d1a','#0a0d1a'],fg:'#ffffff',sub:'#dfe4f2',accent:acc,accentFg:'#10131c',panel:'rgba(10,13,26,0.55)',dark:true,logo:'white',logoAccent:'black',bgPhoto:img,bgTone:'dark'}; }
+  const acc=isHex(t.accent)?(t.dark?mixHex(t.accent,'#000000',0.45):t.accent):'#2747d6';
+  return {...t,bg:['#f4f6fb','#f4f6fb'],fg:'#15181f',sub:'#3d4352',accent:acc,accentFg:'#ffffff',panel:'rgba(255,255,255,0.78)',dark:false,logo:'color',logoAccent:'white',bgPhoto:img,bgTone:'light'};
+}
 function styleTheme(base,usePal=true){
   let t=base;
   const p = usePal && state.palette!=='auto' ? PALETTES.find(x=>x.id===state.palette) : null;
   if(p){ t={...t}; PAL_KEYS.forEach(k=>t[k]=p[k]); }
   const f=FONTS.find(x=>x.id===state.fontPair); if(f && f.display) t={...t,display:f.display,dw:f.dw};
   if(usePal && state.bw) t={...t,...BW_PAL,ma:Math.min(t.ma||0.08,0.06)};
+  else if(usePal){ const b=bgItem(); if(b){ const img=BG_IMG[b.id]; if(img && img!=='loading') t=bgPal(t,b,img); else loadBg(b.id); } }
   return t;
 }
 /* 흑백 인쇄용: 다 그린 뒤 사진·로고·그림까지 회색조로 */
@@ -684,7 +720,7 @@ const state = {
   copy:null, copyAuto:true, copyEdit:{},
   themeId:'campus', layoutId:'top', format:'poster', fontScale:1,
   logo:null, logos:[], photo:null,           // {src(dataURL), img(Image), name}
-  recs:[], showAllThemes:false, showAllLayouts:false, artStyle:'auto', offsets:{}, art:'auto', aiArt:null, pattern:'auto', photoFx:'none', photoShape:'round',
+  recs:[], showAllThemes:false, showAllLayouts:false, artStyle:'auto', offsets:{}, art:'auto', aiArt:null, pattern:'auto', photoFx:'none', photoShape:'round', bgImg:'none',
   palette:'auto', fontPair:'auto', deco:'none', bw:false,
   startedAt:Date.now(), reuse:false, step:1
 };
@@ -941,7 +977,14 @@ function makeL(ctx,W,H,d,t,layoutId){
   const isP = H>W*1.2, isL = W>H*1.2;   // isL: 가로 (A4·A3 가로)
   return {ctx,W,H,d,t,isP,isL,P:isP?84:68,fs:state.fontScale*(isP?1:isL?0.92:0.88),logo:state.logo&&state.logo.img,photo:state.photo&&fxPhoto(state.photo.img,t),layoutId};
 }
-function bg(L){ if(L.noBg) return; const {ctx,W,H,t}=L; const g=ctx.createLinearGradient(0,0,W*0.5,H); g.addColorStop(0,t.bg[0]); g.addColorStop(1,t.bg[1]); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
+function bg(L){ if(L.noBg) return; const {ctx,t}=L, W=L.fullW||L.W, H=L.H;
+  if(t.bgPhoto){ const im=t.bgPhoto, sc=Math.max(W/im.width,H/im.height), iw=im.width*sc, ih=im.height*sc;
+    ctx.drawImage(im,(W-iw)/2,(H-ih)/2,iw,ih);
+    /* 글자가 잘 읽히도록 위·아래를 살짝 가리는 막(스크림) */
+    const c=t.bgTone==='dark'?'8,10,22':'255,255,255', a=t.bgTone==='dark'?[0.5,0.18,0.62]:[0.55,0.12,0.6];
+    const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,`rgba(${c},${a[0]})`); g.addColorStop(0.45,`rgba(${c},${a[1]})`); g.addColorStop(1,`rgba(${c},${a[2]})`);
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H); return; }
+  const g=ctx.createLinearGradient(0,0,W*0.5,H); g.addColorStop(0,t.bg[0]); g.addColorStop(1,t.bg[1]); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
 /* 분류 태그(채움) + 운영 방식 태그(테두리)를 한 줄로 */
 function tagRaw(L,x,y,align,fill,color){
   const {ctx,d}=L; const items=[]; if(d.category) items.push({t:d.category,solid:true}); if(d.mode) items.push({t:d.mode,solid:false});
@@ -2293,6 +2336,7 @@ const corner=(cx,cy,r,inner=0)=>(g)=>{ const gr=g.createRadialGradient(cx,cy,0,c
 
 function pattern(L,x,y,w,h,onAccent){
   if(L.noBg && !onAccent) return;
+  if(L.t.bgPhoto && !onAccent) return;
   const {ctx,t}=L; const kind=patKind(t); if(!kind) return;
   const A = onAccent ? t.accentFg : t.accent, B = onAccent ? t.accentFg : t.fg, C = onAccent ? t.accentFg : t.sub;
   const base = onAccent ? 0.16 : (t.dark ? 0.26 : 0.2);
@@ -4150,6 +4194,19 @@ function syncPicks(){
 document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.next)));
 
 /* ============ 4단계: 수정·저장 ============ */
+function buildBgLib(){
+  const box=$('#bgLib'); if(!box) return; box.textContent='';
+  const cat=state.info.category||'';
+  [{id:'none',name:'없음'},...BG_LIB].forEach(b=>{
+    const btn=document.createElement('button'); btn.type='button'; btn.setAttribute('aria-pressed',String((state.bgImg||'none')===b.id)); btn.title=b.name;
+    if(b.id==='none') btn.className='none'; else { const im=document.createElement('img'); im.src='bg/'+b.id+'_t.jpg'; im.alt=''; im.loading='lazy'; btn.appendChild(im); }
+    if(b.cats && b.cats.includes(cat)){ const e=document.createElement('em'); e.textContent='추천'; btn.appendChild(e); }
+    const sp=document.createElement('span'); sp.textContent=b.name; btn.appendChild(sp);
+    btn.addEventListener('click',()=>{ state.bgImg=b.id; if(b.id!=='none'){ loadBg(b.id); if(state.bw) toast('흑백 인쇄용이 켜져 있어 배경이 보이지 않습니다. 흑백 인쇄용을 끄면 보여요.'); }
+      box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===btn))); renderAll(); });
+    box.appendChild(btn);
+  });
+}
 function fillEditor(){
   const c = state.copy || ruleCopy(state.info); state.copy = c;
   ['kicker','subtitle'].forEach(k=>{ const el=$('#e-'+k); if(el) el.value=state.info[k]||''; });
@@ -4176,6 +4233,7 @@ function fillEditor(){
   chipRow('#decoChips',DECOS,state.deco||'none',v=>state.deco=v);
   chipRow('#artStyleChips',[{id:'auto',name:'자동 · '+styleName(kwArtStyle(state.info)||'people')},...ART_STYLES],artStyleOf(state.artStyle),v=>state.artStyle=v);
   chipRow('#patChips',[{id:'auto',name:'자동 · '+patName(autoPat())},...PATTERNS,{id:'none',name:'없음'}],state.pattern||'auto',v=>state.pattern=v);
+  buildBgLib();
   $('#photoFxField').hidden = !state.photo;
   chipRow('#fxChips',PHOTO_FX,state.photoFx||'none',v=>state.photoFx=v);
   chipRow('#shapeChips',PHOTO_SHAPE,state.photoShape||'round',v=>state.photoShape=v);
@@ -4354,7 +4412,7 @@ async function saveDesign(auto=false){
     await ensureFonts([state.themeId]);
     const th=document.createElement('canvas'); draw(th,state.themeId,state.layoutId,0.3);
     const elapsedSec = Math.round((Date.now()-state.startedAt)/1000);
-    const doc = { title:state.info.title||'제목 없음', savedAt:Date.now(), elapsedSec, themeId:state.themeId, layoutId:state.layoutId, format:state.format, fontScale:state.fontScale, art:state.art||'auto', aiArt:state.aiArt||null, artStyle:state.artStyle||'auto', offsets:JSON.parse(JSON.stringify(state.offsets||{})), linkUrl:state.linkUrl||'', goBtn:state.goBtn!==false, goText:state.goText||'', pattern:state.pattern||'auto', photoFx:state.photoFx||'none', photoShape:state.photoShape||'round', palette:state.palette||'auto', fontPair:state.fontPair||'auto', deco:state.deco||'none',
+    const doc = { title:state.info.title||'제목 없음', savedAt:Date.now(), elapsedSec, themeId:state.themeId, layoutId:state.layoutId, format:state.format, fontScale:state.fontScale, art:state.art||'auto', aiArt:state.aiArt||null, artStyle:state.artStyle||'auto', offsets:JSON.parse(JSON.stringify(state.offsets||{})), linkUrl:state.linkUrl||'', goBtn:state.goBtn!==false, goText:state.goText||'', pattern:state.pattern||'auto', photoFx:state.photoFx||'none', photoShape:state.photoShape||'round', bgImg:state.bgImg||'none', palette:state.palette||'auto', fontPair:state.fontPair||'auto', deco:state.deco||'none',
       info:{...state.info, benefits:normBenefits(state.info.benefits), modes:normModes(state.info.modes), targets:normTargets(state.info.targets)}, copy:{...state.copy}, thumb:th.toDataURL('image/jpeg',0.72),
       logo: state.logo?{builtin:true}:null, logos:(state.logos||[]).map(l=>({src:l.src,name:l.name})), photo: state.photo?{src:state.photo.saveSrc||state.photo.src,name:state.photo.name}:null };
     let dropped='';
@@ -4433,6 +4491,7 @@ async function openDesign(it,reuse){
   state.offsets = cleanOffsets(it.offsets);
   state.goBtn = it.goBtn!==false; state.goText = typeof it.goText==='string' ? it.goText.slice(0,14) : '';
   state.photoShape = PHOTO_SHAPE.some(p=>p.id===it.photoShape) ? it.photoShape : 'round';
+  state.bgImg = BG_LIB.some(b=>b.id===it.bgImg) ? it.bgImg : 'none';
   /* 예전 저장본에는 없는 값: 없으면 템플릿 기본 그대로 */
   state.palette = PALETTES.some(p=>p.id===it.palette) ? it.palette : 'auto';
   state.fontPair = FONTS.some(f=>f.id===it.fontPair) ? it.fontPair : 'auto';
@@ -4467,7 +4526,7 @@ function newDesign(){
     applyStart:'', applyStartTime:'', applyEnd:'', applyTime:'', schedType:'single', sessions:[], steps:[] };
   clearTimeout(reRecT); reRecTok++; $('#recNote').hidden=true;
   Object.assign(state, { editingId:null, reuse:false, copyAuto:true, copyEdit:{}, recs:[], recDone:false, recTitle:'', showAllThemes:false, showAllLayouts:false, themeId:'campus', layoutId:'top', format:'poster', fontScale:1,
-    art:'auto', aiArt:null, artStyle:'auto', pattern:'auto', photoFx:'none', photoShape:'round', palette:'auto', fontPair:'auto', deco:'none', offsets:{}, linkUrl:'', goBtn:true, goText:'',
+    art:'auto', aiArt:null, artStyle:'auto', pattern:'auto', photoFx:'none', photoShape:'round', bgImg:'none', palette:'auto', fontPair:'auto', deco:'none', offsets:{}, linkUrl:'', goBtn:true, goText:'',
     logos:[], photo:null, startedAt:Date.now() });
   state.copy = ruleCopy(state.info);
   ['#f-photo','#f-logo'].forEach(s=>{ const el=$(s); if(el) el.value=''; });

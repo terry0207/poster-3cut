@@ -207,6 +207,12 @@ h2{font-size:19px;margin:0;letter-spacing:-.01em;text-wrap:balance}
 .card .badge{color:var(--accent-ink);font-size:10.5px}
 .badge{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:99px;background:var(--accent);color:var(--accent-ink);margin-left:4px;vertical-align:1px}
 .card .badge.used,.badge.used{background:var(--line);color:var(--muted)}
+/* 디자인 추천·배치 시안: 한 줄에 3장, 6장이 스크롤 없이 한 화면에. 설명은 마우스를 올리면 */
+#recCards,#layoutCards{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#recCards .card,#layoutCards .card{padding:5px;gap:4px;border-radius:8px}
+#recCards .card>span,#layoutCards .card>span{display:none}
+#recCards .card b,#layoutCards .card b{font-size:12px;line-height:1.35}
+#recCards .card .badge,#layoutCards .card .badge{font-size:9.5px;padding:0 5px;margin-left:3px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .bglib{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .bglib button{position:relative;border:2px solid var(--line);border-radius:8px;padding:0;overflow:hidden;background:var(--bg);cursor:pointer;aspect-ratio:1/1;font:inherit}
@@ -4329,7 +4335,7 @@ function buildRecCards(){
     const b=document.createElement('b'); b.textContent=t.name; if(idx===0){ const bd=document.createElement('span'); bd.className='badge'; bd.textContent='추천 1순위'; b.appendChild(bd);}
     if((USAGE.themes[id]||0)>=3){ const bd=document.createElement('span'); bd.className='badge used'; bd.textContent='최근 많이 쓰임'; b.appendChild(bd); }
     card.appendChild(b);
-    const s=document.createElement('span'); s.textContent = r ? r.reason : t.mood; card.appendChild(s);
+    const s=document.createElement('span'); s.textContent = r ? r.reason : t.mood; card.appendChild(s); card.title=t.name+' · '+s.textContent;
     card.addEventListener('click',()=>{ state.themeId=id; state.palette='auto'; markPicked(box,card); syncPicks(); renderAll(); });
     card.addEventListener('dblclick',()=>{ state.themeId=id; state.palette='auto'; go(3); });
     box.appendChild(card);
@@ -4357,6 +4363,7 @@ function buildLayoutCards(){
     if((USAGE.combos[state.themeId+'|'+l.id]||0)>=2){ const bd=document.createElement('span'); bd.className='badge used'; bd.textContent='최근 많이 쓰임'; b.appendChild(bd); }
     card.appendChild(b);
     if(l.id==='photo'||l.id==='split'||l.id==='side'||l.id==='circle'){ const s=document.createElement('span'); s.textContent = state.photo ? '첨부한 사진을 크게 씁니다' : '사진을 첨부하면 더 돋보입니다'; card.appendChild(s); }
+    card.title=l.name+(l.desc?' · '+l.desc:'');
     card.addEventListener('click',()=>{ state.layoutId=l.id; markPicked(box,card); syncPicks(); renderAll(); });
     card.addEventListener('dblclick',()=>{ state.layoutId=l.id; go(4); });
     box.appendChild(card);

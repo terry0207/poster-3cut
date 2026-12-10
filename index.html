@@ -3984,7 +3984,7 @@ function syncLogos(){
   const school=document.createElement('div'); school.className='logo-row'+(state.logo?'':' off');
   const si=document.createElement('img'); si.alt=''; si.src=DEFAULT_LOGO_SRC;
   const sn=document.createElement('span'); sn.textContent='동서대학교 대표 기본형 · 배경에 맞춰 색 자동';
-  const sb=document.createElement('button'); sb.type='button'; sb.className='x'; sb.textContent=state.logo?'빼기':'넣기';
+  const sb=document.createElement('button'); sb.type='button'; sb.className='x'; sb.textContent=state.logo?'삭제':'넣기';
   sb.addEventListener('click',async()=>{ if(state.logo) state.logo=null; else await useDefaultLogo(); syncLogos(); renderAll(); });
   school.append(si,sn,sb); box.appendChild(school);
   state.logos.forEach((l,k)=>{

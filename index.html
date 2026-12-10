@@ -256,7 +256,8 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .lines{display:flex;flex-direction:column;gap:6px}
 .line-row{display:flex;align-items:center;gap:6px}
 .line-row .num{flex:none;width:22px;height:22px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
-.line-row input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px}
+.line-row input,.line-row textarea{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px}
+.field .line-row textarea,.line-row textarea{font:inherit;line-height:1.45;resize:none;overflow:hidden;display:block;min-height:0;field-sizing:content}
 .inx{display:flex;align-items:center;gap:6px}.inx input{flex:1;min-width:0}
 .inx .del,.line-row .del{flex:none;width:36px;height:36px;border:1px solid var(--line);background:var(--surface);border-radius:8px;color:var(--muted);cursor:pointer;display:grid;place-items:center}
 .line-row .del:hover{border-color:var(--accent);color:var(--accent)}
@@ -365,7 +366,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
             <div class="chips" id="targetChips"></div>
             <div class="benefit-sub" id="targetEtcRow" hidden><input id="f-targetEtc" maxlength="30" placeholder="예: 지역 주민, 고교생, 협약기관 재직자" style="border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 10px"></div>
           </div>
-          <div class="field"><label id="lbl-content">주요 내용 <span class="hint">- 한 칸에 한 줄씩 · 포스터에 핵심 항목으로 들어갑니다.</span></label>
+          <div class="field"><label id="lbl-content">주요 내용 <span class="hint">- 한 칸이 한 항목이에요. Enter 를 누르면 같은 칸에서 한 줄 아래로(두 줄까지) · 포스터에 핵심 항목으로 들어갑니다.</span></label>
             <div class="lines" id="contentList" role="group" aria-labelledby="lbl-content"></div>
             <button type="button" class="btn sm addlogo" id="contentAdd">+ 줄 추가</button>
           </div>
@@ -435,7 +436,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           </div>
           <div class="field"><label for="e-kicker">머리말(선택) <span class="hint">- 비워두면 포스터에서 빠집니다</span></label><div class="inx"><input id="e-kicker" maxlength="40" placeholder="예: 2026학년도" data-title3="kicker"><button type="button" class="del" data-clear3="kicker" aria-label="머리말 지우기" title="머리말 지우기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div><div class="field"><label for="e-headline">주제목 <span class="hint">메인 문구</span></label><input id="e-headline" maxlength="40"></div><div class="field"><label for="e-subtitle">소제목(선택) <span class="hint">- 비워두면 포스터에서 빠집니다</span></label><div class="inx"><input id="e-subtitle" maxlength="40" placeholder="예: (Edu-Kit/Edu-Master 교수법 특강)" data-title3="subtitle"><button type="button" class="del" data-clear3="subtitle" aria-label="소제목 지우기" title="소제목 지우기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
           <div class="field"><label for="e-sub">보조 문구</label><input id="e-sub" maxlength="80"></div>
-          <div class="field"><label id="lbl-bullets">핵심 항목 <span class="hint">한 칸에 한 줄씩</span></label>
+          <div class="field"><label id="lbl-bullets">핵심 항목 <span class="hint">한 칸이 한 항목 · Enter 로 두 줄까지</span></label>
             <div class="lines" id="bulletList" role="group" aria-labelledby="lbl-bullets"></div>
             <button type="button" class="btn sm addlogo" id="bulletAdd">+ 줄 추가</button>
           </div>
@@ -920,8 +921,9 @@ function targetText(i){
   return [...t, ...(etc?[etc]:[])].join(', ');
 }
 function lines(t){ return String(t||'').split('\n').map(s=>s.trim()).filter(Boolean); }
+const INBR='\u2028';   /* 주요 내용 한 칸 안의 줄바꿈 (칸 구분 \n 과 따로) */
 function ruleCopy(i){
-  const items = lines(i.content);
+  const items = lines(i.content).map(x=>x.split(INBR).map(y=>y.trim()).filter(Boolean).join('\n'));
   return {
     headline: i.title || '프로그램명을 입력하세요',
     sub: targetText(i) ? `${targetText(i)} 누구나 참여 가능한 프로그램` : `${i.host||'우리 대학'}이 준비한 프로그램`,
@@ -1233,19 +1235,18 @@ function benefitsRaw(L,x,y,w,align,o){
   return rows.length*h+(rows.length-1)*gap;
 }
 /* 핵심 항목: 공간이 모자라면 빼지 않고 글자를 최대 72%까지 줄여서 모두 넣는다 */
-/* 핵심 항목 한 개 = 본문 줄 + 끝의 ( ) 보충 설명은 다음 줄로 (조금 작고 옅게) */
+/* 핵심 항목 한 개: 입력칸에서 Enter 로 나눈 두 번째 줄은 포스터에서도 다음 줄로.
+   split=false 면 (자리가 모자랄 때) 한 줄로 이어 쓴다 */
 function bulletLines(ctx,b,w,sz,wt=500,split=true){
-  const m=split && String(b).match(/^(.*\S)\s*(\([^()]*\))\s*$/);
-  setFont(ctx,sz,BODY,wt); const main=wrap(ctx,m?m[1]:b,w).map(t=>({t}));
-  if(!m) return main;
-  setFont(ctx,sz*0.86,BODY,500); const out=main.concat(wrap(ctx,m[2],w).map(t=>({t,note:true}))); setFont(ctx,sz,BODY,wt); return out;
+  const parts=String(b).split('\n').map(x=>x.trim()).filter(Boolean);
+  setFont(ctx,sz,BODY,wt);
+  return (split?parts:[parts.join(' ')]).flatMap(t=>wrap(ctx,t,w).map(t=>({t})));
 }
-/* bulletLines 한 줄 그리기: 보충 설명 줄은 작고 옅게 */
-function drawBL(ctx,ln,x,y,sz,wt=500){ ctx.save(); if(ln.note){ setFont(ctx,sz*0.86,BODY,500); ctx.globalAlpha*=0.78; y+=sz*0.08; } else setFont(ctx,sz,BODY,wt); ctx.fillText(ln.t,x,y); ctx.restore(); }
+function drawBL(ctx,ln,x,y,sz,wt=500){ setFont(ctx,sz,BODY,wt); ctx.fillText(ln.t,x,y); }
 function bulletsRaw(L,x,y,w,maxH,o){
   const {ctx,d}=L; if(!d.bullets.length || maxH<=0) return 0;
   const base=(o.size||34)*L.fs;
-  /* ( ) 를 다음 줄로 내리면 항목이 다 안 들어가는 좁은 자리에서는 한 줄로 이어 쓴다 */
+  /* 두 줄로 쓴 항목 때문에 다 안 들어가는 좁은 자리에서는 한 줄로 이어 쓴다 */
   let split=true;
   const measure=sz=>{ let tot=0; d.bullets.forEach((b,i)=>{ tot+=bulletLines(ctx,b,o.center?w:w-sz*1.1,sz,500,split).length*sz*1.36+(i?sz*0.55:0); }); return tot; };
   let s=base; while(measure(s)>maxH && s>base*0.72) s-=2;
@@ -1258,7 +1259,7 @@ function bulletsRaw(L,x,y,w,maxH,o){
       ctx.textBaseline='top';
       if(!o.center){ ctx.fillStyle=o.mark; ctx.fillRect(x,cy+s*0.42,s*0.42,s*0.42); }
       const tx=o.center?x+w/2:x+s*1.1; ctx.textAlign=o.center?'center':'left'; ctx.fillStyle=o.color;
-      ls.forEach((ln,j)=>{ ctx.save(); if(ln.note){ setFont(ctx,s*0.86,BODY,500); ctx.globalAlpha=0.78; } else setFont(ctx,s,BODY,500); ctx.fillText(ln.t,tx,cy+j*s*1.36+(ln.note?s*0.08:0)); ctx.restore(); });
+      ls.forEach((ln,j)=>drawBL(ctx,ln,tx,cy+j*s*1.36,s,500));
     }
     used = cy+h-y; cy += h+s*0.55;
   }
@@ -3737,7 +3738,7 @@ const fontCache = new Set();
 async function ensureFonts(themeIds){
   if(!document.fonts || !document.fonts.load) return;
   const d=renderData();
-  const text = [d.headline,d.sub,d.cta,d.category,d.host,...d.bullets,...d.rows.flat(),'0123456789…'].join(' ');
+  const text = [d.headline,d.sub,d.cta,d.category,d.host,...d.bullets.map(b=>String(b).replace(/\n/g,' ')),...d.rows.flat(),'0123456789…'].join(' ');
   const jobs=[];
   const want = new Set([`500|${BODY}`,`700|${BODY}`]);
   themeIds.forEach(id=>{ const t=themeById(id); want.add(`${t.dw}|${t.display}`); });
@@ -3814,14 +3815,22 @@ function makeLineList({box,addBtn,label,placeholders,min,max,maxLength,onChange}
     rows.forEach((v,i)=>{
       const row=document.createElement('div'); row.className='line-row';
       const n=document.createElement('span'); n.className='num'; n.textContent=i+1; n.setAttribute('aria-hidden','true');
-      const inp=document.createElement('input'); inp.value=v; inp.maxLength=maxLength; inp.setAttribute('aria-label',`${label} ${i+1}번째 줄`);
+      /* 한 칸 = 한 항목. Enter 는 같은 칸 안에서 한 줄 아래로 (두 줄까지). 다음 항목은 그 칸을 눌러서 */
+      const inp=document.createElement('textarea'); inp.rows=1; inp.value=v; inp.maxLength=maxLength+2; inp.setAttribute('aria-label',`${label} ${i+1}번 (Enter로 두 줄까지)`);
       inp.placeholder = placeholders[i] || '내용을 입력하세요';
-      inp.addEventListener('input',()=>{ rows[i]=inp.value; emit(); });
+      /* 내용만큼 높이 (field-sizing 을 못 쓰는 브라우저만 직접 맞춤, 숨은 화면에서는 건너뜀) */
+      const fit=()=>{ if(CSS.supports && CSS.supports('field-sizing','content')) return; if(!inp.offsetParent) return; inp.style.height='auto'; inp.style.height=inp.scrollHeight+2+'px'; };
+      inp.addEventListener('input',()=>{
+        const parts=inp.value.split('\n');
+        if(parts.length>2){ const c=inp.selectionStart; inp.value=parts[0]+'\n'+parts.slice(1).join(' '); inp.setSelectionRange(c,c); }
+        rows[i]=inp.value; fit(); emit();
+      });
       inp.addEventListener('keydown',e=>{
         if(e.isComposing) return;
-        if(e.key==='Enter'){ e.preventDefault(); if(rows.length<max){ rows.splice(i+1,0,''); render(i+1); } else { const nx=box.querySelectorAll('input')[i+1]; if(nx) nx.focus(); } }
+        if(e.key==='Enter' && inp.value.includes('\n')) e.preventDefault();   // 이미 두 줄이면 더 내려가지 않음
         else if(e.key==='Backspace' && !inp.value && rows.length>1){ e.preventDefault(); del(i,true); }
       });
+      requestAnimationFrame(fit);
       const d=document.createElement('button'); d.type='button'; d.className='del'; d.setAttribute('aria-label',`${label} ${i+1}번째 줄 삭제`); d.title='이 줄 삭제';
       d.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
       d.addEventListener('click',()=>del(i,false));
@@ -3829,7 +3838,7 @@ function makeLineList({box,addBtn,label,placeholders,min,max,maxLength,onChange}
     });
     addBtn.disabled = rows.length>=max;
     addBtn.textContent = rows.length>=max ? `최대 ${max}줄까지 넣을 수 있습니다` : '+ 줄 추가';
-    if(focusIdx!=null){ const f=box.querySelectorAll('input')[focusIdx]; if(f) f.focus(); }
+    if(focusIdx!=null){ const f=box.querySelectorAll('textarea')[focusIdx]; if(f) f.focus(); }
   }
   function del(i,toPrev){ if(rows.length>1) rows.splice(i,1); else rows[0]=''; render(Math.max(0,toPrev?i-1:Math.min(i,rows.length-1))); emit(); }
   addBtn.addEventListener('click',()=>{ if(rows.length>=max) return; rows.push(''); render(rows.length-1); });
@@ -3837,8 +3846,8 @@ function makeLineList({box,addBtn,label,placeholders,min,max,maxLength,onChange}
 }
 const contentList = makeLineList({box:$('#contentList'), addBtn:$('#contentAdd'), label:'주요 내용', min:CONTENT_MIN, max:CONTENT_MAX, maxLength:60,
   placeholders:['예: 생성형 AI 기초 이해','예: 보고서 작성 실습','예: 선착순 80명 모집'],
-  onChange:v=>{ state.info.content=v.join('\n'); syncCopy(); schedule(); }});
-function fillContentRows(){ contentList.set(lines(state.info.content)); }
+  onChange:v=>{ state.info.content=v.map(x=>x.replace(/\n/g,INBR)).join('\n'); syncCopy(); schedule(); }});
+function fillContentRows(){ contentList.set(lines(state.info.content).map(x=>x.split(INBR).join('\n'))); }
 $('#f-category').innerHTML = CATS.map(c=>`<option>${c}</option>`).join('') + '<option value="">선택 없음 (분류 표시 안 함)</option>';
 /* 24시간 형식 시각 목록 (06:00 ~ 23:30, 30분 단위) */
 document.querySelectorAll('select.tsel').forEach(sel=>{

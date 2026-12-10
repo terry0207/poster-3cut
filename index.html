@@ -214,6 +214,7 @@ h2{font-size:19px;margin:0;letter-spacing:-.01em;text-wrap:balance}
 .bglib button span{position:absolute;left:0;right:0;bottom:0;font-size:11px;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65));padding:10px 4px 3px;text-align:center}
 .bglib button.none span{position:static;color:var(--muted);background:none;padding:0}
 .bglib button.none{display:flex;align-items:center;justify-content:center}
+.bglib .bggrp{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--muted);margin-top:4px}
 .bglib button[aria-pressed="true"]{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
 .bglib button em{position:absolute;top:3px;left:3px;font-style:normal;font-size:10px;font-weight:800;background:var(--brand);color:#fff;border-radius:4px;padding:1px 4px}
 .chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 10px;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -665,6 +666,16 @@ const DECOS = [{id:'none',name:'기본'},{id:'marker',name:'형광펜'},{id:'und
 const BW_PAL={bg:['#ffffff','#ffffff'],fg:'#111111',sub:'#3a3a3a',accent:'#262626',accentFg:'#ffffff',panel:'#f0f0f0',dark:false,logo:'color',logoAccent:'white'};
 /* 입체 배경 라이브러리: bg/ 폴더의 이미지(정사각형, 형식에 맞게 가운데를 잘라 씀). tone=dark면 흰 글자, light면 검은 글자 */
 const BG_LIB=[
+  {id:'p_campus',name:'캠퍼스 낮',tone:'light',kind:'photo',cats:['대학 행사','학생 모집','비교과']},
+  {id:'p_campusnight',name:'캠퍼스 야경',tone:'dark',kind:'photo',cats:['대학 행사','학생 모집']},
+  {id:'p_hall',name:'강연장',tone:'dark',kind:'photo',cats:['특강','학술행사']},
+  {id:'p_expo',name:'테크 전시장',tone:'dark',kind:'photo',cats:['취업·진로','견학','학생 모집']},
+  {id:'p_workshop',name:'실습 워크숍',tone:'light',kind:'photo',cats:['워크숍','특강']},
+  {id:'p_library',name:'도서관',tone:'light',kind:'photo',cats:['학술행사','행정 안내']},
+  {id:'p_mentor',name:'멘토링',tone:'light',kind:'photo',cats:['취업·진로','비교과']},
+  {id:'p_award',name:'시상식',tone:'dark',kind:'photo',cats:['학술행사','대학 행사']},
+  {id:'p_camp',name:'캠프',tone:'light',kind:'photo',cats:['캠프','견학']},
+  {id:'p_festival',name:'축제 무대',tone:'dark',kind:'photo',cats:['대학 행사']},
   {id:'tech',name:'네온 테크',tone:'dark',cats:['학생 모집','취업·진로','특강','워크숍']},
   {id:'stage',name:'무대 조명',tone:'dark',cats:['대학 행사','특강']},
   {id:'waves',name:'디지털 물결',tone:'dark',cats:['특강','워크숍','학술행사']},
@@ -687,7 +698,7 @@ function bgPal(t,b,img){
   if(b.tone==='dark'){ const acc=isHex(t.accent)?(t.dark?t.accent:mixHex(t.accent,'#ffffff',0.45)):'#7fd8ff';
     return {...t,bg:['#0a0d1a','#0a0d1a'],fg:'#ffffff',sub:'#dfe4f2',accent:acc,accentFg:'#10131c',panel:'rgba(10,13,26,0.55)',dark:true,logo:'white',logoAccent:'black',bgPhoto:img,bgTone:'dark'}; }
   const acc=isHex(t.accent)?(t.dark?mixHex(t.accent,'#000000',0.45):t.accent):'#2747d6';
-  return {...t,bg:['#f4f6fb','#f4f6fb'],fg:'#15181f',sub:'#3d4352',accent:acc,accentFg:'#ffffff',panel:'rgba(255,255,255,0.78)',dark:false,logo:'color',logoAccent:'white',bgPhoto:img,bgTone:'light'};
+  return {...t,bg:['#f4f6fb','#f4f6fb'],fg:'#15181f',sub:'#3d4352',accent:acc,accentFg:'#ffffff',panel:'rgba(255,255,255,0.78)',dark:false,logo:'color',logoAccent:'white',bgPhoto:img,bgTone:'light',bgKind:b.kind||''};
 }
 function styleTheme(base,usePal=true){
   let t=base;
@@ -981,7 +992,7 @@ function bg(L){ if(L.noBg) return; const {ctx,t}=L, W=L.fullW||L.W, H=L.H;
   if(t.bgPhoto){ const im=t.bgPhoto, sc=Math.max(W/im.width,H/im.height), iw=im.width*sc, ih=im.height*sc;
     ctx.drawImage(im,(W-iw)/2,(H-ih)/2,iw,ih);
     /* 글자가 잘 읽히도록 위·아래를 살짝 가리는 막(스크림) */
-    const c=t.bgTone==='dark'?'8,10,22':'255,255,255', a=t.bgTone==='dark'?[0.5,0.18,0.62]:[0.55,0.12,0.6];
+    const c=t.bgTone==='dark'?'8,10,22':'255,255,255', a=t.bgTone==='dark'?[0.5,0.18,0.62]:(t.bgKind==='photo'?[0.5,0.3,0.55]:[0.55,0.12,0.6]);
     const g=ctx.createLinearGradient(0,0,0,H); g.addColorStop(0,`rgba(${c},${a[0]})`); g.addColorStop(0.45,`rgba(${c},${a[1]})`); g.addColorStop(1,`rgba(${c},${a[2]})`);
     ctx.fillStyle=g; ctx.fillRect(0,0,W,H); return; }
   const g=ctx.createLinearGradient(0,0,W*0.5,H); g.addColorStop(0,t.bg[0]); g.addColorStop(1,t.bg[1]); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
@@ -4197,9 +4208,12 @@ document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',(
 function buildBgLib(){
   const box=$('#bgLib'); if(!box) return; box.textContent='';
   const cat=state.info.category||'';
-  [{id:'none',name:'없음'},...BG_LIB].forEach(b=>{
+  const grp=t=>{ const h=document.createElement('div'); h.className='bggrp'; h.textContent=t; box.appendChild(h); };
+  const photos=BG_LIB.filter(b=>b.kind==='photo'), gfx=BG_LIB.filter(b=>b.kind!=='photo');
+  [{id:'none',name:'없음'},{grp:'실사 사진'},...photos,{grp:'3D 그래픽'},...gfx].forEach(b=>{
+    if(b.grp){ grp(b.grp); return; }
     const btn=document.createElement('button'); btn.type='button'; btn.setAttribute('aria-pressed',String((state.bgImg||'none')===b.id)); btn.title=b.name;
-    if(b.id==='none') btn.className='none'; else { const im=document.createElement('img'); im.src='bg/'+b.id+'_t.jpg'; im.alt=''; im.loading='lazy'; btn.appendChild(im); }
+    if(b.id==='none') btn.className='none'; else { const im=document.createElement('img'); im.src='bg/'+b.id+'_t.jpg'; im.alt=''; btn.appendChild(im); }
     if(b.cats && b.cats.includes(cat)){ const e=document.createElement('em'); e.textContent='추천'; btn.appendChild(e); }
     const sp=document.createElement('span'); sp.textContent=b.name; btn.appendChild(sp);
     btn.addEventListener('click',()=>{ state.bgImg=b.id; if(b.id!=='none'){ loadBg(b.id); if(state.bw) toast('흑백 인쇄용이 켜져 있어 배경이 보이지 않습니다. 흑백 인쇄용을 끄면 보여요.'); }

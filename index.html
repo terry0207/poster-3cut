@@ -214,9 +214,18 @@ h2{font-size:19px;margin:0;letter-spacing:-.01em;text-wrap:balance}
 .bglib button span{position:absolute;left:0;right:0;bottom:0;font-size:11px;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65));padding:10px 4px 3px;text-align:center}
 .bglib button.none span{position:static;color:var(--muted);background:none;padding:0}
 .bglib button.none{display:flex;align-items:center;justify-content:center}
-.bglib .bggrp{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--muted);margin-top:4px}
-.bglib button[aria-pressed="true"]{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
-.bglib button em{position:absolute;top:3px;left:3px;font-style:normal;font-size:10px;font-weight:800;background:var(--brand);color:#fff;border-radius:4px;padding:1px 4px}
+.bgtabs{display:flex;flex-wrap:wrap;gap:6px}
+.bgtabs button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:inherit;display:inline-flex;align-items:center;gap:5px}
+.bgtabs button small{font-weight:600;color:var(--muted)}
+.bgtabs button .car{font-size:10px;transition:transform .15s}
+.bgtabs button[aria-expanded="true"] .car{transform:rotate(180deg)}
+.bgtabs button[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+.bgtabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.bgtabs button.on small{color:inherit;opacity:.8}
+.bgcur{font-size:12px;color:var(--muted);margin-top:6px}
+#bgLib .bglib{margin-top:8px}
+.bglib button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.bglib button em{position:absolute;top:3px;left:3px;font-style:normal;font-size:10px;font-weight:800;background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:1px 4px}
 .chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 10px;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .chip i{width:12px;height:12px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.15)}
 .chip[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--surface);font-weight:600}
@@ -450,7 +459,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           <div class="field"><label>그림 스타일</label><div class="chips" id="artStyleChips"></div></div>
           <div class="field"><label>배경 그림 <span class="hint">사진을 첨부하면 사진이 우선합니다</span></label><div class="chips" id="artChips"></div></div>
           <div class="field"><label>배경 문양</label><div class="chips" id="patChips"></div></div>
-          <div class="field"><label>입체 배경 <span class="hint">화면·SNS용. 흑백 인쇄용을 켜면 배경 없이 인쇄됩니다</span></label><div class="bglib" id="bgLib"></div></div>
+          <div class="field"><label>입체 배경 <span class="hint">화면·SNS용. 흑백 인쇄용을 켜면 배경 없이 인쇄됩니다</span></label><div id="bgLib"></div></div>
           <div class="field" id="photoFxField"><label>사진 효과</label><div class="chips" id="fxChips"></div><label style="margin-top:6px">사진 모양 <span class="hint">상단 타이틀형·좌측 정렬형에서 적용</span></label><div class="chips" id="shapeChips"></div></div>
           <div class="field"><label>형식</label><div class="seg fmtseg" id="fmtSeg2"></div></div>
         </div>
@@ -4205,20 +4214,36 @@ function syncPicks(){
 document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.next)));
 
 /* ============ 4단계: 수정·저장 ============ */
+let bgOpen=null; /* 펼친 분류 (저장하지 않음) */
 function buildBgLib(){
   const box=$('#bgLib'); if(!box) return; box.textContent='';
-  const cat=state.info.category||'';
-  const grp=t=>{ const h=document.createElement('div'); h.className='bggrp'; h.textContent=t; box.appendChild(h); };
-  const photos=BG_LIB.filter(b=>b.kind==='photo'), gfx=BG_LIB.filter(b=>b.kind!=='photo');
-  [{id:'none',name:'없음'},{grp:'실사 사진'},...photos,{grp:'3D 그래픽'},...gfx].forEach(b=>{
-    if(b.grp){ grp(b.grp); return; }
-    const btn=document.createElement('button'); btn.type='button'; btn.setAttribute('aria-pressed',String((state.bgImg||'none')===b.id)); btn.title=b.name;
-    if(b.id==='none') btn.className='none'; else { const im=document.createElement('img'); im.src='bg/'+b.id+'_t.jpg'; im.alt=''; btn.appendChild(im); }
+  const cat=state.info.category||'', cur=state.bgImg||'none';
+  const groups=[{key:'photo',name:'실사 사진',items:BG_LIB.filter(b=>b.kind==='photo')},{key:'gfx',name:'3D 그래픽',items:BG_LIB.filter(b=>b.kind!=='photo')}];
+  const tabs=document.createElement('div'); tabs.className='bgtabs'; box.appendChild(tabs);
+  const none=document.createElement('button'); none.type='button'; none.textContent='없음'; none.className=cur==='none'?'on':''; none.setAttribute('aria-pressed',String(cur==='none'));
+  none.addEventListener('click',()=>{ state.bgImg='none'; bgOpen=null; buildBgLib(); renderAll(); }); tabs.appendChild(none);
+  groups.forEach(g=>{
+    const t=document.createElement('button'); t.type='button'; t.setAttribute('aria-expanded',String(bgOpen===g.key));
+    if(g.items.some(b=>b.id===cur)) t.className='on';
+    const rec=g.items.filter(b=>b.cats&&b.cats.includes(cat)).length;
+    t.append(g.name+' ');
+    const sm=document.createElement('small'); sm.textContent=g.items.length+'종'+(rec?' · 추천 '+rec:''); t.appendChild(sm);
+    const car=document.createElement('span'); car.className='car'; car.textContent='▼'; t.appendChild(car);
+    t.addEventListener('click',()=>{ bgOpen = bgOpen===g.key ? null : g.key; buildBgLib(); });
+    tabs.appendChild(t);
+  });
+  const sel=BG_LIB.find(b=>b.id===cur);
+  if(sel){ const c=document.createElement('div'); c.className='bgcur'; c.textContent='선택한 배경: '+sel.name; box.appendChild(c); }
+  const g=groups.find(x=>x.key===bgOpen); if(!g) return;
+  const grid=document.createElement('div'); grid.className='bglib'; box.appendChild(grid);
+  [...g.items].sort((a,b)=>(b.cats&&b.cats.includes(cat)?1:0)-(a.cats&&a.cats.includes(cat)?1:0)).forEach(b=>{
+    const btn=document.createElement('button'); btn.type='button'; btn.setAttribute('aria-pressed',String(cur===b.id)); btn.title=b.name;
+    const im=document.createElement('img'); im.src='bg/'+b.id+'_t.jpg'; im.alt=''; btn.appendChild(im);
     if(b.cats && b.cats.includes(cat)){ const e=document.createElement('em'); e.textContent='추천'; btn.appendChild(e); }
     const sp=document.createElement('span'); sp.textContent=b.name; btn.appendChild(sp);
-    btn.addEventListener('click',()=>{ state.bgImg=b.id; if(b.id!=='none'){ loadBg(b.id); if(state.bw) toast('흑백 인쇄용이 켜져 있어 배경이 보이지 않습니다. 흑백 인쇄용을 끄면 보여요.'); }
-      box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===btn))); renderAll(); });
-    box.appendChild(btn);
+    btn.addEventListener('click',()=>{ state.bgImg=b.id; loadBg(b.id); if(state.bw) toast('흑백 인쇄용이 켜져 있어 배경이 보이지 않습니다. 흑백 인쇄용을 끄면 보여요.');
+      buildBgLib(); renderAll(); });
+    grid.appendChild(btn);
   });
 }
 function fillEditor(){

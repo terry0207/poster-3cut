@@ -819,7 +819,7 @@ function toGray(canvas){
 /* ============ 상태 ============ */
 const state = {
   info:{
-    kicker:'2026', title:'DSU AI 챌린지', subtitle:'동서대학교 전구성원 AI 경진대회', category:'대학 행사', host:'AI융합교육원',
+    kicker:'2026학년도', title:'DSU AI 챌린지', subtitle:'동서대학교 전구성원 AI 경진대회', category:'대학 행사', host:'AI융합교육원',
     date:'2026-10-19', timeStart:'', timeEnd:'', place:'U-IT관 U310~1호', targets:['재학생','교직원','기타'], targetEtc:'교원',
     content:'AI 도구 계정·API 토큰(본선 진출팀 지원)\n오픈 클리닉 주1회(B/C 트랙, 교내 AI 교원 상담)\n비IT팀 가산점 5점(A/B/C 트랙)\n수상작 실제 서비스화(심사 후 교내 서비스 개발)\n신청방법: 참가 신청서(1~2쪽) 이메일 제출\n이메일: kimgayoung@gdsu.dongseo.ac.kr',
     contact:'051-320-4207', url:'https://www.example.ac.kr/apply',
@@ -1015,10 +1015,10 @@ function wrap(ctx,text,maxW){
 function fit(ctx,text,fam,w,maxW,size,min,maxLines,lh=1.2){
   const f=fitBase(ctx,text,fam,w,maxW,size,min,maxLines,lh);
   const d=CUR.d; if(!d || text!==d.headline || !(d.pre||d.post)) return f;
-  const s=f.size, part=(t,sz,max)=>{ setFont(ctx,sz,BODY,700); let ls=wrap(ctx,t,maxW); if(ls.length>max){ ls=ls.slice(0,max); ls[max-1]=ls[max-1].replace(/.$/,'…'); } return {lines:ls,size:sz,lh:sz*1.25,h:ls.length*sz*1.25}; };
+  const s=f.size, part=(t,sz,max)=>{ setFont(ctx,sz,BODY,700); let ls=wrap(ctx,t,maxW); if(ls.length>max){ ls=ls.slice(0,max); ls[max-1]=ls[max-1].replace(/.$/,'…'); } return {lines:ls,size:sz,lh:sz*1.2,h:(ls.length-1)*sz*1.2+sz*1.1}; };
   f.main=f.h;
-  if(d.pre){ f.pre=part(d.pre,Math.max(22,Math.min(56,s*0.36)),2); f.preGap=Math.max(8,s*0.16); f.h+=f.pre.h+f.preGap; }
-  if(d.post){ f.post=part(d.post,Math.max(22,Math.min(60,s*0.4)),2); f.postGap=Math.max(10,s*0.2); f.h+=f.post.h+f.postGap; }
+  if(d.pre){ f.pre=part(d.pre,Math.max(22,Math.min(56,s*0.36)),2); f.preGap=Math.max(2,s*0.04); f.h+=f.pre.h+f.preGap; }
+  if(d.post){ f.post=part(d.post,Math.max(22,Math.min(60,s*0.4)),2); f.postGap=Math.max(0,s*0.02); f.h+=f.post.h+f.postGap; }
   setFont(ctx,s,fam,w); return f;
 }
 function fitBase(ctx,text,fam,w,maxW,size,min,maxLines,lh=1.2){

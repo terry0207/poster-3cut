@@ -565,7 +565,7 @@ const LAYOUTS = [
   {id:'stripe', name:'컬러바형',      desc:'왼쪽 색 띠로 단정한 공지·안내'},
   {id:'boxed',  name:'패널 카드형',   desc:'내용을 한 상자에 모아 읽기 쉽게'},
   {id:'hero',   name:'QR 강조형',     desc:'큰 QR과 캐릭터로 신청 강조, 사진은 위에 크게'},
-  {id:'corner', name:'코너 블록형',   desc:'모서리 색 블록으로 포인트'},
+  {id:'corner', name:'코너 블록형',   desc:'모서리 꺾쇠와 색 블록, 블록 안에 캐릭터와 QR'},
   {id:'minimal',name:'여백 강조형',   desc:'여백을 살린 깔끔한 공식 안내'},
 ];
 /* 여러 날 쓰는 홍보물: 일정 형식이 '여러 회차'나 '단계별 진행'이면 이 배치만 보여 준다 */
@@ -3513,23 +3513,35 @@ const NEW_LAYOUTS = {
   },
   /* 코너 블록형: 오른쪽 위 모서리에 색 블록(그림), 제목은 왼쪽 */
   corner(L){
+    /* 코너 블록형: 왼쪽 위 모서리에 굵은 꺾쇠, 오른쪽 아래 모서리에서 솟은 색 블록 안에 캐릭터 + QR */
     const {ctx,W,H,d,t,P,isP}=L; bg(L); pattern(L,0,0,W,H);
-    const cw=W-2*P, bottom=footer(L,'left',t.fg,t.dark,t.logo);
-    const m=infoM(L,cw,isP?180:136,isP?30:25), rowY=bottom-m.rowH, gap=isP?36:22;
-    const S=Math.round(Math.min(W*(isP?0.46:0.4),H*(isP?0.36:0.4))), FW=L.fullW||W;
-    ctx.fillStyle=t.accent; ctx.beginPath(); ctx.moveTo(FW-S,0); ctx.lineTo(FW,0); ctx.lineTo(FW,S); ctx.arcTo(FW-S,S,FW-S,0,S*0.42); ctx.closePath(); ctx.fill();
-    ctx.save(); ctx.globalAlpha=0.35; ctx.beginPath(); ctx.arc(FW-S-6,S+6,18,0,Math.PI*2); ctx.fill(); ctx.restore();
-    if(!L.photo && d.art){ const a=S*0.72; drawArt(ctx,d.art,FW-a-S*0.08,S*0.08,a,artPal(t,true)); }
-    const hw=W-P-S-(isP?28:20);
-    let h=nlHead(L,hw,isP?104:76);
-    const need=nlNeed(L,cw,'left');
-    h=nlShrink(L,h,Math.max(S-P,rowY-36-P-gap-need));
-    let y=nlHeadDraw(L,h,P,P,'left');
-    y=Math.max(y,S)+gap;
-    const mid=rowY-36-y;
-    if(L.photo && mid-need>200){ const ph=Math.min(mid-need-gap,isP?420:260); photoBlock(L,P,y,cw,ph); y+=ph+gap; }
-    nlBody(L,P,y,cw,rowY-36,'left',{art:false,vc:0.35});
-    infoD(L,P,cw,rowY,m);
+    const cw=W-2*P, bottom=footer(L,'left',t.fg,t.dark,t.logo), gap=isP?34:22;
+    const qrS=d.url?(isP?210:(L.isL?180:160)):0, pad=isP?34:26, side=L.isL&&(d.art||L.photo), aS=side?270:0, bW=side?qrS+aS+pad*3:Math.max(qrS+pad*2,isP?280:230), bx=W-bW;
+    const lw=bx-P-(isP?36:28), m=infoM(L,lw,0,isP?29:24), rowY=bottom-m.rowH;
+    /* 꺾쇠 */
+    const k=Math.round(Math.min(W,H)*0.16), th=isP?12:10, o=Math.round(P*0.42);
+    ctx.fillStyle=t.accent; ctx.fillRect(o,o,k,th); ctx.fillRect(o,o,th,k);
+    ctx.save(); ctx.globalAlpha=0.4; ctx.fillRect(o+th+8,o+th+8,k*0.45,th*0.5); ctx.fillRect(o+th+8,o+th+8,th*0.5,k*0.45); ctx.restore();
+    const need=nlNeed(L,lw,'left'), wantArt=(d.art||L.photo)?(isP?250:200):0, qh=qrS?qrS+(d.cta?44:0):0;
+    let h=nlHead(L,cw,isP?108:80);
+    h=nlShrink(L,h,Math.min(rowY-36-P-gap-need, bottom-P-gap-pad*2-qh-wantArt-24));
+    let y=nlHeadDraw(L,h,P,P+(isP?14:8),'left')+gap;
+    /* 색 블록: 위 왼쪽만 크게 둥글게, 오른쪽·아래는 가장자리에 붙인다 */
+    const by=y, bb=bottom-(isP?18:12), R=Math.min(bW*0.45,120);
+    ctx.save(); ctx.fillStyle=t.accent; ctx.beginPath(); ctx.moveTo(bx,bb); ctx.lineTo(bx,by+R); ctx.arcTo(bx,by,bx+R,by,R); ctx.lineTo(W+2,by); ctx.lineTo(W+2,bb); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha=0.3; ctx.beginPath(); ctx.arc(bx-14,by-14,isP?16:12,0,Math.PI*2); ctx.fill(); ctx.restore();
+    if(side){ /* 가로형: 블록 안에 캐릭터(왼쪽)와 QR(오른쪽)을 나란히 */
+      const a=Math.min(aS,bb-by-pad*2), cy=(by+bb)/2;
+      if(L.photo) photoBlock(L,bx+pad,cy-a/2,a,a); else drawArt(ctx,d.art,bx+pad,cy-a/2,a,artPal(t,true));
+      if(qrS) qrBlock(L,bx+pad*2+aS,cy-qh/2,qrS,'#111111','#ffffff',t.accentFg);
+    }
+    const qy=bb-pad-qh, top=by+pad, room=side?0:(qrS?qy-24:bb-pad)-top;
+    if(room>60){ const a=Math.min(room,bW*1.12);
+      if(L.photo) photoBlock(L,bx+pad*0.5,top,bW-pad,Math.min(room,bW*1.1));
+      else if(d.art) drawArt(ctx,d.art,bx+(bW-a)/2,top+(room-a)/2,a,artPal(t,true)); }
+    if(qrS && !side) qrBlock(L,bx+(bW-qrS)/2,qy,qrS,'#111111','#ffffff',t.accentFg);
+    nlBody(L,P,y,lw,rowY-36,'left',{art:false,vc:0.4});
+    infoD(L,P,lw,rowY,m);
   },
   /* 여백 강조형: 가는 선 두 줄 사이에 제목, 넉넉한 여백 */
   minimal(L){
@@ -4432,7 +4444,7 @@ function syncLogos(){
   (window.PRESET_LOGOS||[]).filter(p=>!state.logos.some(l=>l.preset===p.id)).forEach(p=>{
     const r=document.createElement('div'); r.className='logo-row off';
     const im=document.createElement('img'); im.alt=''; im.src=p.src;
-    const n=document.createElement('span'); n.textContent=p.name+' · 자주 쓰는 로고';
+    const n=document.createElement('span'); n.textContent=p.name;
     const add=document.createElement('button'); add.type='button'; add.className='x'; add.textContent='넣기';
     add.addEventListener('click',()=>addPreset(p.id));
     r.append(im,n,add); box.appendChild(r);

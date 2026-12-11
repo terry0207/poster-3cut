@@ -4209,7 +4209,8 @@ F.forEach(k=>['input','change'].forEach(ev=>$('#f-'+k).addEventListener(ev,e=>{
   state.info[k]=e.target.value;
   if(k==='kicker'||k==='subtitle'){ const m=$('#e-'+k); if(m && m!==e.target) m.value=e.target.value; }
   if(k==='contact') syncContactHint();
-  if(k==='title') onTitleChanged();
+  if(k==='category') state.catManual=true;
+  if(k==='title'){ const g=!state.catManual && guessCat(e.target.value); if(g && g!==state.info.category){ state.info.category=g; $('#f-category').value=g; } onTitleChanged(); }
   syncCopy();
   schedule();
 })));
@@ -5012,7 +5013,7 @@ async function openDesign(it,reuse){
   state.palette = PALETTES.some(p=>p.id===it.palette) ? it.palette : 'auto';
   state.fontPair = FONTS.some(f=>f.id===it.fontPair) ? it.fontPair : 'auto';
   state.deco = DECOS.some(d=>d.id===it.deco) ? it.deco : 'none';
-  state.info = {...state.info, ...(it.info||{})}; state.info.schedType=schedOf(it.info||{}); state.info.sessions=(it.info&&Array.isArray(it.info.sessions))?it.info.sessions.map(x=>({...x})):[]; state.info.steps=(it.info&&Array.isArray(it.info.steps))?it.info.steps.map(x=>({...x})):[]; state.info.kicker=(it.info&&it.info.kicker)||''; state.info.subtitle=(it.info&&it.info.subtitle)||''; state.info.benefits = normBenefits(it.info && it.info.benefits); state.info.modes = normModes(it.info && it.info.modes);
+  state.catManual=true; state.info = {...state.info, ...(it.info||{})}; state.info.schedType=schedOf(it.info||{}); state.info.sessions=(it.info&&Array.isArray(it.info.sessions))?it.info.sessions.map(x=>({...x})):[]; state.info.steps=(it.info&&Array.isArray(it.info.steps))?it.info.steps.map(x=>({...x})):[]; state.info.kicker=(it.info&&it.info.kicker)||''; state.info.subtitle=(it.info&&it.info.subtitle)||''; state.info.benefits = normBenefits(it.info && it.info.benefits); state.info.modes = normModes(it.info && it.info.modes);
   if(it.info && Array.isArray(it.info.targets)){ state.info.targets=normTargets(it.info.targets); state.info.targetEtc=it.info.targetEtc||''; }
   else if(it.info && it.info.target){ state.info.targets=['기타']; state.info.targetEtc=it.info.target; }
   delete state.info.target; state.info.endDate = (it.info && it.info.endDate) || ''; ['applyStart','applyStartTime','applyEnd','applyTime'].forEach(k=>{ state.info[k]=(it.info&&it.info[k])||''; });
@@ -5034,11 +5035,32 @@ async function openDesign(it,reuse){
     state.editingId=it.id; fillForm(); go(4);
   }
 }
-/* 새 홍보물: 내용·사진·추가 로고·디자인 설정을 모두 비우고 1단계로 (주관 부서·연락처·학교 로고는 그대로 둔다) */
+/* 새 홍보물 예시: 프로그램명과 분류가 서로 맞는 짝. 누를 때마다 다른 예시 */
+const NEW_EX=[
+  {category:'비교과',   kicker:'2026학년도', title:'AI 활용 역량 강화 프로그램', subtitle:'생성형 AI로 과제·발표 효율 높이기'},
+  {category:'특강',     kicker:'명사 초청',   title:'AI 시대의 진로 설계 특강', subtitle:'현직 개발자가 들려주는 커리어 이야기'},
+  {category:'워크숍',   kicker:'실습형',     title:'UX 디자인 워크숍', subtitle:'아이디어부터 프로토타입까지 하루 만에'},
+  {category:'견학',     kicker:'산업체 탐방', title:'스마트팩토리 현장 견학', subtitle:'부산 지역 우수 기업 방문'},
+  {category:'캠프',     kicker:'겨울방학',   title:'코딩 부트캠프', subtitle:'4주 완성 웹 서비스 만들기'},
+  {category:'취업·진로', kicker:'2026 하반기', title:'취업 박람회', subtitle:'지역 기업 30곳 현장 채용 상담'},
+  {category:'학술행사', kicker:'제5회',      title:'AI 융합 학술 세미나', subtitle:'교육 현장의 AI 활용 사례 발표'},
+  {category:'학생 모집', kicker:'2026학년도', title:'AI 서포터즈 모집', subtitle:'교내 AI 홍보·멘토링 활동 학생 선발'},
+  {category:'대학 행사', kicker:'2026학년도', title:'DSU AI 챌린지', subtitle:'동서대학교 전구성원 AI 경진대회'},
+  {category:'행정 안내', kicker:'2026학년도 2학기', title:'수강 정정 안내', subtitle:'정정 기간과 신청 방법을 확인하세요'}
+];
+const NEW_HOST_EX='AI융합교육원', NEW_TEL_EX='051-320-4207';
+let newExI=-1;
+/* 프로그램명 낱말로 분류 맞추기 (분류를 직접 고르기 전까지만) */
+const CAT_RULES=[[/모집|서포터즈|선발|기자단|단원/,'학생 모집'],[/특강|강연|초청/,'특강'],[/워크숍|워크샵|실습/,'워크숍'],[/견학|탐방|방문/,'견학'],[/캠프|부트캠프/,'캠프'],
+  [/취업|진로|채용|박람회|커리어|면접|자소서/,'취업·진로'],[/세미나|학술|포럼|컨퍼런스|콘퍼런스|심포지엄/,'학술행사'],[/축제|경진|대회|챌린지|해커톤|공모전|행사|입학식|졸업식/,'대학 행사'],
+  [/안내|공지|정정|등록금|휴학|복학|장학/,'행정 안내'],[/비교과|프로그램|역량|스터디|멘토링|교육/,'비교과']];
+function guessCat(title){ for(const [re,c] of CAT_RULES) if(re.test(title||'')) return c; return ''; }
+/* 새 홍보물: 내용·사진·추가 로고·디자인 설정을 비우고, 프로그램명·분류·주관 부서·연락처는 예시로 채워 1단계로 */
 function newDesign(){
-  const keep = {host:state.info.host||'', contact:state.info.contact||''};
-  state.info = { title:'', category:CATS[0], host:keep.host, date:'', endDate:'', timeStart:'', timeEnd:'', place:'', targets:['재학생'], targetEtc:'',
-    content:'', contact:keep.contact, url:'', benefits:{pointOn:false, points:1, customOn:false, custom:[]}, modes:['offline'], modeEtc:'',
+  newExI=(newExI+1+Math.floor(Math.random()*(NEW_EX.length-1)))%NEW_EX.length; const ex=NEW_EX[newExI];
+  state.catManual=false;
+  state.info = { kicker:ex.kicker, title:ex.title, subtitle:ex.subtitle, category:ex.category, host:NEW_HOST_EX, date:'', endDate:'', timeStart:'', timeEnd:'', place:'', targets:['재학생'], targetEtc:'',
+    content:'', contact:NEW_TEL_EX, url:'', benefits:{pointOn:false, points:1, customOn:false, custom:[]}, modes:['offline'], modeEtc:'',
     applyStart:'', applyStartTime:'', applyEnd:'', applyTime:'', schedType:'single', sessions:[], steps:[] };
   clearTimeout(reRecT); reRecTok++; $('#recNote').hidden=true;
   Object.assign(state, { editingId:null, reuse:false, copyAuto:true, copyEdit:{}, recs:[], recDone:false, recTitle:'', showAllThemes:false, showAllLayouts:false, themeId:'campus', layoutId:'top', format:'poster', fontScale:1,
@@ -5048,8 +5070,8 @@ function newDesign(){
   ['#f-photo','#f-logo'].forEach(s=>{ const el=$(s); if(el) el.value=''; });
   $('#reuseNote').hidden=true; $('#btnReuse').hidden=true;
   fillForm(); go(1);
-  const t=$('#f-title'); if(t) t.focus();
-  toast('새 홍보물을 시작합니다. 프로그램 정보를 입력하세요.');
+  const t=$('#f-title'); if(t){ t.focus(); t.select(); }
+  toast('새 홍보물을 시작합니다. 예시로 채운 프로그램명·분류·주관 부서·연락처를 바꿔 입력하세요.');
 }
 $('#sideNew').addEventListener('click',newDesign);
 

@@ -5054,13 +5054,15 @@ let newExI=-1;
 const CAT_RULES=[[/모집|서포터즈|선발|기자단|단원/,'학생 모집'],[/특강|강연|초청/,'특강'],[/워크숍|워크샵|실습/,'워크숍'],[/견학|탐방|방문/,'견학'],[/캠프|부트캠프/,'캠프'],
   [/취업|진로|채용|박람회|커리어|면접|자소서/,'취업·진로'],[/세미나|학술|포럼|컨퍼런스|콘퍼런스|심포지엄/,'학술행사'],[/축제|경진|대회|챌린지|해커톤|공모전|행사|입학식|졸업식/,'대학 행사'],
   [/안내|공지|정정|등록금|휴학|복학|장학/,'행정 안내'],[/비교과|프로그램|역량|스터디|멘토링|교육/,'비교과']];
+function setExPh(ex){ const ph={kicker:ex.kicker,title:ex.title,subtitle:ex.subtitle,host:NEW_HOST_EX,contact:NEW_TEL_EX};
+  Object.entries(ph).forEach(([k,v])=>['#f-','#e-'].forEach(pre=>{ const el=$(pre+k); if(el) el.placeholder='예: '+v; })); }
 function guessCat(title){ for(const [re,c] of CAT_RULES) if(re.test(title||'')) return c; return ''; }
-/* 새 홍보물: 내용·사진·추가 로고·디자인 설정을 비우고, 프로그램명·분류·주관 부서·연락처는 예시로 채워 1단계로 */
+/* 새 홍보물: 내용·사진·추가 로고·디자인 설정을 비우고 1단계로. 프로그램명·주관 부서·연락처 칸에는 흐린 예시(placeholder)만, 분류는 예시에 맞춰 두고 입력하면 따라간다 */
 function newDesign(){
   newExI=(newExI+1+Math.floor(Math.random()*(NEW_EX.length-1)))%NEW_EX.length; const ex=NEW_EX[newExI];
   state.catManual=false;
-  state.info = { kicker:ex.kicker, title:ex.title, subtitle:ex.subtitle, category:ex.category, host:NEW_HOST_EX, date:'', endDate:'', timeStart:'', timeEnd:'', place:'', targets:['재학생'], targetEtc:'',
-    content:'', contact:NEW_TEL_EX, url:'', benefits:{pointOn:false, points:1, customOn:false, custom:[]}, modes:['offline'], modeEtc:'',
+  state.info = { kicker:'', title:'', subtitle:'', category:ex.category, host:'', date:'', endDate:'', timeStart:'', timeEnd:'', place:'', targets:['재학생'], targetEtc:'',
+    content:'', contact:'', url:'', benefits:{pointOn:false, points:1, customOn:false, custom:[]}, modes:['offline'], modeEtc:'',
     applyStart:'', applyStartTime:'', applyEnd:'', applyTime:'', schedType:'single', sessions:[], steps:[] };
   clearTimeout(reRecT); reRecTok++; $('#recNote').hidden=true;
   Object.assign(state, { editingId:null, reuse:false, copyAuto:true, copyEdit:{}, recs:[], recDone:false, recTitle:'', showAllThemes:false, showAllLayouts:false, themeId:'campus', layoutId:'top', format:'poster', fontScale:1,
@@ -5070,10 +5072,12 @@ function newDesign(){
   ['#f-photo','#f-logo'].forEach(s=>{ const el=$(s); if(el) el.value=''; });
   $('#reuseNote').hidden=true; $('#btnReuse').hidden=true;
   fillForm(); go(1);
-  const t=$('#f-title'); if(t){ t.focus(); t.select(); }
-  toast('새 홍보물을 시작합니다. 예시로 채운 프로그램명·분류·주관 부서·연락처를 바꿔 입력하세요.');
+  setExPh(ex);
+  const t=$('#f-title'); if(t) t.focus();
+  toast('새 홍보물을 시작합니다. 흐린 예시를 참고해 프로그램 정보를 입력하세요.');
 }
 $('#sideNew').addEventListener('click',newDesign);
+setExPh(NEW_EX[8]);
 
 /* ============ 제작 시간 ============ */
 function mmss(sec){ sec=Math.max(0,Math.round(sec)); return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'); }

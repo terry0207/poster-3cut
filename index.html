@@ -221,6 +221,19 @@ h2{font-size:19px;margin:0;letter-spacing:-.01em;text-wrap:balance}
 #recCards .card b,#layoutCards .card b{font-size:12px;line-height:1.35}
 #recCards .card .badge,#layoutCards .card .badge{font-size:9.5px;padding:0 5px;margin-left:3px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
+.fold .foldbtn{width:100%;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;font:inherit;font-size:13px;font-weight:700;color:inherit;cursor:pointer;text-align:left}
+.fold .foldbtn small{font-weight:600;color:var(--muted)}
+.fold .foldbtn .cur{margin-left:auto;font-weight:600;color:var(--accent);max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fold .foldbtn .car{font-size:10px;color:var(--muted);transition:transform .15s}
+.fold .foldbtn[aria-expanded="true"]{border-color:var(--accent)}
+.fold .foldbtn[aria-expanded="true"] .car{transform:rotate(180deg)}
+.fold .foldbody{margin-top:8px}
+.piclib{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:4px 0 10px}
+.picgh{font-size:12px;font-weight:700;color:var(--muted);margin:6px 0 2px}
+.piclib button{position:relative;border:2px solid var(--line);border-radius:8px;padding:0 0 2px;background:var(--bg);cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.piclib button canvas{width:100%;aspect-ratio:1/1;display:block}
+.piclib button span{font-size:10.5px;font-weight:600;line-height:1.2;padding:0 2px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.piclib button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .bglib{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .bglib button{position:relative;border:2px solid var(--line);border-radius:8px;padding:0;overflow:hidden;background:var(--bg);cursor:pointer;aspect-ratio:1/1;font:inherit}
 .bglib button img{width:100%;height:100%;object-fit:cover;display:block}
@@ -466,15 +479,14 @@ input[type=range]{width:100%;accent-color:var(--accent)}
             <span class="hint" id="linkHint"></span>
           </fieldset>
           <div class="field"><label for="e-scale">글자 크기 <span id="scaleVal">100%</span></label><input id="e-scale" type="range" min="80" max="120" step="5" value="100"></div>
-          <div class="field"><label>템플릿 1 (기본 배경)</label><div class="chips" id="themeChips"></div></div>
+          <div class="field fold" data-fold="theme"><button type="button" class="foldbtn" aria-expanded="false">템플릿 1 <small>기본 배경</small><span class="cur"></span><span class="car" aria-hidden="true">▼</span></button><div class="foldbody" hidden><div class="chips" id="themeChips"></div></div></div>
           <div class="field"><label>템플릿 2 (입체 배경) <span class="hint">- 화면 게시·SNS 공유용이에요. 인쇄하면 흐릿할 수 있고, 흑백 인쇄용을 켜면 배경이 빠져요.</span></label><div id="bgLib"></div></div>
-          <div class="field"><label>색 조합 <span class="hint">템플릿은 그대로 두고 색만 바꿉니다</span></label><div class="chips" id="palChips"></div></div>
-          <div class="field"><label>제목 글꼴</label><div class="chips" id="fontChips"></div></div>
-          <div class="field"><label>제목 꾸밈</label><div class="chips" id="decoChips"></div></div>
-          <div class="field"><label>배치</label><div class="chips" id="layoutChips"></div></div>
-          <div class="field"><label>그림 스타일</label><div class="chips" id="artStyleChips"></div></div>
-          <div class="field"><label>배경 그림 <span class="hint">사진을 첨부하면 사진이 우선합니다</span></label><div class="chips" id="artChips"></div></div>
-          <div class="field"><label>배경 문양</label><div class="chips" id="patChips"></div></div>
+          <div class="field fold" data-fold="pal"><button type="button" class="foldbtn" aria-expanded="false">색 조합<span class="cur"></span><span class="car" aria-hidden="true">▼</span></button><div class="foldbody" hidden><p class="hint" style="margin:0 0 6px">템플릿은 그대로 두고 색만 바꿉니다</p><div class="chips" id="palChips"></div></div></div>
+          <div class="field fold" data-fold="font"><button type="button" class="foldbtn" aria-expanded="false">제목 글꼴<span class="cur"></span><span class="car" aria-hidden="true">▼</span></button><div class="foldbody" hidden><div class="chips" id="fontChips"></div></div></div>
+          <div class="field fold" data-fold="deco"><button type="button" class="foldbtn" aria-expanded="false">제목 꾸밈<span class="cur"></span><span class="car" aria-hidden="true">▼</span></button><div class="foldbody" hidden><div class="chips" id="decoChips"></div></div></div>
+          <div class="field fold" data-fold="layout"><button type="button" class="foldbtn" aria-expanded="false">배치<span class="cur"></span><span class="car" aria-hidden="true">▼</span></button><div class="foldbody" hidden><div class="chips" id="layoutChips"></div></div></div>
+          <div class="field fold" data-fold="pic"><button type="button" class="foldbtn" aria-expanded="false">그림 <small>70종</small><span class="cur"></span><span class="car" aria-hidden="true">▼</span></button><div class="foldbody" hidden><p class="hint" style="margin:0 0 6px">주제 일러스트 20 · 주제 아이콘 20 · 캐릭터·사물 30. 사진을 첨부하면 사진이 우선합니다.</p><div id="picLib"></div></div></div>
+          <div class="field fold" data-fold="pat"><button type="button" class="foldbtn" aria-expanded="false">배경 문양<span class="cur"></span><span class="car" aria-hidden="true">▼</span></button><div class="foldbody" hidden><div class="chips" id="patChips"></div></div></div>
           <div class="field" id="photoFxField"><label>사진 효과</label><div class="chips" id="fxChips"></div><label style="margin-top:6px">사진 모양 <span class="hint">상단 타이틀형·좌측 정렬형에서 적용</span></label><div class="chips" id="shapeChips"></div></div>
           <div class="field"><label>형식</label><div class="seg fmtseg" id="fmtSeg2"></div></div>
         </div>
@@ -4053,7 +4065,7 @@ async function renderAll(){
   $('#capLayout').textContent = '배치 · '+layoutName(state.layoutId);
   $('#capSize').textContent = '형식 · '+FMT[state.format].name;
   $('#sideDept').textContent = state.info.host||'';
-  $('#capArt').textContent = '배경 그림 · '+(L_art()||'없음');
+  $('#capArt').textContent = '그림 · '+(L_art()?picName(effPic()):'없음');
   if(state.step===2) document.querySelectorAll('#recCards canvas').forEach(c=>draw(c,c.dataset.theme,c.dataset.tpl?cardLayout(c.dataset.theme):state.layoutId));
   if(state.step===3) document.querySelectorAll('#layoutCards canvas').forEach(c=>draw(c,state.themeId,c.dataset.layout));
 }
@@ -4724,6 +4736,60 @@ function buildBgLib(){
     grid.appendChild(btn);
   });
 }
+/* ===== 그림 70종 = 주제 일러스트 20 + 주제 아이콘 20 + 캐릭터·사물 30 (예전 '그림 스타일'과 '배경 그림'을 하나로) =====
+   고르면 state.art(주제)와 state.artStyle(그리는 방식)을 함께 정해서, 고른 그림이 그대로 포스터에 나온다 */
+const PIC_GROUPS = [
+  {key:'p',name:'주제 일러스트',items:ART_TOPICS.map(a=>({id:'p:'+a.id,name:a.name}))},
+  {key:'i',name:'주제 아이콘',items:ART_TOPICS.map(a=>({id:'i:'+a.id,name:a.name}))},
+  {key:'s',name:'캐릭터·사물',items:ART_STYLES.filter(x=>SUBJ_ART[x.id]).map(x=>({id:'s:'+x.id,name:x.name}))}
+];
+function effPic(){ const st=effArtStyle(); if(SUBJ_ART[st]) return 's:'+st; const k=artKind(); return k ? (st==='icon'?'i:':'p:')+k : 'none'; }
+function curPic(){ if(state.art==='none') return 'none'; if((state.art||'auto')==='auto' && (state.artStyle||'auto')==='auto') return 'auto'; return effPic(); }
+function picName(id){
+  if(id==='none') return '없음';
+  if(id==='auto'){ const e=effPic(); return '자동 · '+(e==='none'?'없음':picName(e)); }
+  const [g,v]=id.split(':'); if(g==='s') return styleName(v);
+  return artName(v)+(g==='i'?' 아이콘':' 일러스트');
+}
+function setPic(id){
+  if(id==='auto'){ state.art='auto'; state.artStyle='auto'; return; }
+  if(id==='none'){ state.art='none'; return; }
+  const [g,v]=id.split(':');
+  if(g==='s'){ state.artStyle=v; if(state.art==='none') state.art='auto'; }
+  else { state.art=v; state.artStyle = g==='i'?'icon':'people'; }
+}
+function picFn(id){ const [g,v]=id.split(':'); return g==='s' ? SUBJ_ART[v] : g==='p' ? (PEOPLE[v]||ART[v]) : ART[v]; }
+function picThumb(id,t){
+  const c=document.createElement('canvas'), S=120; c.width=S; c.height=S; const g=c.getContext('2d');
+  g.fillStyle=t.dark?t.bg[0]:'#ffffff'; g.fillRect(0,0,S,S);
+  g.save(); g.translate(S*0.06,S*0.06); g.scale(S*0.0088,S*0.0088); try{ picFn(id)(g,artPal(t,false)); }catch(e){} g.restore();
+  return c;
+}
+function buildPicLib(){
+  const box=$('#picLib'); if(!box) return; box.textContent='';
+  const cur=curPic();
+  const top=document.createElement('div'); top.className='chips'; box.appendChild(top);
+  ['auto','none'].forEach(id=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.setAttribute('aria-pressed',String(cur===id)); b.textContent=picName(id);
+    b.addEventListener('click',()=>{ setPic(id); fillEditor(); renderAll(); }); top.appendChild(b); });
+  if(foldOpen!=='pic') return;   /* 접혀 있으면 견본은 그리지 않음 */
+  const t=styleTheme(themeById(state.themeId));
+  PIC_GROUPS.forEach(gr=>{
+    const h=document.createElement('div'); h.className='picgh'; h.textContent=gr.name+' '+gr.items.length+'종'; box.appendChild(h);
+    const grid=document.createElement('div'); grid.className='piclib'; box.appendChild(grid);
+    gr.items.forEach(it=>{ const b=document.createElement('button'); b.type='button'; b.title=picName(it.id); b.dataset.pic=it.id; b.setAttribute('aria-pressed',String(cur===it.id));
+      const sp=document.createElement('span'); sp.textContent=it.name; b.append(picThumb(it.id,t),sp);
+      b.addEventListener('click',()=>{ setPic(it.id); fillEditor(); renderAll(); }); grid.appendChild(b); });
+  });
+}
+/* ===== 4단계 꾸미기 항목: 템플릿 2처럼 눌러야 아래로 펼쳐짐 (한 번에 하나) ===== */
+let foldOpen=null;
+function foldCur(k,txt){ const e=document.querySelector(`.fold[data-fold="${k}"] .cur`); if(e) e.textContent=txt; }
+function setFold(k){
+  foldOpen = foldOpen===k ? null : k;
+  document.querySelectorAll('.fold').forEach(f=>{ const on=f.dataset.fold===foldOpen; f.querySelector('.foldbtn').setAttribute('aria-expanded',String(on)); f.querySelector('.foldbody').hidden=!on; });
+  if(k==='pic') buildPicLib();
+}
+document.querySelectorAll('.fold .foldbtn').forEach(b=>b.addEventListener('click',()=>setFold(b.closest('.fold').dataset.fold)));
 function fillEditor(){
   const c = state.copy || ruleCopy(state.info); state.copy = c;
   ['kicker','subtitle'].forEach(k=>{ const el=$('#e-'+k); if(el) el.value=state.info[k]||''; });
@@ -4741,16 +4807,16 @@ function fillEditor(){
     b.append(i,p.name); b.addEventListener('click',()=>{ state.palette=p.id; fillEditor(); renderAll(); }); pc.appendChild(b); });
   const lc=$('#layoutChips'); lc.textContent='';
   activeLayouts().forEach(l=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.setAttribute('aria-pressed',String(state.layoutId===l.id)); b.textContent=l.name; b.addEventListener('click',()=>{ state.layoutId=l.id; fillEditor(); renderAll(); }); lc.appendChild(b); });
-  const ac=$('#artChips'); ac.textContent='';
-  const auto = state.aiArt || ruleArt(state.info);
-  [{id:'auto',name:'자동 · '+artName(auto)},...ART_TOPICS,{id:'none',name:'없음'}].forEach(a=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.setAttribute('aria-pressed',String((state.art||'auto')===a.id)); b.textContent=a.name; b.addEventListener('click',()=>{ state.art=a.id; fillEditor(); renderAll(); }); ac.appendChild(b); });
   const chipRow=(box,list,cur,set)=>{ const el=$(box); el.textContent=''; list.forEach(o=>{ const b=document.createElement('button'); b.type='button'; b.className='chip'; b.setAttribute('aria-pressed',String(cur===o.id)); b.textContent=o.name; b.addEventListener('click',()=>{ set(o.id); fillEditor(); renderAll(); }); el.appendChild(b); }); };
   chipRow('#fontChips',FONTS,state.fontPair||'auto',v=>state.fontPair=v);
   document.querySelectorAll('#fontChips .chip').forEach((b,k)=>{ const f=FONTS[k]; if(f && f.display){ b.style.fontFamily=`"${f.display}", "Noto Sans KR", sans-serif`; b.style.fontWeight=f.dw; } });
   chipRow('#decoChips',DECOS,state.deco||'none',v=>state.deco=v);
-  chipRow('#artStyleChips',[{id:'auto',name:'자동 · '+styleName(kwArtStyle(state.info)||'people')},...ART_STYLES],artStyleOf(state.artStyle),v=>state.artStyle=v);
+  buildPicLib();
   chipRow('#patChips',[{id:'auto',name:'자동 · '+patName(autoPat())},...PATTERNS,{id:'none',name:'없음'}],state.pattern||'auto',v=>state.pattern=v);
   buildBgLib();
+  { const pal=PALETTES.find(p=>p.id===state.palette), f=FONTS.find(x=>x.id===(state.fontPair||'auto')), dc=DECOS.find(x=>x.id===(state.deco||'none')), ly=activeLayouts().find(l=>l.id===state.layoutId), pt=state.pattern||'auto';
+    foldCur('theme',themeById(state.themeId).name); foldCur('pal',pal?pal.name:'템플릿 기본'); foldCur('font',f?f.name:'템플릿 기본'); foldCur('deco',dc?dc.name:'기본');
+    foldCur('layout',ly?ly.name:''); foldCur('pic',picName(curPic())); foldCur('pat',pt==='auto'?'자동 · '+patName(autoPat()):pt==='none'?'없음':patName(pt)); }
   $('#photoFxField').hidden = !state.photo;
   chipRow('#fxChips',PHOTO_FX,state.photoFx||'none',v=>state.photoFx=v);
   chipRow('#shapeChips',PHOTO_SHAPE,state.photoShape||'round',v=>state.photoShape=v);

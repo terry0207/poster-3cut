@@ -564,7 +564,7 @@ const LAYOUTS = [
   {id:'grid',   name:'카드 그리드형', desc:'혜택·내용이 여러 개인 프로그램'},
   {id:'stripe', name:'컬러바형',      desc:'왼쪽 색 띠로 단정한 공지·안내'},
   {id:'boxed',  name:'패널 카드형',   desc:'내용을 한 상자에 모아 읽기 쉽게'},
-  {id:'hero',   name:'그림 상단형',   desc:'그림·사진을 위에 크게, 체험 행사'},
+  {id:'hero',   name:'QR 강조형',     desc:'큰 QR과 캐릭터로 신청 강조, 사진은 위에 크게'},
   {id:'corner', name:'코너 블록형',   desc:'모서리 색 블록으로 포인트'},
   {id:'minimal',name:'여백 강조형',   desc:'여백을 살린 깔끔한 공식 안내'},
 ];
@@ -1154,7 +1154,7 @@ function drawQR(ctx,text,x,y,size,dark,light){
 /* ============ 공통 요소 ============ */
 function makeL(ctx,W,H,d,t,layoutId){
   const isP = H>W*1.2, isL = W>H*1.2;   // isL: 가로 (A4·A3 가로)
-  return {ctx,W,H,d,t,isP,isL,P:isP?84:68,fs:state.fontScale*(isP?1:isL?0.92:0.88),logo:state.logo&&state.logo.img,photo:state.photo&&fxPhoto(state.photo.img,t),layoutId};
+  return {ctx,W,H,d,t,isP,isL,P:isP?84:68,fs:state.fontScale*(isP?1.08:isL?1:0.95),logo:state.logo&&state.logo.img,photo:state.photo&&fxPhoto(state.photo.img,t),layoutId};
 }
 function bg(L){ if(L.noBg) return; const {ctx,t}=L, W=L.fullW||L.W, H=L.H;
   if(t.bgPhoto){ const im=t.bgPhoto, sc=Math.max(W/im.width,H/im.height), iw=im.width*sc, ih=im.height*sc;
@@ -1176,22 +1176,28 @@ const THEME_LAYOUT = {campus:'top',sky:'hero',coral:'circle',mono:'minimal',fore
 function pairLayout(id){ const l=THEME_LAYOUT[id]; if(!l || schedOf()!=='single' || state.photo) return state.layoutId; if(l==='date' && !state.info.date) return 'top'; return l; }
 /* 2단계 카드에 그릴 배치: 지금 고른 템플릿은 지금 배치 그대로(오른쪽 미리보기와 같게), 나머지는 짝 배치 */
 function cardLayout(id){ return id===state.themeId ? state.layoutId : pairLayout(id); }
-/* 그림 상단형 위 칸(사진 없을 때): 강조색 그라데이션 + 빛 원·고리·점 격자 + 오른쪽에 큰 그림 */
-function heroBanner(L,x,y,w,h){
-  const {ctx,d,t}=L, A=isHex(t.accent)?t.accent:'#2747d6', A2=mixHex(A,'#ffffff',0.38), A3=mixHex(A,'#000000',0.22);
-  ctx.save(); rr(ctx,x,y,w,h,26); ctx.clip();
-  const g=ctx.createLinearGradient(x,y,x+w,y+h); g.addColorStop(0,A3); g.addColorStop(0.55,A); g.addColorStop(1,A2); ctx.fillStyle=g; ctx.fillRect(x,y,w,h);
-  const c=(cx,cy,r,a)=>{ ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fillStyle=`rgba(255,255,255,${a})`; ctx.fill(); };
-  c(x+w*0.78,y+h*0.5,h*0.62,0.14); c(x+w*0.78,y+h*0.5,h*0.44,0.12); c(x+w*0.08,y+h*1.05,h*0.5,0.1); c(x+w*0.46,y-h*0.2,h*0.34,0.08);
-  ctx.strokeStyle='rgba(255,255,255,0.28)'; ctx.lineWidth=3; [0.78,0.98].forEach(k=>{ ctx.beginPath(); ctx.arc(x+w*0.78,y+h*0.5,h*k,0,Math.PI*2); ctx.stroke(); });
-  /* 왼쪽: 점 격자와 사선 빛줄기 */
-  ctx.fillStyle='rgba(255,255,255,0.35)'; const sp=h*0.085;
-  for(let i=0;i<6;i++) for(let j=0;j<4;j++){ ctx.beginPath(); ctx.arc(x+w*0.07+i*sp,y+h*0.2+j*sp,Math.max(2.5,h*0.012),0,Math.PI*2); ctx.fill(); }
-  ctx.strokeStyle='rgba(255,255,255,0.22)'; ctx.lineWidth=Math.max(6,h*0.03); ctx.lineCap='round';
-  [[0.3,0.82,0.5,0.62],[0.36,0.92,0.52,0.76]].forEach(([x1,y1,x2,y2])=>{ ctx.beginPath(); ctx.moveTo(x+w*x1,y+h*y1); ctx.lineTo(x+w*x2,y+h*y2); ctx.stroke(); });
-  pattern(L,x,y,w,h,true);
-  ctx.restore();
-  if(d.art){ const a=h*0.92; drawArt(ctx,d.art,x+w*0.78-a/2,y+(h-a)/2,a,artPal(t,true)); }
+/* 배치가 캐릭터 그림을 넣지 않았으면, 제목 아래~안내 줄 위의 빈 공간 중 가장 큰 곳 한가운데에 캐릭터를 크게 넣는다(글자·요소와 겹치지 않게) */
+const ART_MIN={poster:230,posterL:220,card:190};
+const ART_OWN=new Set(['side','circle','frame','ticket','center','corner']);
+function artAboveQR(L,f,ink){
+  const d=L.d, B=CUR.boxes||[];
+  if(!d.art || L.photo || B.some(b=>b.key==='art')) return false;
+  const P=L.P, W=f.w, M=16;
+  const obs=ink.concat(B.filter(b=>['qr','info','footer','tag','photo','headline','logo','sched','cal','date'].includes(b.key)));
+  const tp=B.filter(b=>['headline','sub','subtitle','kicker','tag'].includes(b.key)), low=B.filter(b=>['qr','info','footer'].includes(b.key));
+  const zTop=Math.max(P,tp.length?Math.max(...tp.map(b=>b.y+b.h)):P), zBot=low.length?Math.min(...low.map(b=>b.y))-8:f.h-P;
+  if(zBot-zTop<(ART_MIN[f.shape]||200)) return false;
+  const hit=(x,y,s)=>{ for(const o of obs){ if(x<o.x+o.w+M && x+s>o.x-M && y<o.y+o.h+M && y+s>o.y-M) return true; } return false; };
+  const cx=W/2, cy=(zTop+zBot)/2, st=12;
+  const best=s=>{ let r=null, bd=1e18;
+    for(let y=zTop; y+s<=zBot; y+=st) for(let x=P; x+s<=W-P; x+=st){
+      if(hit(x,y,s)) continue; const dd=(x+s/2-cx)**2*0.35+(y+s/2-cy)**2; if(dd<bd){ bd=dd; r={x,y}; } }
+    return r; };
+  const cap=Math.min(f.shape==='poster'?560:f.shape==='posterL'?480:440, zBot-zTop, W-2*P);
+  let lo=ART_MIN[f.shape]||200, hi=Math.floor(cap); if(hi<lo) return false; let pos=best(lo); if(!pos) return false;
+  let sz=lo;
+  while(hi-lo>8){ const mid=(lo+hi)>>1, r=best(mid); if(r){ lo=mid; pos=r; sz=mid; } else hi=mid; }
+  drawArt(L.ctx,d.art,pos.x,pos.y,sz,artPal(L.t,false)); return true;
 }
 function themeDeco(L){
   if(state.bw) return; const {ctx,t}=L, W=L.fullW||L.W, H=L.H, kind=THEME_DECO[t.id]; if(!kind) return;
@@ -1422,6 +1428,37 @@ function bulletsRaw(L,x,y,w,maxH,o){
   const measure=sz=>{ let tot=0; d.bullets.forEach((b,i)=>{ tot+=bulletLines(ctx,b,o.center?w:w-sz*1.1,sz,500,split).length*sz*1.36+(i?sz*0.55:0); }); return tot; };
   let s=base; while(measure(s)>maxH && s>base*0.72) s-=2;
   if(measure(s)>maxH){ split=false; s=base; while(measure(s)>maxH && s>base*0.72) s-=2; }
+  /* 넓은 자리(카드·가로·코너 등)에서는 2열로 나눠 더 크게: 항목이 한 칸에 두 줄 이내로 들어갈 때 */
+  if(!o.center && w>=760 && d.bullets.length>=3 && !L.artPending){
+    const gx=Math.max(36,w*0.05), colW=(w-gx)/2;
+    const grid=sz=>{ const L2=d.bullets.map(b=>bulletLines(ctx,b,colW-sz*1.1,sz,500,false)); if(L2.some(l=>l.length>2)) return null;
+      const rh=[]; for(let i=0;i<L2.length;i+=2) rh.push(Math.max(L2[i].length,(L2[i+1]||[]).length)*sz*1.36);
+      return {L2,rh,h:rh.reduce((a,b)=>a+b,0)+(rh.length-1)*sz*0.7}; };
+    let best=null; for(let sz=Math.round(base*1.2); sz>=s*1.12; sz-=2){ const g=grid(sz); if(g && g.h<=maxH){ best={sz,...g}; break; } }
+    if(best){ const sz=best.sz;
+      if(o.draw){ let ry=y; ctx.textBaseline='top'; ctx.textAlign='left';
+        best.L2.forEach((ls,i)=>{ const cx2=x+(i%2)*(colW+gx); if(i%2===0 && i) ry+=best.rh[i/2-1]+sz*0.7;
+          ctx.fillStyle=o.mark||o.color; ctx.fillRect(cx2,ry+sz*0.42,sz*0.42,sz*0.42); ctx.fillStyle=o.color;
+          ls.forEach((ln,j)=>drawBL(ctx,ln,cx2+sz*1.1,ry+j*sz*1.36,sz,500)); }); }
+      return best.h; }
+  }
+  /* 세로 목록으로 다 안 들어가면 항목을 옆으로 이어 쓴다(■ 항목 ■ 항목 …): 빠지는 항목 없이 글자도 덜 작아진다 */
+  if(o.flow || measure(s)>maxH){
+    const flow=sz=>{ setFont(ctx,sz,BODY,500); const mk=sz*1.1, gap=sz*1.3, rows=[[]]; let lx=0;
+      for(const raw of d.bullets){ const b=String(raw).split(String.fromCharCode(10)).map(x=>x.trim()).join(' ');
+        const bw=mk+ctx.measureText(b).width;
+        if(bw<=w){ if(lx>0 && lx+gap+bw>w){ rows.push([]); lx=0; } const bx=lx?lx+gap:0; rows[rows.length-1].push({t:b,x:bx,m:true}); lx=bx+bw; }
+        else { if(lx>0){ rows.push([]); lx=0; } wrap(ctx,b,w-mk).forEach((ln,j)=>{ if(j) rows.push([]); rows[rows.length-1].push({t:ln,x:0,m:j===0}); lx=w; }); } }
+      return rows; };
+    const fh=(r,z)=>(r.length*1.5-0.5)*z+0.5; let fs2=base, rows=flow(fs2); while(fh(rows,fs2)>maxH && fs2>base*0.66){ fs2-=2; rows=flow(fs2); }
+    if(fh(rows,fs2)<=maxH){
+      if(o.draw){ setFont(ctx,fs2,BODY,500); ctx.textBaseline='top'; ctx.textAlign='left';
+        rows.forEach((r,i)=>{ const last=r[r.length-1], rw=last?last.x+fs2*1.1+ctx.measureText(last.t).width:0, ox=o.center?x+(w-rw)/2:x, ry=y+i*fs2*1.5;
+          r.forEach(it=>{ if(it.m){ ctx.fillStyle=o.mark||o.color; ctx.fillRect(ox+it.x,ry+fs2*0.42,fs2*0.42,fs2*0.42); }
+            ctx.fillStyle=o.color; drawBL(ctx,{t:it.t},ox+it.x+fs2*1.1,ry,fs2,500); }); }); }
+      return (rows.length*1.5-0.5)*fs2;
+    }
+  }
   let cy=y, used=0;
   for(const b of d.bullets){
     const ls = bulletLines(ctx,b,o.center? w : w-s*1.1,s,500,split), h=ls.length*s*1.36;
@@ -2408,7 +2445,7 @@ function drawArt(ctx,kind,x,y,size,pal,alpha=1){
   if(!kind || !ART[kind] || size<60) return;
   const st=effArtStyle();
   const fn = SUBJ_ART[st] || ((st!=='icon' && PEOPLE[kind]) ? PEOPLE[kind] : ART[kind]);
-  withEl(ctx,'art',{x,y,w:size,h:size},()=>{
+  withEl(ctx,'art',{x,y,w:size,h:size},()=>{ if(CUR.ghost) return;
     ctx.save(); ctx.translate(x,y); ctx.scale(size/100,size/100); ctx.globalAlpha=alpha;
     try{ fn(ctx,pal); }catch(e){ console.error(e); }
     ctx.restore();
@@ -3054,18 +3091,27 @@ const LAYOUT_FN = {
     const sb=d.sub?fit(ctx,d.sub,BODY,500,cw,(isP?34:28)*fs,22,2,1.35):null;
     const bnH=benefits(L,P,0,cw,'center',{draw:false,size:isP?29:24});
     const avail=rowY-40-(P+16);
-    const bulMax=isP?220:90;
-    const bulH=d.bullets.length?bullets(L,P,0,cw,bulMax,{size:isP?30:24,center:true,draw:false}):0;
+    const bulMax=isP?300:150;
+    const bulH=d.bullets.length?bullets(L,P,0,cw,bulMax,{size:isP?30:24,center:true,draw:false,flow:true}):0;
     let groupH=tagH+22+hl.h+(sb?18+sb.h:0)+(bnH?26+bnH:0)+(bulH?26+bulH:0);
+    /* 캐릭터가 주인공: 자리가 모자라면 메인 문구를 조금씩 줄여 그림 자리를 만든다 */
+    const want=(d.art&&!L.photo)?(isP?250:210):0;
+    while(want && avail-groupH-30<want && hl.size>(isP?92:60)){ const nh=fit(ctx,d.headline,t.display,t.dw,cw,hl.size-6,48,3); groupH+=nh.h-hl.h; hl=nh; }
     const artRoom=avail-groupH-30;
-    const artS=((d.art||L.photo) && artRoom>=150) ? Math.min(artRoom,isP?440:300) : 0;
+    const artS=((d.art||L.photo) && artRoom>=150) ? Math.min(artRoom,isP?500:380,W*0.5) : 0;
     let y=P+16+Math.max(0,(avail-groupH-(artS?artS+30:0))/2);
-    if(artS){ if(L.photo) photoBlock(L,cx-artS/2,y,artS,artS); else drawArt(ctx,d.art,cx-artS/2,y,artS,artPal(t,false)); y+=artS+30; }
+    if(artS){ if(L.photo) photoBlock(L,cx-artS/2,y,artS,artS);
+      else { /* 액자 속 원형 받침 + 양옆 장식선 */
+        ctx.save(); ctx.fillStyle=t.panel; ctx.beginPath(); ctx.arc(cx,y+artS/2,artS*0.56,0,Math.PI*2); ctx.fill();
+        ctx.strokeStyle=t.accent; ctx.globalAlpha=0.7; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(cx,y+artS/2,artS*0.62,0,Math.PI*2); ctx.stroke();
+        ctx.globalAlpha=0.5; ctx.lineWidth=2; [-1,1].forEach(k=>{ ctx.beginPath(); ctx.moveTo(cx+k*artS*0.7,y+artS/2); ctx.lineTo(cx+k*(W/2-P-10),y+artS/2); ctx.stroke(); }); ctx.restore();
+        drawArt(ctx,d.art,cx-artS*0.42,y+artS*0.08,artS*0.84,artPal(t,false)); }
+      y+=artS+30; }
     y+=tag(L,cx,y,'center',t.accent,t.accentFg)+22;
     y=drawFit(ctx,hl,cx,y,'center',t.fg);
     if(sb) y=drawFit(ctx,sb,cx,y+18,'center',t.sub);
     if(bnH){ benefits(L,P+12,y+26,cw,'center',{fill:t.accent,color:t.accentFg,draw:true,size:isP?29:24}); y+=26+bnH; }
-    if(bulH) bullets(L,P+12,y+26,cw,bulMax,{size:isP?30:24,center:true,draw:true,color:t.fg});
+    if(bulH) bullets(L,P+12,y+26,cw,bulMax,{size:isP?30:24,center:true,draw:true,color:t.fg,flow:true});
     info(L,P,rowY+(rowH-ih)/2,infoW,{size:isP?29:24,draw:true,label:t.accent===t.fg?t.fg:t.accent,color:t.fg});
     if(qr) qrBlock(L,W-P-qr,rowY,qr,'#111111','#ffffff',t.fg);
   },
@@ -3443,10 +3489,12 @@ const NEW_LAYOUTS = {
   hero(L){
     const {ctx,W,H,d,t,P,isP}=L; bg(L); pattern(L,0,0,W,H);
     const cw=W-2*P, bottom=footer(L,'left',t.fg,t.dark,t.logo);
-    const m=infoM(L,cw,isP?180:136,isP?30:25), rowY=bottom-m.rowH, gap=isP?36:22;
+    const hasPic=!!(L.photo||(t.bgPhoto&&t.bgKind==='photo'));
+    /* 사진이 없으면 위 칸 없이, QR을 크게 두고 캐릭터는 QR 위에(artAboveQR) */
+    const m=infoM(L,cw,hasPic?(isP?180:136):(isP?250:180),isP?30:25), rowY=bottom-m.rowH, gap=isP?36:22;
     const need=nlNeed(L,cw,'left'), avail=rowY-36-P;
     let h=nlHead(L,cw,isP?112:80);
-    const want=(L.photo||d.art)?(isP?Math.min(H*0.21,330):Math.min(H*0.26,260)):0;
+    const want=hasPic?(isP?Math.min(H*0.21,330):Math.min(H*0.26,260)):0;
     let vh=want; if(vh) h=nlShrink(L,h,avail-vh-gap*2-need*1.15,(isP?92:60)*L.fs);
     vh=Math.min(vh,avail-nlHeadH(L,h)-need-gap*2);
     if(vh<(isP?220:200)){ vh=0; h=nlShrink(L,nlHead(L,cw,isP?112:80),avail-gap-need); }
@@ -3457,7 +3505,6 @@ const NEW_LAYOUTS = {
         /* 실사 배경: 위 칸은 같은 사진을 어둡게 하지 않고 보여 주는 창 */
         cover(ctx,t.bgPhoto,P,y,cw,vh,26);
         ctx.save(); ctx.strokeStyle='rgba(255,255,255,0.35)'; ctx.lineWidth=2; rr(ctx,P+1,y+1,cw-2,vh-2,25); ctx.stroke(); ctx.restore(); });
-      else withEl(ctx,'art',{x:P,y,w:cw,h:vh},()=>heroBanner(L,P,y,cw,vh));
       y+=vh+gap;
     }
     y=nlHeadDraw(L,h,P,y,'left')+gap;
@@ -3469,10 +3516,10 @@ const NEW_LAYOUTS = {
     const {ctx,W,H,d,t,P,isP}=L; bg(L); pattern(L,0,0,W,H);
     const cw=W-2*P, bottom=footer(L,'left',t.fg,t.dark,t.logo);
     const m=infoM(L,cw,isP?180:136,isP?30:25), rowY=bottom-m.rowH, gap=isP?36:22;
-    const S=Math.round(Math.min(W*(isP?0.36:0.3),H*0.34)), FW=L.fullW||W;
+    const S=Math.round(Math.min(W*(isP?0.46:0.4),H*(isP?0.36:0.4))), FW=L.fullW||W;
     ctx.fillStyle=t.accent; ctx.beginPath(); ctx.moveTo(FW-S,0); ctx.lineTo(FW,0); ctx.lineTo(FW,S); ctx.arcTo(FW-S,S,FW-S,0,S*0.42); ctx.closePath(); ctx.fill();
     ctx.save(); ctx.globalAlpha=0.35; ctx.beginPath(); ctx.arc(FW-S-6,S+6,18,0,Math.PI*2); ctx.fill(); ctx.restore();
-    if(!L.photo && d.art){ const a=S*0.62; drawArt(ctx,d.art,FW-a-S*0.12,S*0.12,a,artPal(t,true)); }
+    if(!L.photo && d.art){ const a=S*0.72; drawArt(ctx,d.art,FW-a-S*0.08,S*0.08,a,artPal(t,true)); }
     const hw=W-P-S-(isP?28:20);
     let h=nlHead(L,hw,isP?104:76);
     const need=nlNeed(L,cw,'left');
@@ -3481,7 +3528,7 @@ const NEW_LAYOUTS = {
     y=Math.max(y,S)+gap;
     const mid=rowY-36-y;
     if(L.photo && mid-need>200){ const ph=Math.min(mid-need-gap,isP?420:260); photoBlock(L,P,y,cw,ph); y+=ph+gap; }
-    nlBody(L,P,y,cw,rowY-36,'left',{art:!L.photo,vc:0.35});
+    nlBody(L,P,y,cw,rowY-36,'left',{art:false,vc:0.35});
     infoD(L,P,cw,rowY,m);
   },
   /* 여백 강조형: 가는 선 두 줄 사이에 제목, 넉넉한 여백 */
@@ -3831,7 +3878,27 @@ function landSplit(L,id,style,ratio=0.6){
   const rx=colW+12, ry=P, rw=W-P-rx, rh=bottom-ry+(bh?24:0);
   landVisual(L,rx,ry,rw,rh,style);
 }
+/* 가로형 오른쪽 단: 캐릭터가 큰 QR 위에 선다. 왼쪽 단은 원래 배치(QR·그림 없이) */
+function landRail(L,id,ratio=0.64){
+  const {ctx,W,H,P,d,t}=L;
+  if(L.photo || (!d.url && !d.art)) return LAYOUT_FN[id](L);
+  bg(L); pattern(L,0,0,W,H);
+  const colW=Math.round(W*ratio);
+  LAYOUT_FN[id]({...L, W:colW, fullW:W, noBg:true, photo:null, isL:false, noHero:true, d:{...d, url:'', art:null}});
+  const bh=brandH(L), bottom=bh ? H-P-bh-62 : H-P;
+  const rx=colW+20, rw=W-P-rx, top=P;
+  ctx.save(); ctx.fillStyle=t.panel; rr(ctx,rx,top,rw,bottom-top,30); ctx.fill(); ctx.restore();
+  const capH=d.cta?44:0, q=d.url?Math.round(Math.min(rw*0.56,250)):0;
+  const qy=bottom-30-capH-q;
+  if(q) qrBlock(L,rx+(rw-q)/2,qy,q,'#111111','#ffffff',t.fg);
+  const room=(q?qy-22:bottom-30)-(top+26), a=Math.min(rw-60,room);
+  if(d.art && a>=120) drawArt(ctx,d.art,rx+(rw-a)/2,top+26+(room-a),a,artPal(t,false));
+}
 const LAND_FN = {
+  split(L){ landRail(L,'split'); }, bigtype(L){ landRail(L,'bigtype'); }, diagonal(L){ landRail(L,'diagonal'); },
+  band(L){ landRail(L,'band'); }, stripe(L){ landRail(L,'stripe'); }, boxed(L){ landRail(L,'boxed'); },
+  hero(L){ landRail(L,'hero'); }, minimal(L){ landRail(L,'minimal'); },
+  timeline(L){ landRail(L,'timeline'); }, grid(L){ landRail(L,'grid',0.66); }, frame(L){ landRail(L,'frame',0.62); },
   top(L){ landSplit(L,'top','panel',0.68); },
   left(L){ landSplit(L,'left','plain'); },
   ticket(L){ landSplit(L,'ticket','disc'); },
@@ -3933,8 +4000,29 @@ function draw(canvas,themeId,layoutId,scale=1,size){
   const L=makeL(ctx,f.w,f.h,renderData(),th,layoutId);
   CUR.t = L.t;
   CUR.off = (state.offsets||{})[layoutId+'|'+f.shape] || null; CUR.d = L.d;
-  CUR.boxes = canvas.id==='preview' ? [] : null;
-  try{ if(L.isL && LAND_FN[layoutId]) LAND_FN[layoutId](L); else LAYOUT_FN[layoutId](L); }catch(e){ console.error(e); }
+  CUR.boxes = [];
+  const ink=[], ft=ctx.fillText, sx=canvas.width/f.w, sy=canvas.height/f.h;
+  ctx.fillText=function(txt,x,y,mw){ ft.call(this,txt,x,y,mw);
+    try{ const w=Math.min(this.measureText(txt).width,mw||1e9), fsz=parseFloat((this.font.match(/(\d+(?:\.\d+)?)px/)||[0,20])[1]);
+      const al=this.textAlign, bl=this.textBaseline, x0=al==='center'?x-w/2:(al==='right'||al==='end')?x-w:x;
+      const y0=bl==='top'||bl==='hanging'?y:bl==='middle'?y-fsz/2:bl==='bottom'||bl==='ideographic'?y-fsz:y-fsz*0.85;
+      const m=this.getTransform(), X=(px,py)=>[(m.a*px+m.c*py+m.e)/sx,(m.b*px+m.d*py+m.f)/sy], A=X(x0,y0), B=X(x0+w,y0+fsz*1.1);
+      ink.push({x:Math.min(A[0],B[0]),y:Math.min(A[1],B[1]),w:Math.abs(B[0]-A[0]),h:Math.abs(B[1]-A[1])}); }catch(e){} };
+  const run=LL=>{ try{ if(LL.isL && LAND_FN[layoutId]) LAND_FN[layoutId](LL); else LAYOUT_FN[layoutId](LL); }catch(e){ console.error(e); } };
+  /* 카드뉴스(정사각형): 캐릭터가 디자인의 일부인 배치(원형·좌우 분할·액자·티켓·중앙)는 그대로, 나머지는 캐릭터를 빼고 그린 뒤 가장 큰 빈 공간 한가운데에 크게 */
+  /* 캐릭터는 하나만, 상단(메인 문구 높이까지)에는 두지 않는다.
+     먼저 그림 자리만 재 보고(ghost), 상단이면 그림 없이 그린 뒤 제목 아래 가장 큰 빈 공간 한가운데에 한 번만 넣는다 */
+  const reset=()=>{ CUR.boxes.length=0; ink.length=0; ctx.setTransform(canvas.width/f.w,0,0,canvas.height/f.h,0,0); };
+  if(L.photo || !L.d.art || (L.isL && LAND_FN[layoutId])) run(L);
+  else {
+    CUR.ghost=true; run(L); CUR.ghost=false;
+    const arts=CUR.boxes.filter(b=>b.key==='art'), tops=CUR.boxes.filter(b=>['headline','sub','subtitle','kicker','tag'].includes(b.key)), hb=tops.length?Math.max(...tops.map(b=>b.y+b.h)):f.h*0.25, minA=ART_MIN[f.shape];
+    const move = f.shape==='card' && !ART_OWN.has(layoutId) && !/Hero$/.test(layoutId) || arts.length!==1 || arts.some(a=>a.y+a.h/2<hb || a.w<minA);
+    reset();
+    if(!move) run(L);
+    else { run({...L, artPending:true, d:{...L.d, art:null}}); try{ artAboveQR(L,f,ink); }catch(e){ console.error(e); } }
+  }
+  ctx.fillText=ft;
   if(state.bw && !canvas.dataset.theme) toGray(canvas);
   if(canvas.id==='preview'){ PV.boxes=CUR.boxes||[]; drawOverlay(); }
   CUR.off=null; CUR.boxes=null;

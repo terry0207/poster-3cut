@@ -4927,7 +4927,11 @@ $('#btnPdf').addEventListener('click',async()=>{
     doc.setProperties({title:state.info.title||'홍보물'});
     const blob=doc.output('blob');
     const dl=await getDownloads();
-    if(!dl){ toast('이 화면에서는 파일을 내려받을 수 없습니다. Claude 앱이나 브라우저에서 열어 주세요.'); return; }
+    if(!dl){   /* 일반 브라우저(웹사이트)에서는 파일로 바로 내려받기 */
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fileName().replace(/\.png$/,'_바로가기.pdf');
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+      autoSaveAfter('바로가기 PDF를 내려받았습니다'); return;
+    }
     await dl.save({filename:fileName().replace(/\.png$/,'_바로가기.pdf'), data:blob});
     autoSaveAfter('바로가기 PDF를 저장했습니다');
   }catch(e){ if(!(e&&e.code==='declined')) toast('PDF를 만들지 못했습니다. 다시 시도하세요.'); }

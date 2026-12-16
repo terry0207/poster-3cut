@@ -4,6 +4,7 @@
 
 ## 구성
 
+- `HANDOFF.md` — 작업 인수인계 문서 (다음 작업자·Claude가 먼저 읽을 것: 규칙, 앱 구조, 테스트·영상 제작 방법, 작업 기록)
 - `index.html` — "포스터 자판기" 웹앱 (구 DSU 3분 컷 포스터) (단일 HTML 파일, 브라우저에서 바로 열기)
 - `demo/index.html` — 시연 영상 페이지 (GitHub Pages: https://poster-3cut.ax.dongseo.ac.kr/demo/)
 - `demo/포스터자판기_시연영상.mp4` — 2분 시연 영상 (정보 입력 → 디자인 추천 → 배치 시안 → 수정·저장, 다일형·단계형, 형식 변경, 보관함)

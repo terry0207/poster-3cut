@@ -593,13 +593,13 @@ const SCHED_LAYOUTS = {
     {id:'listBand',name:'단계 목록 띠형',desc:'색 띠 제목 + 단계 목록'},{id:'listDark',name:'단계 목록 반전형',desc:'제목 영역 색을 뒤집어 강하게'},
     {id:'listStripe',name:'단계 목록 컬러바형',desc:'왼쪽 색 막대 + 단계 목록'},{id:'listHero',name:'단계 목록 그림 강조형',desc:'제목 옆 그림 + 단계 목록'}]
 };
-/* 여러 날 배치 추천 4종: 기본형 + 프로그램명에 따라 돌린 변형, 지금 고른 배치는 꼭 포함 */
+/* 여러 날 배치 추천 6종: 기본형 + 프로그램명에 따라 돌린 변형, 지금 고른 배치는 꼭 포함 */
 function recSchedIds(i){
   const all=SCHED_LAYOUTS[schedOf(i)].map(l=>l.id);
-  /* 본문 두 종류(캘린더·회차표 / 진행·목록)가 고루 섞이게: 기본 2종 + 변형 2종(각 본문에서 하나씩) */
-  const h=hashStr((i.title||'')+'#S'), va=all.slice(2,6), vb=all.slice(6,10);
-  const ids=[all[0], all[1], va[h%va.length], vb[(h>>>3)%vb.length]].filter(Boolean);
-  if(all.includes(state.layoutId) && !ids.includes(state.layoutId)) ids[3]=state.layoutId;
+  /* 본문 두 종류(캘린더·회차표 / 진행·목록)가 고루 섞이게: 기본 2종 + 변형 4종(각 본문에서 둘씩) */
+  const h=hashStr((i.title||'')+'#S'), va=rotateBy(all.slice(2,6),h), vb=rotateBy(all.slice(6,10),h>>>3);
+  const ids=[all[0], all[1], va[0], vb[0], va[1], vb[1]].filter(Boolean);
+  if(all.includes(state.layoutId) && !ids.includes(state.layoutId)) ids[ids.length-1]=state.layoutId;
   return ids;
 }
 const ALL_LAYOUTS = LAYOUTS.concat(SCHED_LAYOUTS.sessions, SCHED_LAYOUTS.steps);

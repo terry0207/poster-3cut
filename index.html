@@ -585,19 +585,31 @@ const SCHED_LAYOUTS = {
   sessions:[{id:'calendar',name:'캘린더형',desc:'달력과 회차표를 함께'},{id:'sessions',name:'회차 표형',desc:'회차가 많거나 여러 달에 걸친 프로그램'},
     {id:'calBand',name:'캘린더 띠형',desc:'제목을 색 띠에 담고 달력·회차표'},{id:'calStripe',name:'캘린더 컬러바형',desc:'왼쪽 색 막대로 단정하게'},
     {id:'calBox',name:'캘린더 패널형',desc:'제목을 상자에 담아 또렷하게'},{id:'calHero',name:'캘린더 그림 강조형',desc:'제목 옆에 주제 그림을 크게'},
+    {id:'calDark',name:'캘린더 반전형',desc:'제목 영역 색을 뒤집어 강하게'},{id:'calCenter',name:'캘린더 가운데형',desc:'제목을 가운데 정렬로 단정하게'},
+    {id:'calLine',name:'캘린더 밑줄형',desc:'제목 아래 굵은 색 줄로 포인트'},{id:'calFrame',name:'캘린더 테두리형',desc:'제목을 색 테두리 상자로'},
+    {id:'calSlant',name:'캘린더 사선 띠형',desc:'비스듬한 색 띠로 역동적으로'},
     {id:'tblBand',name:'회차표 띠형',desc:'색 띠 제목 + 큰 회차표'},{id:'tblDark',name:'회차표 반전형',desc:'제목 영역 색을 뒤집어 강하게'},
-    {id:'tblStripe',name:'회차표 컬러바형',desc:'왼쪽 색 막대 + 큰 회차표'},{id:'tblHero',name:'회차표 그림 강조형',desc:'제목 옆 그림 + 큰 회차표'}],
+    {id:'tblStripe',name:'회차표 컬러바형',desc:'왼쪽 색 막대 + 큰 회차표'},{id:'tblHero',name:'회차표 그림 강조형',desc:'제목 옆 그림 + 큰 회차표'},
+    {id:'tblBox',name:'회차표 패널형',desc:'제목 상자 + 큰 회차표'},{id:'tblCenter',name:'회차표 가운데형',desc:'가운데 정렬 제목 + 큰 회차표'},
+    {id:'tblLine',name:'회차표 밑줄형',desc:'제목 아래 색 줄 + 큰 회차표'},{id:'tblFrame',name:'회차표 테두리형',desc:'색 테두리 제목 + 큰 회차표'},
+    {id:'tblSlant',name:'회차표 사선 띠형',desc:'비스듬한 색 띠 + 큰 회차표'}],
   steps:[{id:'flow',name:'단계 진행형',desc:'모집→선정→활동처럼 순서가 있는 프로그램'},{id:'flowlist',name:'단계 목록형',desc:'단계별 기간과 내용을 자세히'},
     {id:'flowBand',name:'단계 띠형',desc:'제목을 색 띠에 담고 단계 흐름'},{id:'flowStripe',name:'단계 컬러바형',desc:'왼쪽 색 막대로 단정하게'},
     {id:'flowBox',name:'단계 패널형',desc:'제목을 상자에 담아 또렷하게'},{id:'flowHero',name:'단계 그림 강조형',desc:'제목 옆에 주제 그림을 크게'},
+    {id:'flowDark',name:'단계 반전형',desc:'제목 영역 색을 뒤집어 강하게'},{id:'flowCenter',name:'단계 가운데형',desc:'제목을 가운데 정렬로 단정하게'},
+    {id:'flowLine',name:'단계 밑줄형',desc:'제목 아래 굵은 색 줄로 포인트'},{id:'flowFrame',name:'단계 테두리형',desc:'제목을 색 테두리 상자로'},
+    {id:'flowSlant',name:'단계 사선 띠형',desc:'비스듬한 색 띠로 역동적으로'},
     {id:'listBand',name:'단계 목록 띠형',desc:'색 띠 제목 + 단계 목록'},{id:'listDark',name:'단계 목록 반전형',desc:'제목 영역 색을 뒤집어 강하게'},
-    {id:'listStripe',name:'단계 목록 컬러바형',desc:'왼쪽 색 막대 + 단계 목록'},{id:'listHero',name:'단계 목록 그림 강조형',desc:'제목 옆 그림 + 단계 목록'}]
+    {id:'listStripe',name:'단계 목록 컬러바형',desc:'왼쪽 색 막대 + 단계 목록'},{id:'listHero',name:'단계 목록 그림 강조형',desc:'제목 옆 그림 + 단계 목록'},
+    {id:'listBox',name:'단계 목록 패널형',desc:'제목 상자 + 단계 목록'},{id:'listCenter',name:'단계 목록 가운데형',desc:'가운데 정렬 제목 + 단계 목록'},
+    {id:'listLine',name:'단계 목록 밑줄형',desc:'제목 아래 색 줄 + 단계 목록'},{id:'listFrame',name:'단계 목록 테두리형',desc:'색 테두리 제목 + 단계 목록'},
+    {id:'listSlant',name:'단계 목록 사선 띠형',desc:'비스듬한 색 띠 + 단계 목록'}]
 };
 /* 여러 날 배치 추천 6종: 기본형 + 프로그램명에 따라 돌린 변형, 지금 고른 배치는 꼭 포함 */
 function recSchedIds(i){
   const all=SCHED_LAYOUTS[schedOf(i)].map(l=>l.id);
   /* 본문 두 종류(캘린더·회차표 / 진행·목록)가 고루 섞이게: 기본 2종 + 변형 4종(각 본문에서 둘씩) */
-  const h=hashStr((i.title||'')+'#S'), va=rotateBy(all.slice(2,6),h), vb=rotateBy(all.slice(6,10),h>>>3);
+  const h=hashStr((i.title||'')+'#S'), va=rotateBy(all.slice(2,11),h), vb=rotateBy(all.slice(11,20),h>>>3);
   const ids=[all[0], all[1], va[0], vb[0], va[1], vb[1]].filter(Boolean);
   if(all.includes(state.layoutId) && !ids.includes(state.layoutId)) ids[ids.length-1]=state.layoutId;
   return ids;
@@ -3586,6 +3598,9 @@ Object.assign(LAYOUT_FN,{
   flowBand:schedVar('flow','band'), flowStripe:schedVar('flow','stripe'), flowBox:schedVar('flow','boxed'), flowHero:schedVar('flow','hero'),
   listBand:schedVar('flowlist','band'), listDark:schedVar('flowlist','dark'), listStripe:schedVar('flowlist','stripe'), listHero:schedVar('flowlist','hero')
 });
+[['cal','calendar'],['tbl','sessions'],['flow','flow'],['list','flowlist']].forEach(([k,base])=>{
+  [['Dark','dark'],['Box','boxed'],['Center','center'],['Line','underline'],['Frame','outline'],['Slant','slant']].forEach(([n,st])=>{ if(!LAYOUT_FN[k+n]) LAYOUT_FN[k+n]=schedVar(base,st); });
+});
 /* 안내(신청·운영·장소·대상) + QR 한 줄: 먼저 재고(infoM), 맨 끝에 그린다(infoD) */
 function infoM(L,w,qrS,size){ const d=L.d, qr=d.url?qrS:0, infoW=w-(qr?qr+36:0); const ih=info(L,0,0,infoW,{size,draw:false}), qh=qr?qr+(d.cta?44:0):0; return {qr,infoW,ih,qh,size,rowH:Math.max(ih,qh)}; }
 function infoD(L,x,w,rowY,m,fg){ const t=L.t; fg=fg||t.fg; info(L,x,rowY+(m.rowH-m.ih)/2,m.infoW,{size:m.size,draw:true,label:t.accent===t.fg?t.fg:t.accent,color:fg}); if(m.qr) qrBlock(L,x+w-m.qr,rowY+(m.rowH-m.qh)/2,m.qr,'#111111','#ffffff',fg); }
@@ -3609,10 +3624,11 @@ function schedHead(L,x,y,w,maxH,opt){
   if(tot()>maxH && sb) sb=fit(ctx,d.sub,BODY,500,w,(isP?26:21)*fs,18,1,1.35);
   while(tot()>maxH && hl.size>40) hl=fit(ctx,d.headline,t.display,t.dw,w,hl.size-6,40,3);
   if(opt&&opt.dry) return y+tot();
-  if(tagH) y+=tag(L,x,y,'left',t.accent,t.accentFg)+g1;
-  y=drawFit(ctx,hl,x,y,'left',t.fg);
-  if(sb) y=drawFit(ctx,sb,x,y+g2,'left',t.sub);
-  if(bn){ y+=g2; y+=benefits(L,x,y,w,'left',{fill:t.accent,color:t.accentFg,draw:true,size:isP?28:23}); }
+  const al=(opt&&opt.align)||'left', ax=al==='center'?x+w/2:x;
+  if(tagH) y+=tag(L,ax,y,al,t.accent,t.accentFg)+g1;
+  y=drawFit(ctx,hl,ax,y,al,t.fg);
+  if(sb) y=drawFit(ctx,sb,ax,y+g2,al,t.sub);
+  if(bn){ y+=g2; y+=benefits(L,x,y,w,al,{fill:t.accent,color:t.accentFg,draw:true,size:isP?28:23}); }
   return y;
 }
 /* 머리 스타일 변형: 색 띠(band) · 반전(dark) · 컬러바(stripe) · 패널(boxed) · 그림 강조(hero) */
@@ -3637,6 +3653,26 @@ function schedHeadV(L,x,y,w,maxH,opt){
     const pd=isP?34:24, end=run(L,x+pd,y+pd,w-pd*2,maxH-pd*2,true)+pd;
     if(dry) return end;
     boxPanel(L,x,y,w,end-y); run(L,x+pd,y+pd,w-pd*2,maxH-pd*2,false); return end;
+  }
+  if(st==='center') return schedHead(L,x,y,w,maxH,{...(opt||{}),align:'center'});
+  if(st==='underline'){
+    const gp=isP?24:16, bh=isP?10:7, end=run(L,x,y,w,maxH-gp-bh,true);
+    if(dry) return end+gp+bh;
+    run(L,x,y,w,maxH-gp-bh,false); ctx.fillStyle=t.accent; rr(ctx,x,end+gp,Math.min(w*0.24,isP?220:170),bh,bh/2); ctx.fill(); return end+gp+bh;
+  }
+  if(st==='outline'){
+    const pd=isP?34:24, lw=isP?5:4, end=run(L,x+pd,y+pd,w-pd*2,maxH-pd*2,true)+pd;
+    if(dry) return end;
+    ctx.save(); ctx.strokeStyle=t.accent; ctx.lineWidth=lw; rr(ctx,x+lw/2,y+lw/2,w-lw,end-y-lw,18); ctx.stroke(); ctx.restore();
+    run(L,x+pd,y+pd,w-pd*2,maxH-pd*2,false); return end;
+  }
+  if(st==='slant'){
+    const pad=isP?44:28, sk=isP?56:36, FW=L.fullW||L.W;
+    const tt={...t,fg:t.accentFg,sub:t.accentFg,accent:t.accentFg,accentFg:t.accent};
+    const LL={...L,t:tt}, end=run(LL,x,y,w,maxH-pad,true)+pad;
+    if(dry) return end+sk;
+    ctx.fillStyle=t.accent; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(FW,0); ctx.lineTo(FW,end); ctx.lineTo(0,end+sk); ctx.closePath(); ctx.fill();
+    run(LL,x,y,w,maxH-pad,false); return end+sk;
   }
   if(st==='hero' && L.heroArt){
     const sa0=Math.min(w*0.27,isP?300:220), hw=w-sa0-(isP?30:22), end0=run(L,x,y,hw,maxH,true), h=end0-y;
